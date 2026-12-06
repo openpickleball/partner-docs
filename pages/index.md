@@ -1,0 +1,33 @@
+---
+description: What this site is for, the state of OPEN, and where to find the API reference.
+---
+
+# OPEN for partners
+
+OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-governed pickleball rating network. This site is for partners: platforms, club systems, and tournament tools that send matches to OPEN or show OPEN ratings in their app.
+
+## Current status
+
+!!! warning "No OPEN rating is live"
+
+    OPEN is in early development and publishes no ratings yet. Any rating the API serves is a demonstration rating. Do not show it to players as an OPEN rating.
+
+## What is here
+
+- [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
+
+Integration guides will be published here later.
+
+## For tools and agents
+
+This site serves [/llms.txt](https://partner.openpb.org/llms.txt), an index of its pages, and [/llms-full.txt](https://partner.openpb.org/llms-full.txt), the full text of every page, the API reference included. Both are built from the same sources as the pages.
+
+## Free, always
+
+The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) rules out paid tiers and premium features. Reading ratings and sending matches cost nothing, for every partner.
+
+## Help and security
+
+Ask questions or report a problem with this site in [its issues](https://github.com/openpickleball/partner-docs/issues). Report a security problem privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
+
+The site's text, the API specification it publishes, and its code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE).

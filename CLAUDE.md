@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file gives Claude Code guidance for working in this repository.
+
+## What this repository is
+
+The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at partner.openpb.org by DigitalOcean App Platform as a static site. It is built with [Zensical](https://zensical.org), like the developer site, by the `builder/` package. `CONTRIBUTING.md` explains the build step by step.
+
+- `pages/`: the site's pages. `pages/guides/` holds the integration guides, held out of the build while `guides.publish` in `site.toml` is false.
+- `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the slsa-verifier pin.
+- `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
+- `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
+- `overrides/`: the status notice (`main.html`) and the 404 page.
+
+## Commands
+
+```bash
+uv sync --locked
+uv run ruff check . && uv run ruff format --check .
+uv run pytest
+uv run python -m builder     # the site, in site/
+```
+
+## Hard rules
+
+1. **No real player data, anywhere.** Placeholder credentials and made-up OPEN Codes only, such as `P-7K3M-QX9H`.
+2. **Do not name competing rating systems.** Say "standard external rating system".
+3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with slsa-verifier against its `openapi.intoto.jsonl`. Never copy the document from the backend's `main` branch.
+4. **Keep the guides held** until the legal review records its outcome. Publishing them is the `guides.publish` switch, a maintainer's decision.
+5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a demonstration rating.
+6. **Load nothing from another host.** The site must load while every OPEN service is down.
+7. **Charter limits.** Nothing that conflicts with the [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md).
+
+## Contribution conventions
+
+- Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
+- One change per pull request, linked to an issue.
+- GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked`.
+- License: Apache-2.0 for everything here (`LICENSE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line.
+- The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
+
+## Git exception
+
+This section overrides a contributor's global no-commit rule for the `/work-issue` workflow only.
+
+- The workflow may commit (`git commit -s`, with explicit paths) and push, but only on the `issue-<N>-*` branch it creates or resumes.
+- After a rebase it may push that branch with `--force-with-lease`. It never force-pushes any other branch.
+- It may open a pull request against `main`, edit its description, and reply to review comments on it.
+- It never commits or pushes to `main`, never merges, and never enables auto-merge. A human reviews and merges every pull request.
+
+## Writing style
+
+Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".

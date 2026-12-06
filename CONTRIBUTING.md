@@ -1,0 +1,62 @@
+# Contributing to the partner docs site
+
+This guide adds to the [organization contributing guide](https://github.com/openpickleball/.github/blob/main/CONTRIBUTING.md). Read both. If you use AI tools, follow its [AI-assisted contributions](https://github.com/openpickleball/.github/blob/main/CONTRIBUTING.md#ai-assisted-contributions) section, which also explains `CLAUDE.md`.
+
+## Build and check
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python 3.13 and the pinned packages, [Zensical](https://zensical.org) among them. Run the same checks CI runs, in the same order:
+
+```bash
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+uv run python -m builder
+```
+
+The last command builds the site into `site/`. It is also the command the host runs. Preview the result with `python -m http.server -d site`.
+
+## How the build works
+
+`python -m builder` (the `builder/` package):
+
+1. Reads `site.toml`.
+2. Copies the pages in `pages/` to `build/docs/`. While `guides.publish` is false, it leaves out `pages/guides/`.
+3. Writes the API reference into `build/docs/api/`. With no release in `api.releases`, that is one page that says no API release is published yet. Otherwise, for each release, it downloads `openapi.json` and `openapi.intoto.jsonl` from the backend's GitHub release, checks them with [slsa-verifier](https://github.com/slsa-framework/slsa-verifier), and renders one page from the document. It also publishes both files next to the page. A failed check fails the build.
+4. Writes `build.mkdocs.yml` from `mkdocs.yml`, without the held guides and with one entry per release, and fails when a page and the navigation disagree.
+5. Runs `zensical build --strict` into `site/`, which fails on a link to a missing page or anchor.
+6. Writes `site/llms.txt` and `site/llms-full.txt` from the staged pages, in navigation order. A held page is never in them.
+
+## Writing pages
+
+- Pages live in `pages/`. Add each page to `nav` in `mkdocs.yml`. `pages/api/` is generated: never add a page there.
+- Each page starts with front matter holding a one-sentence `description`, then a `# ` title. `/llms.txt` lists both.
+- Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".
+- Load nothing from another host: no web fonts, CDN scripts, or remote images. The site must load while every OPEN service is down.
+- Keep the status notice: no OPEN rating is live, and any rating the API serves is a demonstration rating.
+
+## Integration guides
+
+The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are held until the legal review records its outcome (openpickleball/backend#184). `guides.publish` in `site.toml` is the one switch: set it to `true` to publish every guide, in the site, its navigation, `/llms.txt`, and `/llms-full.txt`.
+
+`pages/guides/submission-format.md` is adapted from the backend's `docs/partners/match-payload.md`, which stays the working copy until the guides are published. Before you publish, compare the two and bring this page up to date.
+
+## Publishing an API release
+
+Each backend release carries `openapi.json` and its SLSA provenance, `openapi.intoto.jsonl` (the backend's ADR 0111). To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
+
+The build pins slsa-verifier by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `SHA256SUM.md` in the same change.
+
+## Hard rules
+
+- No real player data, anywhere. Every example uses placeholder credentials and made-up OPEN Codes, such as `P-7K3M-QX9H`.
+- Never name another rating system. Say "standard external rating system".
+- Never publish an API document the build did not verify, or copy one from the backend's `main` branch by hand.
+
+## Sign off your commits
+
+Every commit needs a [DCO](https://developercertificate.org/) sign-off: `git commit -s`. A check rejects pull requests with unsigned commits.
+
+## Deploys
+
+The site will be served by DigitalOcean App Platform as a static site (openpickleball/backend#304). It builds `main` with `uv run python -m builder` and serves `site/`, with `404.html` as the error page. The build needs no secret. It reaches github.com, and Sigstore through slsa-verifier, only when `api.releases` lists a release.

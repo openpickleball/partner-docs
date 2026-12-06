@@ -1,0 +1,13 @@
+# Code owners for openpickleball/partner-docs.
+#
+# GitHub requests a review from the owners of every path a pull request
+# changes. The last matching rule wins, so the default comes first.
+
+* @openpickleball/maintainers
+
+# What the site publishes (the guides switch, the API releases, and the
+# slsa-verifier pin), the code that fetches and verifies release documents,
+# CI, the DCO check, and this file.
+/site.toml @openpickleball/maintainers
+/builder/ @openpickleball/maintainers
+/.github/ @openpickleball/maintainers
