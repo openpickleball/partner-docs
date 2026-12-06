@@ -1,0 +1,56 @@
+# The site's Zensical configuration. Do not build from this file directly:
+# python -m builder writes the config it builds with to build.mkdocs.yml,
+# with the guides held or published (site.toml) and one API reference page
+# per release.
+site_name: OPEN for partners
+site_url: https://partner.openpb.org/
+site_description: How a platform, club system, or tournament tool integrates with OPEN, the Open Pickleball Evaluation Network, and the reference for its API.
+copyright: Licensed under Apache-2.0.
+
+theme:
+  name: material
+  variant: classic
+  custom_dir: overrides
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+
+# Every page in pages/ is listed here. Entries under guides/ are dropped
+# while site.toml holds the guides.
+nav:
+  - Home: index.md
+  - Guides:
+      - Submission format: guides/submission-format.md
+  - API reference: api/index.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/openpickleball/partner-docs
+      name: Source for this site on GitHub
+
+validation:
+  invalid_links: true
+  invalid_link_anchors: true

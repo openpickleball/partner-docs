@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from builder import pages
+
+ROOT = Path(__file__).resolve().parent.parent
+
+NAV = [
+    {"Home": "index.md"},
+    {"Guides": [{"Quick start": "guides/quick-start.md"}]},
+    {"API reference": "api/index.md"},
+]
+
+
+def test_drop_guides_removes_the_section() -> None:
+    assert pages.drop_guides(NAV) == [{"Home": "index.md"}, {"API reference": "api/index.md"}]
+
+
+def test_api_versions_become_a_section() -> None:
+    nav = pages.with_api_versions(NAV, ("v0.2.0", "v0.1.0"))
+    assert nav[2] == {
+        "API reference": [
+            {"Overview": "api/index.md"},
+            {"v0.2.0": "api/v0.2.0/index.md"},
+            {"v0.1.0": "api/v0.1.0/index.md"},
+        ]
+    }
+
+
+def test_no_release_keeps_one_api_page() -> None:
+    assert pages.with_api_versions(NAV, ())[2] == {"API reference": "api/index.md"}
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_holds_guides_out(tmp_path: Path, publish: bool) -> None:
+    source = tmp_path / "pages"
+    (source / "guides").mkdir(parents=True)
+    (source / "index.md").write_text("x")
+    (source / "guides" / "quick-start.md").write_text("x")
+    docs = tmp_path / "docs"
+    pages.stage(source, docs, publish_guides=publish)
+    assert (docs / "index.md").exists()
+    assert (docs / "guides" / "quick-start.md").exists() is publish
+
+
+def test_every_page_in_pages_is_in_the_nav() -> None:
+    nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
+    listed = set(pages.nav_paths(nav)) - {"api/index.md"}
+    found = {p.relative_to(ROOT / "pages").as_posix() for p in (ROOT / "pages").rglob("*.md")}
+    assert listed == found
+
+
+def test_every_guide_is_under_guides() -> None:
+    nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
+    held = set(pages.nav_paths(nav)) - set(pages.nav_paths(pages.drop_guides(nav)))
+    assert held == {"guides/submission-format.md"}
+
+
+def test_check_nav(tmp_path: Path) -> None:
+    (tmp_path / "index.md").write_text("x")
+    (tmp_path / "extra.md").write_text("x")
+    with pytest.raises(pages.PageError, match="extra.md"):
+        pages.check_nav(tmp_path, ["index.md"])
+    with pytest.raises(pages.PageError, match="gone.md"):
+        pages.check_nav(tmp_path, ["index.md", "extra.md", "gone.md"])
+
+
+def test_read_page_needs_a_description(tmp_path: Path) -> None:
+    (tmp_path / "a.md").write_text("# A\n\nText.\n")
+    with pytest.raises(pages.PageError):
+        pages.read_page(tmp_path, "a.md")
+
+
+@pytest.mark.parametrize(
+    ("path", "url"),
+    [
+        ("index.md", "https://x.test/"),
+        ("api/index.md", "https://x.test/api/"),
+        ("api/v1.0.0/index.md", "https://x.test/api/v1.0.0/"),
+        ("guides/quick-start.md", "https://x.test/guides/quick-start/"),
+    ],
+)
+def test_url_of(path: str, url: str) -> None:
+    assert pages.url_of("https://x.test/", path) == url
+
+
+def test_llms_files_list_only_given_pages() -> None:
+    page = pages.Page("index.md", "Home", "The home page.", "# Home\n\nHello.\n")
+    index = pages.llms_index("Site", "A site.", "https://x.test/", [page])
+    assert index.startswith("# Site\n\n> A site.\n")
+    assert "- [Home](https://x.test/): The home page." in index
+    full = pages.llms_full("Site", "A site.", "https://x.test/", [page])
+    assert "<!-- Source: https://x.test/ -->\n\n# Home\n\nHello.\n" in full
