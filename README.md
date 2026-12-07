@@ -21,4 +21,4 @@ Please report security problems privately, as the [security policy](https://gith
 
 ## License
 
-Everything in this repository, the site's text, the API specification it publishes, and its code, is licensed under Apache-2.0, in `LICENSE`. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
+The site's text is licensed under CC BY 4.0, in `LICENSE`. The build code, workflows, and configuration, the published OpenAPI reference, and the submission format page (`pages/guides/submission-format.md`, an API specification) are licensed under Apache-2.0, in `LICENSE-APACHE`. [CONTRIBUTING.md](CONTRIBUTING.md#licenses) lists which files are which. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).

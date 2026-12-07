@@ -26,7 +26,7 @@ uv run python -m builder     # the site, in site/
 1. **No real player data, anywhere.** Placeholder credentials and made-up OPEN Codes only, such as `P-7K3M-QX9H`.
 2. **Do not name competing rating systems.** Say "standard external rating system".
 3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with slsa-verifier against its `openapi.intoto.jsonl`. Never copy the document from the backend's `main` branch.
-4. **Keep the guides held** until the legal review records its outcome. Publishing them is the `guides.publish` switch, a maintainer's decision.
+4. **Keep the guides held** until the owner signs off. Publishing them is a reviewed pull request that sets `guides.publish` to true, with the owner's sign-off.
 5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a demonstration rating.
 6. **Load nothing from another host.** The site must load while every OPEN service is down.
 7. **Charter limits.** Nothing that conflicts with the [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md).
@@ -36,7 +36,7 @@ uv run python -m builder     # the site, in site/
 - Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
 - One change per pull request, linked to an issue.
 - GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked`.
-- License: Apache-2.0 for everything here (`LICENSE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line.
+- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `pyproject.toml`), the published OpenAPI reference, and the submission format page are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
 - The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
 
 ## Git exception

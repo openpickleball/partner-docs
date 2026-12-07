@@ -37,7 +37,7 @@ The last command builds the site into `site/`. It is also the command the host r
 
 ## Integration guides
 
-The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are held until the legal review records its outcome (openpickleball/backend#184). `guides.publish` in `site.toml` is the one switch: set it to `true` to publish every guide, in the site, its navigation, `/llms.txt`, and `/llms-full.txt`.
+The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are held until the owner signs off. `guides.publish` in `site.toml` is the one switch: a reviewed pull request that sets it to `true`, with the owner's sign-off, publishes every guide, in the site, its navigation, `/llms.txt`, and `/llms-full.txt`.
 
 `pages/guides/submission-format.md` is adapted from the backend's `docs/partners/match-payload.md`, which stays the working copy until the guides are published. Before you publish, compare the two and bring this page up to date.
 
@@ -46,6 +46,15 @@ The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`
 Each backend release carries `openapi.json` and its SLSA provenance, `openapi.intoto.jsonl` (the backend's ADR 0111). To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
 
 The build pins slsa-verifier by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `SHA256SUM.md` in the same change.
+
+## Licenses
+
+The repository has two license files, like the developer site:
+
+- The site's text is licensed under CC BY 4.0, in `LICENSE`.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), and the submission format page (`pages/guides/submission-format.md`), which is an API specification.
+
+A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 
 ## Hard rules
 

@@ -30,4 +30,4 @@ The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTE
 
 Ask questions or report a problem with this site in [its issues](https://github.com/openpickleball/partner-docs/issues). Report a security problem privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
 
-The site's text, the API specification it publishes, and its code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE).
+The site's text is licensed under [CC BY 4.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE). The API reference, the submission format, and the site's code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).

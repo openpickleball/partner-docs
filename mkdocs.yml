@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The site's Zensical configuration. Do not build from this file directly:
 # python -m builder writes the config it builds with to build.mkdocs.yml,
 # with the guides held or published (site.toml) and one API reference page
@@ -5,7 +6,7 @@
 site_name: OPEN for partners
 site_url: https://partner.openpb.org/
 site_description: How a platform, club system, or tournament tool integrates with OPEN, the Open Pickleball Evaluation Network, and the reference for its API.
-copyright: Licensed under Apache-2.0.
+copyright: Text licensed under CC BY 4.0. The API reference, the submission format, and the build configuration licensed under Apache-2.0.
 
 theme:
   name: material

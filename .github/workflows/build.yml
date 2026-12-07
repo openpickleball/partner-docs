@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Lints, tests, and builds the site on every pull request and push to main,
 # with the same command the host runs (python -m builder). Deploys are not
 # made here: App Platform builds the site from main.

@@ -4,8 +4,8 @@
 [guides]
 # The one switch for the integration guides in pages/guides/. While it is
 # false, they stay out of the site, its navigation, /llms.txt, and
-# /llms-full.txt. They wait for the legal review to record its outcome
-# (openpickleball/backend#184). Set it to true to publish them.
+# /llms-full.txt. They are published by the owner's sign-off: a reviewed
+# pull request that sets this to true.
 publish = false
 
 [api]
