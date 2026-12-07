@@ -4,6 +4,10 @@ description: The open submission format, version 1, the one match payload every 
 
 # Submission format
 
+!!! note "License and source"
+
+    This page is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. It is adapted from the backend's [match payload page](https://github.com/openpickleball/backend/blob/main/docs/partners/match-payload.md).
+
 This page describes the one schema a partner uses to send OPEN a match. A platform, a club system, or a tournament tool sends this payload. The schema is `MatchSubmissionIn` in the [API reference](../api/index.md). The successful response is `SubmittedMatchOut`, and a bulk request's failed item is `SubmissionFailureOut`.
 
 The single endpoint is `POST /api/v1/partner/matches`, with reads, corrections, and voids of your own matches (see "Endpoints" below). The bulk endpoint is `POST /api/v1/partner/matches/bulk` (see "Bulk requests" below), with a check of a bulk request that records nothing at `POST /api/v1/partner/matches/bulk/check` (see "Checking a bulk request" below).

@@ -19,3 +19,5 @@ slsa-verifier verify-artifact openapi.json --provenance-path openapi.intoto.json
 ```
 
 It fails on a file that differs from the one the provenance names.
+
+The API reference is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).

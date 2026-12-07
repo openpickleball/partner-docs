@@ -267,6 +267,9 @@ def render(document: dict[str, Any], tag: str) -> str:
         "provenance before publishing this page. To check it yourself, see the "
         "[API reference overview](../index.md#check-a-document).",
         "",
+        "This reference is part of the OPEN API specification and is licensed under "
+        "[Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).",
+        "",
     ]
     if info.get("description"):
         lines += [escape(info["description"]), ""]
