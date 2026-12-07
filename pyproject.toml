@@ -1,8 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
 [project]
 name = "openpickleball-partner-docs"
 version = "0.0.0"
 description = "The OPEN partner docs site at partner.openpb.org."
-license = "Apache-2.0"
+license = "CC-BY-4.0 AND Apache-2.0"
 requires-python = ">=3.13"
 dependencies = [
     "markdown==3.11.4",

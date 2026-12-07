@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Pull request
 
 # Checks the commit messages and the description with the organization's

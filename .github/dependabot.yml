@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Weekly dependency updates. Minor and patch bumps are grouped into one PR.
 version: 2
 updates:
