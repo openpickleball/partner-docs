@@ -39,7 +39,11 @@ The last command builds the site into `site/`. It is also the command the host r
 
 The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are held until the owner signs off. `guides.publish` in `site.toml` is the one switch: a reviewed pull request that sets it to `true`, with the owner's sign-off, publishes every guide, in the site, its navigation, `/llms.txt`, and `/llms-full.txt`.
 
-`pages/guides/submission-format.md` is adapted from the backend's `docs/partners/match-payload.md`, which stays the working copy until the guides are published. Before you publish, compare the two and bring this page up to date.
+## The submission format
+
+`pages/submission-format.md` is an API specification, not a guide. It lives outside `pages/guides/`, and the build publishes it whatever `guides.publish` says. It must not link to a page under `guides/`: while the guides are held, that link breaks the strict build.
+
+The page is adapted from the backend's `docs/partners/match-payload.md` and `docs/csv-format.md`. Those stay the working copies, next to the code. When one of them changes, bring the change here in a pull request.
 
 ## Publishing an API release
 
@@ -52,7 +56,7 @@ The build pins slsa-verifier by version and sha256 in `site.toml`. To update it,
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), and the submission format page (`pages/guides/submission-format.md`), which is an API specification.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), and the submission format page (`pages/submission-format.md`), which is an API specification and is published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 
