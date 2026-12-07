@@ -14,6 +14,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 
 ## What is here
 
+- [Submission format](submission-format.md): the one match payload every partner path uses, version 1, with its fields, rules, errors, endpoints, and CSV columns.
 - [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
 
 Integration guides will be published here later.

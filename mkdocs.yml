@@ -33,8 +33,9 @@ theme:
 # while site.toml holds the guides.
 nav:
   - Home: index.md
+  - Submission format: submission-format.md
   - Guides:
-      - Submission format: guides/submission-format.md
+      - Sandbox: guides/sandbox.md
   - API reference: api/index.md
 
 markdown_extensions:

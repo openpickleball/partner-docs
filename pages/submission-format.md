@@ -6,9 +6,9 @@ description: The open submission format, version 1, the one match payload every 
 
 !!! note "License and source"
 
-    This page is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. It is adapted from the backend's [match payload page](https://github.com/openpickleball/backend/blob/main/docs/partners/match-payload.md).
+    This page is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. It is adapted from the backend's [match payload page](https://github.com/openpickleball/backend/blob/main/docs/partners/match-payload.md) and [CSV results format](https://github.com/openpickleball/backend/blob/main/docs/csv-format.md).
 
-This page describes the one schema a partner uses to send OPEN a match. A platform, a club system, or a tournament tool sends this payload. The schema is `MatchSubmissionIn` in the [API reference](../api/index.md). The successful response is `SubmittedMatchOut`, and a bulk request's failed item is `SubmissionFailureOut`.
+This page describes the one schema a partner uses to send OPEN a match. A platform, a club system, or a tournament tool sends this payload. The schema is `MatchSubmissionIn` in the [API reference](api/index.md). The successful response is `SubmittedMatchOut`, and a bulk request's failed item is `SubmissionFailureOut`.
 
 The single endpoint is `POST /api/v1/partner/matches`, with reads, corrections, and voids of your own matches (see "Endpoints" below). The bulk endpoint is `POST /api/v1/partner/matches/bulk` (see "Bulk requests" below), with a check of a bulk request that records nothing at `POST /api/v1/partner/matches/bulk/check` (see "Checking a bulk request" below).
 
@@ -52,7 +52,7 @@ OPEN ignores any other key. You can send your existing payload's extra keys, and
 Each entry in `team_a` and `team_b` names one player with exactly one of these keys:
 
 - `code`: the player's OPEN Code, such as `P-Z06Z-RMX0`. Case, spaces, and hyphens do not matter, and the `P-` prefix may be left out.
-- `platform_player_id`: your own ID for the player, 1 to 128 characters, with no control character and no space at either end. It finds a player only through a confirmed link between your ID and an OPEN player. A member of the verified Organizer that runs the Event makes and confirms each link, for an application that Organizer owns or granted. Your application cannot make or confirm one. A link made by another Organizer does not count for this Event. Links are an interim step until Log in with OPEN is available. An ID with no such confirmed link fails with `unmapped_player`, and the error names the reference by its place, such as `body.team_b.0`, never by your ID.
+- `platform_player_id`: your own ID for the player, 1 to 128 characters, with no control character and no space at either end. It finds a player through one of two kinds of link. A player who linked their own account through Log in with OPEN is found for every Event your application may submit for; your application records that link with `PUT /api/v1/me/platform-link` and the player's token. Otherwise a member of the verified Organizer that runs the Event makes and confirms a link, for an application that Organizer owns or granted, and a link made by another Organizer does not count for this Event. When a player's own link and an Organizer's link give your ID to different players, the player's own link wins and the Organizer's link no longer counts. An ID with no such confirmed link fails with `unmapped_player`, and the error names the reference by its place, such as `body.team_b.0`, never by your ID.
 
 An entry with both keys, or neither, is refused.
 
@@ -97,6 +97,12 @@ Every error body is an `ErrorResponse`: `code`, `message`, and `errors`, a list 
 - **409, `duplicate_match`.** One item. Field `match` with code `duplicate_match` when the same teams, date, and scores were already recorded, or field `external_id` with code `duplicate_external_id` when your application already used that `external_id`. The item has `existing_code`, the earlier match's OPEN Code, when you may know it. A repeated `external_id` always names it, except a repeat of an earlier match within one bulk check, which names no code (see "Checking a bulk request").
 - **403, `forbidden`.** Your application may not submit this match, for example for this Event. The message never says which rule refused it. An unknown Event, Club, or player code is a 422. See "Order of checks" below.
 - **Bulk.** Each match that fails is reported as a `SubmissionFailureOut`: your `external_id` (null when the item had none that passes the `external_id` rules) and the same `code`, `message`, and `errors` the single endpoint would return for that match, with each body field path under the match's place in the request (`body.matches.3.games.1` for the fourth match). A duplicate's item keeps its field, `match` or `external_id`. Each match is recorded on its own, so one failure does not stop the others. See "Bulk requests" below.
+
+## Which Organizers your application acts for
+
+Your application submits matches only for the Events of a verified Organizer that owns it or granted it. An Organizer grants your application from its own side: give its admin your application's `client_id`, and the admin pastes it in. Only an approved application out of the sandbox can be granted. The admin can remove the grant at any time. Your matches already recorded stay, but from then on your application cannot submit, correct, or void matches for that Organizer's Events.
+
+`GET /api/v1/partner/organizers` (scope `matches:write` or `matches:read`, either is enough) lists the Organizers your application acts for: the one that owns it, then each that granted it. Each item has `organizer` (the OPEN Code), `relation` (`owner` or `grant`), `verified` (whether its Events take your submissions now), and `granted_at` (null for `owner`). It never shows an Organizer's name.
 
 ## Endpoints
 
@@ -202,17 +208,118 @@ Partners who already send matches to a standard external rating system will find
 
 ## CSV columns
 
-An organizer's CSV upload fills the same fields. The full format is the backend's [CSV results format](https://github.com/openpickleball/backend/blob/main/docs/csv-format.md).
+An organizer's CSV upload fills the same fields. Each row becomes one match submission and goes through the same checks as an API submission. The CSV is a column layout for this format, not a second format.
 
-| CSV column | Field |
-| --- | --- |
-| `matchType` (`S` or `D`) | `format` |
-| `scoreType` (`SIDEOUT` or `RALLY`) | `scoring_type` |
-| `event` | `event_label` |
-| `date` | `played_on` |
-| `playerA1Id`, `playerA2Id` | `team_a`, as `code` references |
-| `playerB1Id`, `playerB2Id` | `team_b`, as `code` references |
-| `teamAGame1`, `teamBGame1` to `teamAGame5`, `teamBGame5` | `games` |
-| `playerA1`, `playerA2`, `playerB1`, `playerB2` | none: a name check only |
+OPEN reads the 22 column layout that a standard external rating system's export uses. An organizer can upload the same file to both systems with no edits, as long as the player ID columns hold OPEN player IDs.
 
-The upload sets `event`, `location`, and `game_target` once for the whole file, and OPEN infers `best_of`. A CSV row has no `external_id`, no `club`, and no `bracket_label`.
+### The columns
+
+Every file has a header row and then one row per match. The columns come in this order.
+
+| # | Column | Field | Required | What to enter |
+| --- | --- | --- | --- | --- |
+| 1 | `matchType` | `format` | Yes | `S` for singles or `D` for doubles. |
+| 2 | `scoreType` | `scoring_type` | Yes | `SIDEOUT` or `RALLY`. |
+| 3 | `event` | `event_label` | No | A short label, such as a round or a bracket name. At most 200 characters. |
+| 4 | `date` | `played_on` | Yes | The date played, as `YYYY-MM-DD`. |
+| 5 | `playerA1` | none (a name check, see below) | No | Team A's first player's name. |
+| 6 | `playerA1Id` | `team_a` | Yes | Team A's first player's OPEN player ID. |
+| 7 | `playerA2` | none (a name check) | No | Team A's second player's name. Empty in singles. |
+| 8 | `playerA2Id` | `team_a` | Doubles | Team A's second player's OPEN player ID. Empty in singles. |
+| 9 | `playerB1` | none (a name check) | No | Team B's first player's name. |
+| 10 | `playerB1Id` | `team_b` | Yes | Team B's first player's OPEN player ID. |
+| 11 | `playerB2` | none (a name check) | No | Team B's second player's name. Empty in singles. |
+| 12 | `playerB2Id` | `team_b` | Doubles | Team B's second player's OPEN player ID. Empty in singles. |
+| 13, 14 | `teamAGame1`, `teamBGame1` | `games[0]` | Yes | Game 1's points for Team A and Team B. |
+| 15, 16 | `teamAGame2`, `teamBGame2` | `games[1]` | No | Game 2. |
+| 17, 18 | `teamAGame3`, `teamBGame3` | `games[2]` | No | Game 3. |
+| 19, 20 | `teamAGame4`, `teamBGame4` | `games[3]` | No | Game 4. |
+| 21, 22 | `teamAGame5`, `teamBGame5` | `games[4]` | No | Game 5. |
+
+`matchType` and `scoreType` are compared without regard to case or spaces around them, and must use only ASCII characters.
+
+`matchType` is the match's format (singles or doubles). It is not OPEN's Match Type (tournament, league, and so on). The Event chosen at upload sets the Match Type.
+
+A CSV row has no `external_id`, no `club`, and no `bracket_label`.
+
+### The header
+
+- The header must be the first row that is not blank, with the 22 columns in the order above. Blank rows before it are skipped.
+- Header names are compared without regard to case or spaces around them. They must use only ASCII characters.
+- Each player ID column header may have any letters, digits, or underscores between the slot and `Id`. For example `playerA1Id`, `playerA1ExternalId`, and `playerA1RatingId` are all accepted in column 6. So the header from another system's export works unchanged.
+- Empty cells after the last header column are ignored.
+- A header that does not match is refused with `bad_header`. The message names the column number and the expected column, never the text in the file.
+
+### Player IDs and names
+
+- Each player ID column holds an OPEN player ID, such as `P-Z06Z-RMX0`. Case, spaces, and hyphens do not matter, and the `P-` prefix may be left out.
+- A CSV upload does not map another system's player IDs to OPEN players yet.
+- A player ID that is not a valid OPEN player ID fails the row with `unknown_player`. So does a valid ID that belongs to no player, or to a player whose account is closed. The report names the row and the ID column (such as `playerB1Id`), never the ID itself.
+- A name with no player ID fails the row with `missing_player_id`.
+- Names never find or create a player. They are only a check. When a name does not match the player's display name, the upload's report shows a warning and the row still counts.
+- In singles, fill the first player of each team and leave the second empty (both the name and the ID). A team whose only player is in the second slot is also accepted.
+
+### Dates
+
+- Enter the date played as `YYYY-MM-DD`, such as `2026-04-11`. Other forms, such as `04/11/2026` or `20260411`, fail with `invalid_date`.
+- A date in the future fails with `future_date`.
+- A row dated before its Event's start date or after its end date fails with `outside_event_dates`.
+
+### Scores
+
+- Each score is a whole number made of the digits 0 to 9, such as `11` or `9`, with at most 9 digits. A longer one fails with `invalid_score`. No plus signs, decimals, spaces inside, or other characters: these fail with `invalid_score`, as does `-0`. A minus sign before another number is read, and the row then fails with `negative_score`.
+- Enter games in order from game 1. Leave the cells of games not played empty. Empty cells at the end of a row may also be left out entirely.
+- Both teams' cells of a played game must be filled.
+- A game is won at the game target by 2 or more points, or past the target by exactly 2 points (for example 11-9, 11-4, or 13-11 with a target of 11).
+
+### Values set once per upload
+
+The file does not carry these. The upload sets them for the whole file.
+
+- **Event.** The organizer picks the Event for the upload. The Event sets the Match Type. The `event` column is stored only as the event label.
+- **Location.** Optional, a place's name such as a court or park.
+- **Game target.** 11, 15, or 21 points. The default is 11.
+
+### Values OPEN works out
+
+- **Best of.** OPEN infers best of 1, 3, or 5 from the games, with the same rule as an API submission: the smallest best of whose winning number of games the last game reaches, with no game after it. For example 11-5 is best of 1, 11-5, 9-11, 11-6 is best of 3, and 11-5, 11-5, 11-5 is best of 5. A row whose games decide no best of 1, 3, or 5 fails with `cannot_infer`.
+- **Order of play.** Row order is the order of play, so matches on the same day replay in that order. Blank rows are skipped and take no place in the order. A row that fails still takes its place, so the order does not depend on which rows pass.
+
+### File rules
+
+- Save the file as UTF-8, with or without a byte order mark. Other encodings are refused with `not_utf8`.
+- Use standard CSV quoting. A name with a comma or a quote goes in double quotes, such as `"O'Nealy, Morgan"`. Apostrophes need no quoting.
+- Line endings may be CRLF (Windows) or LF. A trailing newline is optional.
+- Blank rows are skipped.
+- A file that is not valid CSV is refused with `malformed`: a quote that is never closed, a character right after a closing quote (such as `"Morgan"x`), or a NUL byte. A quote inside a cell that does not start with a quote (such as `Mo"rgan`) is read as part of the cell.
+- A file with a header and no match rows is refused with `no_rows`.
+- A file is at most 1 MiB (1,048,576 bytes) and at most 1000 match rows. A larger file is refused when it is sent. A file with more rows fails as a whole with `too_many_rows`, and no row is recorded.
+
+### Common errors
+
+Each example starts from a valid doubles row and changes one thing.
+
+| Problem | Example | Code | Columns |
+| --- | --- | --- | --- |
+| Unknown `scoreType` | `scoreType` is `TIMED` | `invalid_choice` | `scoreType` |
+| Unknown `matchType` | `matchType` is `X` | `invalid_choice` | `matchType` |
+| Match not decided | Games 11-5 and 9-11 only | `cannot_infer` | the game columns |
+| Game after the match was decided | Games 11-5, 11-5, then 5-11 | `cannot_infer` | the game columns |
+| Unknown player ID | `playerB1Id` holds an ID that is not an OPEN player ID | `unknown_player` | `playerB1Id` |
+| Name without an ID | `playerA2` has a name, `playerA2Id` is empty | `missing_player_id` | `playerA2Id` |
+| Same player twice on a team | `playerA1Id` and `playerA2Id` hold the same ID | `duplicate_player` | `playerA1Id`, `playerA2Id` |
+| Same player on both teams | `playerA1Id` and `playerB1Id` hold the same ID | `player_on_both_teams` | `playerB1Id`, `playerB2Id` |
+| Invalid score | A score of `abc`, `+9`, or `9.5` | `invalid_score` | that game's two columns |
+| Negative score | A score of `-3` | `negative_score` | that game's two columns |
+| Tied game | 11-11 | `tie` | that game's two columns |
+| Winner short of the target | 9-7 with a target of 11 | `target_not_reached` | that game's two columns |
+| Game played past the target by more than 2 | 15-10 with a target of 11 | `played_past_target` | that game's two columns |
+| Only one score in a game | `teamAGame3` filled, `teamBGame3` empty | `incomplete_game` | that game's two columns |
+| A game skipped | Game 2 empty, game 3 filled | `missing_game` | game 2's columns |
+| No games | Every score cell empty | `no_games` | the game columns |
+| Future date | A date after today | `future_date` | `date` |
+| Date outside the Event | A date after the Event's last day | `outside_event_dates` | `date` |
+| Wrong date form | `2026/04/11` or `2026-02-30` | `invalid_date` | `date` |
+| Wrong team size for `matchType` | `D` with one player a side, or `S` with two | `team_size` | the ID columns of that team that hold a player (both of the team's ID columns when it has none) |
+| Event label too long | More than 200 characters | `too_long` | `event` |
+| Cells past the last column | A note in column 23 | `extra_columns` | none (the whole row) |

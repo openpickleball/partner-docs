@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +19,33 @@ def test_build_without_a_release_holds_the_guides() -> None:
     assert not (site / "guides").exists()
     for name in ("llms.txt", "llms-full.txt", "search.json", "sitemap.xml"):
         text = (site / name).read_text()
-        assert "submission-format" not in text, name
-        assert "Submission format" not in text, name
+        assert "guides/" not in text, name
+        assert "The partner sandbox" not in text, name
     assert "https://partner.openpb.org/api/" in (site / "llms.txt").read_text()
+
+
+def test_build_publishes_the_submission_format_outside_the_guides() -> None:
+    subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
+    site = ROOT / "site"
+    assert (site / "submission-format" / "index.html").exists()
+    url = "https://partner.openpb.org/submission-format/"
+    assert url in (site / "llms.txt").read_text()
+    full = (site / "llms-full.txt").read_text()
+    assert f"<!-- Source: {url} -->" in full
+    assert "GET /api/v1/partner/organizers" in full
+
+
+def test_build_with_the_guides_published(tmp_path: Path) -> None:
+    for name in ("builder", "pages", "overrides"):
+        shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copyfile(ROOT / "mkdocs.yml", tmp_path / "mkdocs.yml")
+    toml = (ROOT / "site.toml").read_text()
+    assert "publish = false" in toml
+    (tmp_path / "site.toml").write_text(toml.replace("publish = false", "publish = true"))
+    subprocess.run([sys.executable, "-m", "builder"], cwd=tmp_path, check=True)
+    site = tmp_path / "site"
+    assert (site / "guides" / "sandbox" / "index.html").exists()
+    assert (site / "submission-format" / "index.html").exists()
+    llms = (site / "llms.txt").read_text()
+    assert "https://partner.openpb.org/guides/sandbox/" in llms
+    assert "https://partner.openpb.org/submission-format/" in llms
