@@ -38,6 +38,7 @@ nav:
   - Guides:
       - Integration guide: guides/integration.md
       - Sandbox: guides/sandbox.md
+      - Agent skill: guides/agent-skill.md
   - API reference: api/index.md
 
 markdown_extensions:

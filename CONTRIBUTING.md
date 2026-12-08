@@ -83,12 +83,33 @@ uv run pytest
 
 The tests need no network: they run against a fake OPEN. From the repository root, with Docker, `uv run python -m collection_check example` runs the program twice against a fresh sandbox of the release in `collection.toml`, with `API_PARTNER_THROTTLE_PER_MINUTE=4` and `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`. It checks that the failed match is kept with its reasons and skipped on the second run, that a 429 was waited for, and that every rating prints with its reliability, then runs the sandbox's `sandbox_check` and removes the sandbox. CI runs both in `.github/workflows/example.yml`. Moving `collection.toml` to a new release checks the example against it too.
 
+## The agent skill
+
+`skills/open-match-submission/` is an agent skill in the [Agent Skills](https://agentskills.io/specification) format: `SKILL.md`, with front matter, and the reference files it links. It teaches an AI coding assistant the integration guide's path and rules for match submission, and links the example league integration as its reference implementation. The held guide `pages/guides/agent-skill.md` says how to install it.
+
+The skill must not drift from the API:
+
+- It holds Markdown files only, and SKILL.md links each one.
+- Every code block in it is an `http` block at the top level (not indented or quoted): a request (`POST /api/v1/... HTTP/1.1`, headers, a blank line, and a JSON body) or the answer to the request before it (`HTTP/1.1 200 OK`, and a body when shown). Show a request or a payload only this way, so the check reads it.
+- Its `metadata.api-release` is the tag in `collection.toml`, and the text says `Version <version>, checked against OPEN API release <tag>.`
+- In the text, name an operation only as `` `METHOD /api/v1/...` ``, and an error code as ``409 `duplicate_match` ``, ``field code `unmapped_player` ``, or ``code `forbidden` ``. No HTML, no command lines, and no JSON outside an http block.
+- Credentials are placeholders (`<access token>`, `<base64 of client_id:client_secret>`), and every OPEN Code and player is made up.
+- Link a file outside the skill by its https URL: an installed skill is only its own folder.
+
+Check it with:
+
+```bash
+uv run python -m collection_check skill
+```
+
+It downloads and verifies the release's OpenAPI document like the collection check, then checks each request (a partner operation, its query, its body against the schema, the bearer token, and scopes the token request asks for), each answer (a listed status, and its body against the response schema), every `METHOD /api/v1/...` and `/api/v1/...` path the text names, the field mapping table against the match schema, and the error code table, and each code the text names with its status (``409 `duplicate_match` ``) or as a ``field code `...` ``, against `pages/error-codes.md`. The notes in the tables are prose: check them against the pages by hand. The offline parts also run in `uv run pytest`. CI runs it in `.github/workflows/collection.yml`. When the integration guide's steps or rules change, update the skill in the same pull request and raise `metadata.version`. When `collection.toml` moves to a new release, the check moves with it.
+
 ## Licenses
 
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. Files that cannot hold a comment, such as JSON and the collection's `.bru` files, are covered by the list above instead. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 

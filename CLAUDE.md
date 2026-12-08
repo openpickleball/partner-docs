@@ -13,6 +13,7 @@ The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be se
 - `overrides/`: the status notice (`main.html`) and the 404 page.
 - `collection/`: the partner API request collection (Bruno, plain `.bru` files), checked by `collection_check/` against the release in `collection.toml`. `package.json` and `package-lock.json` pin the Bruno CLI only. Its environment holds placeholders only.
 - `examples/league-python/`: an example league integration in Python (its own `pyproject.toml` and `uv.lock`), checked against the same release by `collection_check example`. It uses made-up sandbox players only, and reads credentials from the environment only.
+- `skills/open-match-submission/`: an agent skill (Agent Skills format) for match submission, installed from the held guide `pages/guides/agent-skill.md`. Every code block in it is an `http` block, and `collection_check skill` checks each request and answer against the same release, its field mapping against the match schema, and its error codes against `pages/error-codes.md`. Its `metadata.api-release` is the tag in `collection.toml`. When the integration guide's steps or rules change, update the skill and its `metadata.version` in the same pull request.
 
 ## Commands
 
@@ -24,6 +25,7 @@ uv run python -m builder     # the site, in site/
 uv run python -m collection_check openapi   # the collection against the release's verified OpenAPI document
 npm ci --ignore-scripts && uv run python -m collection_check sandbox   # the collection against a fresh sandbox; needs Docker
 uv run python -m collection_check example   # the example league integration, twice, against a fresh sandbox; needs Docker
+uv run python -m collection_check skill     # the agent skill against the release's verified OpenAPI document and the error codes page
 cd examples/league-python && uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest
 ```
 
@@ -42,7 +44,7 @@ cd examples/league-python && uv sync --locked && uv run ruff check . && uv run r
 - Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
 - One change per pull request, linked to an issue.
 - GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked` and `npm ci --ignore-scripts`. Every tool is pinned to an exact version.
-- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
+- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
 - The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
 
 ## Git exception

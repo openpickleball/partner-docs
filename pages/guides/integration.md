@@ -492,3 +492,4 @@ Until then, read your matches' status again with `GET /api/v1/partner/matches` (
 - [Partner sandbox](sandbox.md): limits you can lower, the advisory check, and reset.
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): steps 2 to 8 as ready-made requests.
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches to the sandbox and reads ratings, following the rules of this guide.
+- [Agent skill](agent-skill.md): this guide's path and rules as a skill for an AI coding assistant.
