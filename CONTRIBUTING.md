@@ -69,12 +69,26 @@ uv run python -m collection_check sandbox
 
 The first checks every request against the release's OpenAPI document, verified with cosign like the build and also tied to the pinned commit. The second needs Docker: it starts a fresh sandbox from the release's public image, runs every request twice with the Bruno CLI pinned in `package-lock.json`, and removes the sandbox. CI runs both in `.github/workflows/collection.yml`. The environment file holds placeholders only: never commit a sandbox value printed by setup, and never a real credential.
 
+## The example league integration
+
+`examples/league-python/` is a small Python program for a made-up league that submits matches to the sandbox and reads ratings, in the integration guide's order. Its `README.md` says how to run it. It is its own uv project, with its own `pyproject.toml` and `uv.lock`, and every dependency pinned exactly. It names only the sandbox seed's made-up players and `not-linked-player`, and reads credentials from the environment only. Check it from its folder:
+
+```bash
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
+uv run pytest
+```
+
+The tests need no network: they run against a fake OPEN. From the repository root, with Docker, `uv run python -m collection_check example` runs the program twice against a fresh sandbox of the release in `collection.toml`, with `API_PARTNER_THROTTLE_PER_MINUTE=4` and `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`. It checks that the failed match is kept with its reasons and skipped on the second run, that a 429 was waited for, and that every rating prints with its reliability, then runs the sandbox's `sandbox_check` and removes the sandbox. CI runs both in `.github/workflows/example.yml`. Moving `collection.toml` to a new release checks the example against it too.
+
 ## Licenses
 
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. Files that cannot hold a comment, such as JSON and the collection's `.bru` files, are covered by the list above instead. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 

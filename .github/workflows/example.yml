@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+# Checks the example league integration in examples/league-python on every
+# pull request and push to main: its own lint, types, and tests, then two
+# runs against a fresh sandbox of the release in collection.toml, with lower
+# limits, and the sandbox's own sandbox_check. No secret is used: the image
+# and the release files are public, and the sandbox prints its own
+# published credentials.
+name: Example
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: example-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/league-python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run pytest
+
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      # Starts the pinned sandbox with API_PARTNER_THROTTLE_PER_MINUTE=4 and
+      # OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60, runs the example twice, checks
+      # it, runs sandbox_check, and removes the sandbox.
+      - run: uv run python -m collection_check example

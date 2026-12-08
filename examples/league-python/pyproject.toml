@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+[project]
+name = "openpickleball-league-example"
+version = "0.0.0"
+description = "A made-up league platform that sends its results to the OPEN partner sandbox."
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx==0.29.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"

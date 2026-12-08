@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -96,3 +97,14 @@ def test_llms_files_list_only_given_pages() -> None:
     assert "- [Home](https://x.test/): The home page." in index
     full = pages.llms_full("Site", "A site.", "https://x.test/", [page])
     assert "<!-- Source: https://x.test/ -->\n\n# Home\n\nHello.\n" in full
+
+
+def test_the_guide_names_every_variable_the_example_reads() -> None:
+    """A reader following the guide's tip must set the names the example reads."""
+    source = (ROOT / "examples" / "league-python" / "league_example" / "config.py").read_text()
+    names = set(re.findall(r'"(OPEN_[A-Z_]+)"', source))
+    assert names >= {"OPEN_BASE_URL", "OPEN_CLIENT_ID", "OPEN_EVENT"}
+    guide = (ROOT / "pages" / "guides" / "integration.md").read_text()
+    tip = guide[guide.index('!!! tip "See a whole integration run"') :]
+    tip = tip[: tip.index("\n## ")]
+    assert [name for name in sorted(names) if name not in tip] == []
