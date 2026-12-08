@@ -6,7 +6,7 @@ This file gives Claude Code guidance for working in this repository.
 
 The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at partner.openpb.org by DigitalOcean App Platform as a static site. It is built with [Zensical](https://zensical.org), like the developer site, by the `builder/` package. `CONTRIBUTING.md` explains the build step by step.
 
-- `pages/`: the site's pages. `pages/guides/` holds the integration guides, held out of the build while `guides.publish` in `site.toml` is false. `pages/submission-format.md` is outside the guides: it is an API specification, published whatever `guides.publish` says.
+- `pages/`: the site's pages. `pages/guides/` holds the integration guides, held out of the build while `guides.publish` in `site.toml` is false. `pages/submission-format.md` and `pages/error-codes.md` are outside the guides: they are API specifications, published whatever `guides.publish` says. `pages/error-codes.md` is copied from the backend's generated `docs/partners/error-codes.md`; edit nothing below its license note by hand.
 - `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the cosign pin.
 - `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
 - `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
@@ -36,7 +36,7 @@ uv run python -m builder     # the site, in site/
 - Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
 - One change per pull request, linked to an issue.
 - GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked`.
-- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `pyproject.toml`), the published OpenAPI reference, and the submission format page (`pages/submission-format.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
+- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `pyproject.toml`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
 - The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
 
 ## Git exception

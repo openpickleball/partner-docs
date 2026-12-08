@@ -6,7 +6,7 @@
 site_name: OPEN for partners
 site_url: https://partner.openpb.org/
 site_description: How a platform, club system, or tournament tool integrates with OPEN, the Open Pickleball Evaluation Network, and the reference for its API.
-copyright: Text licensed under CC BY 4.0. The API reference, the submission format, and the site's code are licensed under Apache-2.0.
+copyright: Text licensed under CC BY 4.0. The API reference, the submission format, the error codes, and the site's code are licensed under Apache-2.0.
 
 theme:
   name: material
@@ -34,6 +34,7 @@ theme:
 nav:
   - Home: index.md
   - Submission format: submission-format.md
+  - Error codes: error-codes.md
   - Guides:
       - Sandbox: guides/sandbox.md
   - API reference: api/index.md
