@@ -11,6 +11,7 @@ The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be se
 - `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
 - `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
 - `overrides/`: the status notice (`main.html`) and the 404 page.
+- `collection/`: the partner API request collection (Bruno, plain `.bru` files), checked by `collection_check/` against the release in `collection.toml`. `package.json` and `package-lock.json` pin the Bruno CLI only. Its environment holds placeholders only.
 
 ## Commands
 
@@ -19,6 +20,8 @@ uv sync --locked
 uv run ruff check . && uv run ruff format --check .
 uv run pytest
 uv run python -m builder     # the site, in site/
+uv run python -m collection_check openapi   # the collection against the release's verified OpenAPI document
+npm ci --ignore-scripts && uv run python -m collection_check sandbox   # the collection against a fresh sandbox; needs Docker
 ```
 
 ## Hard rules
@@ -35,8 +38,8 @@ uv run python -m builder     # the site, in site/
 
 - Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
 - One change per pull request, linked to an issue.
-- GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked`.
-- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `pyproject.toml`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
+- GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked` and `npm ci --ignore-scripts`. Every tool is pinned to an exact version.
+- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, `package.json`), the request collection (`collection/`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
 - The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
 
 ## Git exception

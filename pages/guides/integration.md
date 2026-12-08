@@ -57,6 +57,10 @@ export PLAYER='<OPEN Code of sandbox-player-1 from setup>'
 
 The platform player IDs `sandbox-player-1` to `sandbox-player-10` are fixed. The OPEN Codes change after each reset.
 
+!!! tip "Try it in your request tool"
+
+    The [request collection](https://github.com/openpickleball/partner-docs/tree/main/collection) runs steps 2 to 8 in order against the sandbox, with the token request already wired up. It is a Bruno collection of plain files. Put the values above in its `sandbox` environment and run it.
+
 ## 2. Get an access token
 
 Ask the token endpoint for a token with the client credentials grant. Authenticate with your `client_id` and client secret (HTTP Basic, as below, or `client_id` and `client_secret` in the form body), and name every scope you need:

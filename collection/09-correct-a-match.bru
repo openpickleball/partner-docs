@@ -1,0 +1,36 @@
+meta {
+  name: Correct a match
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{base_url}}/api/v1/partner/matches/{{match_code}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "played_on": "{{played_on}}",
+    "format": "doubles",
+    "games": [{"team_a": 11, "team_b": 7}, {"team_a": 9, "team_b": 11}, {"team_a": 11, "team_b": 6}]
+  }
+}
+
+script:post-response {
+  bru.setVar("correction_code", res.body.code);
+}
+
+assert {
+  res.status: eq 200
+  res.body.code: neq {{match_code}}
+}
+
+docs {
+  Step 6 of the integration guide. OPEN never edits a match: the correction voids it and records a new match with a new OPEN Code, kept in `correction_code`.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: List matches by external ID
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/api/v1/partner/matches?external_id=collection-match-{{run_id}}&limit=100
+  body: none
+  auth: bearer
+}
+
+params:query {
+  external_id: collection-match-{{run_id}}
+  limit: 100
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.items.length: eq 1
+  res.body.items[0].code: eq {{match_code}}
+}
+
+docs {
+  Step 6 of the integration guide. Your matches, newest first, filtered by your own external IDs.
+}

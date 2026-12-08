@@ -1,0 +1,23 @@
+meta {
+  name: Void a match
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{base_url}}/api/v1/partner/matches/{{correction_code}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Step 6 of the integration guide. Voids the correction without a new one. A disputed match needs a `reason` in a JSON body.
+}

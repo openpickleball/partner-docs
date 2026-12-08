@@ -1,0 +1,9 @@
+{
+  "name": "openpickleball-partner-docs-collection",
+  "private": true,
+  "description": "Pins the Bruno CLI that runs the request collection against the sandbox.",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@usebruno/cli": "4.4.0"
+  }
+}

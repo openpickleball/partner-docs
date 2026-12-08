@@ -1,0 +1,31 @@
+meta {
+  name: Read the batch statuses again
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{base_url}}/api/v1/partner/matches?external_id=collection-bulk-1-{{run_id}}&external_id=collection-bulk-2-{{run_id}}&limit=100
+  body: none
+  auth: bearer
+}
+
+params:query {
+  external_id: collection-bulk-1-{{run_id}}
+  external_id: collection-bulk-2-{{run_id}}
+  limit: 100
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.items.length: eq 1
+  res.body.items[0].code: eq {{bulk_match_code}}
+}
+
+docs {
+  Step 7 of the integration guide. Only the first match is listed: the failed one was never stored.
+}

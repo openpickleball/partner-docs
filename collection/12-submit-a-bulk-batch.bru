@@ -1,0 +1,54 @@
+meta {
+  name: Submit a bulk batch
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{base_url}}/api/v1/partner/matches/bulk
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "matches": [
+      {
+        "external_id": "collection-bulk-1-{{run_id}}",
+        "event": "{{event}}",
+        "played_on": "{{played_on}}",
+        "format": "singles",
+        "team_a": [{"platform_player_id": "sandbox-player-5"}],
+        "team_b": [{"platform_player_id": "sandbox-player-6"}],
+        "games": [{"team_a": 11, "team_b": 8}]
+      },
+      {
+        "external_id": "collection-bulk-2-{{run_id}}",
+        "event": "{{event}}",
+        "played_on": "{{played_on}}",
+        "format": "singles",
+        "team_a": [{"platform_player_id": "sandbox-player-7"}],
+        "team_b": [{"platform_player_id": "not-linked-player"}],
+        "games": [{"team_a": 11, "team_b": 8}]
+      }
+    ]
+  }
+}
+
+script:post-response {
+  bru.setVar("bulk_match_code", res.body.succeeded[0].code);
+}
+
+assert {
+  res.status: eq 200
+  res.body.succeeded.length: eq 1
+  res.body.failed.length: eq 1
+}
+
+docs {
+  Step 7 of the integration guide. Each match is checked and recorded on its own. The match in `failed` is not stored: fix it and send it again.
+}

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# The backend release the request collection in collection/ is built and
+# checked against. python -m collection_check reads this file. Update every
+# value together, to one release: the tag, the image built from the commit
+# the tag points to (by digest), and the sha256 of sandbox/compose.yaml at
+# that commit. When site.toml lists API releases, the tag must be the latest.
+
+[release]
+tag = "v0.1.2"
+commit = "df70478b166acaa0da5beb487603436fb349650c"
+image = "ghcr.io/openpickleball/backend:df70478b166acaa0da5beb487603436fb349650c@sha256:49c99cd30156507fe5ff2f54998983ab8431ea2d309f9fed54cd3e6924722e14"
+compose_sha256 = "420c2d8b8c60bc16976ca3dc36441098e198dfafdb18e0a274ad3591d10b572a"

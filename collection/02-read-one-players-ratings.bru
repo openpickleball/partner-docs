@@ -1,0 +1,24 @@
+meta {
+  name: Read one player's ratings
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/api/v1/partner/players/{{player}}/ratings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.demonstration: eq true
+}
+
+docs {
+  Step 3 of the integration guide. `player` is the OPEN Code of `sandbox-player-1`. Every rating is a demonstration rating, with its reliability.
+}

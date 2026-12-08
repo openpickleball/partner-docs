@@ -1,0 +1,33 @@
+meta {
+  name: Look up ratings with a JSON body
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/api/v1/partner/ratings/lookup
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "organizer": "{{organizer}}",
+    "player": ["{{player}}"],
+    "platform_player_id": ["sandbox-player-2", "sandbox-player-10"]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.results.length: eq 3
+  res.body.results[2].found: eq false
+}
+
+docs {
+  Step 4 of the integration guide. The same lookup as a JSON body, for values too long for a request line. It only reads.
+}

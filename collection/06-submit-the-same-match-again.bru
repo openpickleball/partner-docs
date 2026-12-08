@@ -1,0 +1,38 @@
+meta {
+  name: Submit the same match again
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base_url}}/api/v1/partner/matches
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "external_id": "collection-match-{{run_id}}",
+    "event": "{{event}}",
+    "played_on": "{{played_on}}",
+    "format": "doubles",
+    "team_a": [{"platform_player_id": "sandbox-player-1"}, {"platform_player_id": "sandbox-player-2"}],
+    "team_b": [{"platform_player_id": "sandbox-player-3"}, {"platform_player_id": "sandbox-player-4"}],
+    "games": [{"team_a": 11, "team_b": 7}, {"team_a": 9, "team_b": 11}, {"team_a": 11, "team_b": 5}]
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.code: eq duplicate_match
+  res.body.errors[0].code: eq duplicate_external_id
+  res.body.errors[0].existing_code: eq {{match_code}}
+}
+
+docs {
+  Step 5 of the integration guide. A retry with the same `external_id` records nothing: it answers 409 `duplicate_match` with the first match's OPEN Code in `errors[0].existing_code`.
+}

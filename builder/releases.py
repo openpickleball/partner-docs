@@ -106,8 +106,14 @@ def identity(tag: str) -> str:
     return f"{SIGNER}@refs/tags/{tag}"
 
 
-def verify(binary: Path, document: Path, attestation: Path, tag: str) -> None:
-    """Run cosign on a release's document. Raise if it fails."""
+def verify(
+    binary: Path, document: Path, attestation: Path, tag: str, commit: str | None = None
+) -> None:
+    """Run cosign on a release's document. Raise if it fails.
+
+    With a commit, the bundle must also have been signed by a run of the
+    release workflow at that commit.
+    """
     command = [
         str(binary),
         "verify-blob-attestation",
@@ -119,6 +125,7 @@ def verify(binary: Path, document: Path, attestation: Path, tag: str) -> None:
         identity(tag),
         "--certificate-oidc-issuer",
         ISSUER,
+        *(["--certificate-github-workflow-sha", commit] if commit else []),
         str(document),
     ]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
@@ -128,14 +135,14 @@ def verify(binary: Path, document: Path, attestation: Path, tag: str) -> None:
     logger.info("Verified %s of %s", DOCUMENT, tag)
 
 
-def fetch(tag: str, workdir: Path, binary: Path) -> dict[str, Any]:
+def fetch(tag: str, workdir: Path, binary: Path, commit: str | None = None) -> dict[str, Any]:
     """Download and verify one release's document, then return it parsed."""
     folder = workdir / tag
     document = folder / DOCUMENT
     attestation = folder / ATTESTATION
     download(asset_url(tag, DOCUMENT), document)
     download(asset_url(tag, ATTESTATION), attestation)
-    verify(binary, document, attestation, tag)
+    verify(binary, document, attestation, tag, commit)
     try:
         parsed = json.loads(document.read_bytes())
     except ValueError as error:

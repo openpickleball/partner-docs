@@ -131,3 +131,22 @@ def test_fetch_fails_when_verification_fails(
     )
     with pytest.raises(releases.ReleaseError, match="FAILED: digest"):
         releases.fetch("v9.9.9", tmp_path, Path("/made/up/cosign"))
+
+
+def test_fetch_with_a_commit_pins_the_workflow_sha(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, document: dict[str, Any]
+) -> None:
+    fake_downloads(monkeypatch, document)
+    calls: list[list[str]] = []
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, "PASSED", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    releases.fetch("v9.9.9", tmp_path, Path("/made/up/cosign"), commit="a" * 40)
+    assert calls[0][-3:] == [
+        "--certificate-github-workflow-sha",
+        "a" * 40,
+        str(tmp_path / "v9.9.9" / "openapi.json"),
+    ]
