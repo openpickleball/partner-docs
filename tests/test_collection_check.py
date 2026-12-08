@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,7 @@ import pytest
 
 from builder import config as site_config
 from builder.config import ConfigError
-from collection_check import bru, config, openapi, sandbox
+from collection_check import bru, config, example, openapi, sandbox
 
 ROOT = Path(__file__).resolve().parent.parent
 COLLECTION = ROOT / "collection"
@@ -496,3 +497,136 @@ def test_an_unnamed_variable_is_refused(tmp_path: Path) -> None:
     (tmp_path / "02-read.bru").write_text(READ.replace("{{match}}", "{{process.env.HOME}}"))
     with pytest.raises(bru.BruError, match="only named variables"):
         bru.collection(tmp_path)
+
+
+def recorded(number: int) -> dict[str, Any]:
+    return {
+        "external_id": f"example-league-{number}",
+        "outcome": "recorded",
+        "code": f"M-7K3M-QX9H-{number:04d}",
+        "status": "confirmed",
+        "held": False,
+        "correction": None,
+        "fingerprint": None,
+        "failure": None,
+    }
+
+
+def example_state() -> dict[str, Any]:
+    matches = {f"example-league-{n}": recorded(n) for n in (1, 2, 3, 5)}
+    matches["example-league-4"] = {
+        "external_id": "example-league-4",
+        "outcome": "failed",
+        "code": None,
+        "status": None,
+        "held": None,
+        "correction": None,
+        "fingerprint": "0" * 64,
+        "failure": {
+            "code": "validation_error",
+            "message": "The request is not valid.",
+            "errors": [
+                {
+                    "field": "body.matches.3.team_b.0",
+                    "code": "unmapped_player",
+                    "message": "No confirmed mapping links this platform player ID.",
+                }
+            ],
+        },
+    }
+    return {"season_day": "2026-12-08", "matches": matches}
+
+
+RUN_1 = """INFO Got a new access token, valid for 60 seconds.
+WARNING example-league-4: failed, kept with its reasons: validation_error
+INFO OPEN answered 429: waiting 41 seconds as Retry-After asks.
+Ratings:
+  sandbox-player-1 (P-7K3M-QX9H):
+    doubles 3.569 (provisional), reliability 13.8 (new) [demonstration rating]
+"""
+RUN_2 = """INFO Got a new access token, valid for 60 seconds.
+WARNING example-league-4: not sent. It failed before and has not changed: validation_error
+Ratings:
+  sandbox-player-1 (P-7K3M-QX9H):
+    doubles 3.569 (provisional), reliability 13.8 (new) [demonstration rating]
+"""
+
+
+def test_example_runs_that_follow_the_rules_pass() -> None:
+    assert example.check_runs(example_state(), RUN_1, RUN_2) == []
+
+
+def test_example_a_failed_match_without_unmapped_player_fails() -> None:
+    state = example_state()
+    state["matches"]["example-league-4"]["failure"]["errors"][0]["code"] = "invalid"
+    assert any("unmapped_player" in p for p in example.check_runs(state, RUN_1, RUN_2))
+
+
+def test_example_a_match_not_recorded_fails() -> None:
+    state = example_state()
+    del state["matches"]["example-league-2"]
+    assert any("example-league-2" in p for p in example.check_runs(state, RUN_1, RUN_2))
+
+
+def test_example_a_second_run_that_resends_the_failed_match_fails() -> None:
+    second = RUN_2.replace("not sent", "sent")
+    assert any("skip" in p for p in example.check_runs(example_state(), RUN_1, second))
+
+
+def test_example_runs_without_a_429_wait_fail() -> None:
+    first = RUN_1.replace("OPEN answered 429", "OPEN answered")
+    assert any("429" in p for p in example.check_runs(example_state(), first, RUN_2))
+
+
+def test_example_a_rating_without_reliability_fails() -> None:
+    second = RUN_2.replace(", reliability 13.8 (new)", "")
+    assert any("reliability" in p for p in example.check_runs(example_state(), RUN_1, second))
+
+
+SANDBOX_CHECK = """Sandbox check for open-sandbox-client
+[pass] Submitted matches of its own: 4.
+[not yet] Saw a 409 duplicate_match: 0.
+[pass] Handled a 429: 2 seen, and the request after the latest wait waited for Retry-After.
+[pass] Got a new token after an earlier one expired.
+This report is advisory.
+"""
+
+
+def test_example_sandbox_check_passes_with_both_lines() -> None:
+    assert example.check_sandbox_report(SANDBOX_CHECK) == []
+
+
+def test_example_sandbox_check_fails_without_the_429_line() -> None:
+    report = SANDBOX_CHECK.replace("[pass] Handled", "[not yet] Handled")
+    assert example.check_sandbox_report(report) == ["sandbox_check did not pass: Handled a 429"]
+
+
+def test_example_limits_reach_compose(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[list[str], dict[str, str]]] = []
+
+    def fake_run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((command, kwargs["env"]))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(sandbox.subprocess, "run", fake_run)
+    sandbox._compose(
+        Path("compose.yaml"), "made-up-image", "up", project=example.PROJECT, env=example.LIMITS
+    )
+    command, env = calls[0]
+    assert command[:6] == ["docker", "compose", "-f", "compose.yaml", "-p", example.PROJECT]
+    assert env["OPEN_SANDBOX_IMAGE"] == "made-up-image"
+    assert env["API_PARTNER_THROTTLE_PER_MINUTE"] == "4"
+    assert env["OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS"] == "60"
+    assert example.PROJECT != sandbox.PROJECT
+
+
+def test_example_environment_holds_the_five_values() -> None:
+    values = sandbox.setup_values(SETUP_LOG)
+    env = example.example_env(values, {"PATH": "/bin", "VIRTUAL_ENV": "/elsewhere"})
+    assert env["OPEN_BASE_URL"] == "http://localhost:8000"
+    assert env["OPEN_CLIENT_ID"] == "made-up-client"
+    assert env["OPEN_CLIENT_SECRET"] == "made-up-secret"
+    assert env["OPEN_ORGANIZER"] == "G-7K3M-QX9H"
+    assert env["OPEN_EVENT"] == "E-7K3M-QX9H"
+    assert env["PATH"] == "/bin"
+    assert "VIRTUAL_ENV" not in env
