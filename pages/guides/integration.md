@@ -61,6 +61,10 @@ The platform player IDs `sandbox-player-1` to `sandbox-player-10` are fixed. The
 
     The [request collection](https://github.com/openpickleball/partner-docs/tree/main/collection) runs steps 2 to 8 in order against the sandbox, with the token request already wired up. It is a Bruno collection of plain files. Put the values above in its `sandbox` environment and run it.
 
+!!! tip "See a whole integration run"
+
+    The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program for a made-up league. With the values above in its environment, one command checks and submits a season's matches, keeps the one that fails, waits after a 429, reads the statuses again, and prints each rating with its reliability.
+
 ## 2. Get an access token
 
 Ask the token endpoint for a token with the client credentials grant. Authenticate with your `client_id` and client secret (HTTP Basic, as below, or `client_id` and `client_secret` in the form body), and name every scope you need:
@@ -486,3 +490,5 @@ Until then, read your matches' status again with `GET /api/v1/partner/matches` (
 - [Error codes](../error-codes.md): every error, with whether to retry.
 - [API reference](../api/index.md): every operation and schema, one page per release. The sandbox also serves interactive docs at `http://localhost:8000/api/v1/docs`.
 - [Partner sandbox](sandbox.md): limits you can lower, the advisory check, and reset.
+- [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): steps 2 to 8 as ready-made requests.
+- [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches to the sandbox and reads ratings, following the rules of this guide.

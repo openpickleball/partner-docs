@@ -15,10 +15,15 @@ uv run python -m builder
 
 The site is then in `site/`. Preview it with `python -m http.server -d site`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how the build works and how to add a page or an API release.
 
+## Examples
+
+- [`collection/`](collection/): the partner API requests as a Bruno collection, for the local sandbox.
+- [`examples/league-python/`](examples/league-python/): a small Python program for a made-up league that submits matches to the local sandbox and reads ratings, following the integration guide's rules.
+
 ## Security
 
 Please report security problems privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
 
 ## License
 
-The site's text is licensed under CC BY 4.0, in `LICENSE`. The build code, workflows, and configuration, the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), both API specifications published outside the guide gate, and the request collection (`collection/`) are licensed under Apache-2.0, in `LICENSE-APACHE`. [CONTRIBUTING.md](CONTRIBUTING.md#licenses) lists which files are which. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
+The site's text is licensed under CC BY 4.0, in `LICENSE`. The build code, workflows, and configuration, the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), both API specifications published outside the guide gate, the request collection (`collection/`), and the example league integration (`examples/`) are licensed under Apache-2.0, in `LICENSE-APACHE`. [CONTRIBUTING.md](CONTRIBUTING.md#licenses) lists which files are which. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
