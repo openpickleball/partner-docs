@@ -5,7 +5,8 @@ from typing import Any
 
 import pytest
 
-from league_example.report import Rating, player_lines, rating_line, render
+from league_example.ratings import Rating
+from league_example.report import player_lines, rating_line, render
 from league_example.store import Failure, FieldError, MatchRecord, PlatformState
 from league_example.sync import SyncResult
 from tests.conftest import rating

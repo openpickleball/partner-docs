@@ -180,7 +180,9 @@ class OpenClient:
     def _wait(self, response: httpx.Response) -> None:
         """Wait the Retry-After seconds of a 429, or stop when it cannot be waited for."""
         retry_after = response.headers.get("Retry-After", "")
-        if not (retry_after.isascii() and retry_after.isdigit()):
+        # 1 to 9 ASCII digits: a longer value is over any cap, and int() refuses
+        # a very long one.
+        if not (retry_after.isascii() and retry_after.isdigit() and len(retry_after) <= 9):
             raise Throttled(429, "throttled", "OPEN sent no usable Retry-After, so the run stops.")
         wait = int(retry_after)
         if wait > self._max_wait:

@@ -69,7 +69,7 @@ Then run the sandbox's advisory check:
 docker compose exec web python manage.py sandbox_check --client-id open-sandbox-client
 ```
 
-Exit codes: 0 when the run finished (a failed match is kept, not an error), 1 when OPEN stopped the run or answered something the program cannot read (the state is kept) or the state file cannot be read (the file is left as it is), 2 when a value is missing or not valid.
+Exit codes: 0 when the run finished (a failed match is kept, not an error), 1 when OPEN stopped the run or answered something the program cannot read (the state is kept), when the state file cannot be read (the file is left as it is), or when it cannot be saved, such as in a read-only folder or on a full disk, 2 when a value is missing or not valid.
 
 ## The state file
 

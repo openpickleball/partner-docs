@@ -16,11 +16,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
 from league_example.client import OpenClient, Params
 from league_example.league import LeagueMatch
+from league_example.ratings import Rating
 from league_example.store import Failure, FieldError, MatchRecord, PlatformState, fingerprint
 
 logger = logging.getLogger(__name__)
@@ -42,6 +44,21 @@ MAX_CORRECTIONS = 20
 
 class SyncError(Exception):
     """A condition the run cannot go on from."""
+
+
+class UnexpectedAnswer(SyncError):
+    """A success answer that is JSON, but not of the shape the API documents."""
+
+
+@contextmanager
+def reading(path: str) -> Iterator[None]:
+    """Read an answer to `path`: a missing field or a wrong type is one clear error."""
+    try:
+        yield
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        raise UnexpectedAnswer(
+            f"OPEN's answer to {path} did not have the expected shape ({error!r})"
+        ) from error
 
 
 @dataclass
@@ -123,7 +140,10 @@ def run(
 
 def check_organizer(client: OpenClient, organizer: str) -> None:
     listed = client.get(ORGANIZERS)
-    entry = next((o for o in listed if o.get("organizer") == organizer), None)
+    with reading(ORGANIZERS):
+        if not isinstance(listed, list):
+            raise TypeError("not a list")
+        entry = next((o for o in listed if o.get("organizer") == organizer), None)
     if entry is None:
         raise SyncError(
             f"OPEN does not list the Organizer {organizer} for this application: "
@@ -135,13 +155,19 @@ def check_organizer(client: OpenClient, organizer: str) -> None:
 
 
 def lookup(client: OpenClient, organizer: str, player_ids: list[str]) -> list[dict[str, Any]]:
-    return [
-        client.post(
-            LOOKUP,
-            {"organizer": organizer, "player": [], "platform_player_id": list(chunk)},
-        )
-        for chunk in chunks(player_ids)
-    ]
+    """Look the IDs up, and check each answer: every rating found has its reliability."""
+    answers = []
+    for chunk in chunks(player_ids):
+        body = {"organizer": organizer, "player": [], "platform_player_id": list(chunk)}
+        answer = client.post(LOOKUP, body)
+        with reading(LOOKUP):
+            for item in answer["results"]:
+                _, found = item["platform_player_id"], item["found"]
+                if found:
+                    for value in item["ratings"].values():
+                        Rating.from_api(value)
+        answers.append(answer)
+    return answers
 
 
 def read_links(client: OpenClient, organizer: str, player_ids: list[str]) -> dict[str, bool]:
@@ -236,8 +262,9 @@ def check(
     passed: set[str] = set()
     for chunk in chunks(to_send):
         answer = client.post(CHECK, {"matches": list(chunk)})
-        passed.update(item["external_id"] for item in answer["passed"])
-        keep_failures(answer["failed"], payloads, state, result)
+        with reading(CHECK):
+            passed.update(item["external_id"] for item in answer["passed"])
+            keep_failures(answer["failed"], payloads, state, result)
     if to_send:
         logger.info("Bulk check: %d of %d matches would be recorded.", len(passed), len(to_send))
     return passed
@@ -252,12 +279,13 @@ def submit(
     payloads = {p["external_id"]: p for p in to_submit}
     for chunk in chunks(to_submit):
         answer = client.post(BULK, {"matches": list(chunk)})
-        for item in answer["succeeded"]:
-            state.matches[item["external_id"]] = MatchRecord(
-                external_id=item["external_id"], outcome="recorded", code=item["code"]
-            )
-            result.submitted.append(item["external_id"])
-        keep_failures(answer["failed"], payloads, state, result)
+        with reading(BULK):
+            for item in answer["succeeded"]:
+                state.matches[item["external_id"]] = MatchRecord(
+                    external_id=item["external_id"], outcome="recorded", code=item["code"]
+                )
+                result.submitted.append(item["external_id"])
+            keep_failures(answer["failed"], payloads, state, result)
     if to_submit:
         logger.info("Bulk submit: %d matches recorded.", len(result.submitted))
 
@@ -272,11 +300,18 @@ def reread(client: OpenClient, external_ids: list[str], state: PlatformState) ->
             params: Params = [("external_id", i) for i in chunk]
             params += [("limit", BATCH), ("offset", offset)]
             page = client.get(MATCHES, params)
-            items = page["items"]
-            rows.update({item["code"]: item for item in items})
-            offset += len(items)
-            if not items or offset >= page["count"]:
-                break
+            with reading(MATCHES):
+                items = page["items"]
+                rows.update({item["code"]: item for item in items})
+                offset += len(items)
+                if not items or offset >= int(page["count"]):
+                    break
+    with reading(MATCHES):
+        follow_rows(recorded, rows, state)
+
+
+def follow_rows(recorded: list[str], rows: dict[str, dict[str, Any]], state: PlatformState) -> None:
+    """Store each recorded match's listed row, following corrections."""
     for external_id in recorded:
         record = state.matches[external_id]
         row = rows.get(record.code or "")

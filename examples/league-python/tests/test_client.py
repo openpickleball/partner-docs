@@ -193,3 +193,14 @@ def test_a_token_answer_without_expires_in_stops(client: OpenClient, fake: FakeO
     fake.token_without_expiry = True
     with pytest.raises(ApiError, match="token"):
         client.get(ORGANIZERS)
+
+
+@pytest.mark.parametrize("retry_after", ["1234567890", "9" * 5000])
+def test_a_retry_after_of_too_many_digits_stops_without_waiting(
+    client: OpenClient, fake: FakeOpen, clock: FakeClock, retry_after: str
+) -> None:
+    client.get(ORGANIZERS)
+    fake.throttle = [retry_after]
+    with pytest.raises(Throttled):
+        client.get(ORGANIZERS)
+    assert clock.slept == []

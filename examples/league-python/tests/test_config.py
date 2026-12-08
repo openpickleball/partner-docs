@@ -3,10 +3,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import httpx
 import pytest
 
 from league_example.__main__ import main
 from league_example.config import ConfigError, from_env
+from league_example.store import load
+from tests.conftest import BASE_URL, FakeOpen
 
 VALUES = {
     "OPEN_CLIENT_ID": "made-up-client",
@@ -74,3 +77,57 @@ def test_main_exits_1_on_a_corrupt_state_file_and_keeps_it(
     assert main(["--state", str(state)]) == 1
     assert state.read_text() == "{not json"
     assert "state file" in caplog.text
+
+
+@pytest.mark.parametrize("url", ["http://xn--zz", "http://a\x01b"])
+def test_a_base_url_httpx_cannot_use_is_refused(url: str) -> None:
+    with pytest.raises(ConfigError, match="OPEN_BASE_URL"):
+        from_env({**VALUES, "OPEN_BASE_URL": url})
+
+
+@pytest.fixture
+def environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name, value in VALUES.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("OPEN_BASE_URL", BASE_URL)
+
+
+@pytest.fixture
+def no_space(monkeypatch: pytest.MonkeyPatch) -> None:
+    def full(*args: object, **kwargs: object) -> tuple[int, str]:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr("tempfile.mkstemp", full)
+
+
+@pytest.mark.usefixtures("environment")
+def test_main_exits_1_on_an_answer_of_the_wrong_shape_and_keeps_the_state(
+    fake: FakeOpen, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake.shapes = {"/api/v1/partner/matches": {"detail": "Not found."}}
+    state = tmp_path / "state.json"
+    assert main(["--state", str(state)], transport=httpx.MockTransport(fake.handler)) == 1
+    assert "did not have the expected shape" in caplog.text
+    assert load(state).matches["example-league-1"].outcome == "recorded"
+
+
+@pytest.mark.usefixtures("environment", "no_space")
+def test_main_exits_1_when_the_state_cannot_be_saved(
+    fake: FakeOpen, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    state = tmp_path / "state.json"
+    assert main(["--state", str(state)], transport=httpx.MockTransport(fake.handler)) == 1
+    assert f"The state file {state} cannot be saved" in caplog.text
+    assert "Traceback" not in caplog.text
+
+
+@pytest.mark.usefixtures("environment", "no_space")
+def test_a_save_failure_after_a_stop_reports_both(
+    fake: FakeOpen, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake.organizers = []
+    state = tmp_path / "state.json"
+    assert main(["--state", str(state)], transport=httpx.MockTransport(fake.handler)) == 1
+    stopped = caplog.text.index("The run stopped")
+    unsaved = caplog.text.index(f"The state file {state} cannot be saved")
+    assert stopped < unsaved

@@ -91,6 +91,8 @@ class FakeOpen:
     raced: set[str] = field(default_factory=set)
     # Called when the fake answers 401, to change what comes next.
     on_unauthorized: Callable[[], None] | None = None
+    # 200 answers of the wrong shape, by path.
+    shapes: dict[str, Any] = field(default_factory=dict)
     # A 200 API answer whose body is not JSON.
     not_json: bool = False
     # A token answer without expires_in.
@@ -128,6 +130,8 @@ class FakeOpen:
             )
         if self.not_json:
             return httpx.Response(200, text="<html>maintenance</html>")
+        if request.url.path in self.shapes:
+            return httpx.Response(200, json=self.shapes[request.url.path])
         route = (request.method, request.url.path)
         if route == ("GET", "/api/v1/partner/organizers"):
             return httpx.Response(200, json=self.organizers)

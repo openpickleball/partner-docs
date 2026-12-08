@@ -7,6 +7,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
+import httpx
+
 DEFAULT_BASE_URL = "http://localhost:8000"
 REQUIRED = ("OPEN_CLIENT_ID", "OPEN_CLIENT_SECRET", "OPEN_ORGANIZER", "OPEN_EVENT")
 
@@ -51,7 +53,10 @@ def check_base_url(url: str) -> None:
             and not any(c.isspace() for c in url)
         )
         _ = parts.port  # reading it checks the port
-    except ValueError:
+        # httpx checks the characters and encodes the host (IDNA) here, as
+        # the first request would.
+        _ = httpx.URL(url).host
+    except (ValueError, httpx.InvalidURL):
         valid = False
     if not valid:
         raise ConfigError(

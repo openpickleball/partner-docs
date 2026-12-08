@@ -11,7 +11,7 @@ from league_example import sync
 from league_example.client import OpenClient, Throttled
 from league_example.league import LeagueMatch, season
 from league_example.store import Failure, FieldError, MatchRecord, PlatformState, fingerprint
-from tests.conftest import EVENT, ORGANIZER, FakeOpen
+from tests.conftest import EVENT, ORGANIZER, FakeOpen, rating
 
 DAY = date(2026, 12, 8)
 CHECK = "/api/v1/partner/matches/bulk/check"
@@ -307,3 +307,43 @@ def test_a_recorded_match_open_no_longer_lists_needs_attention(
         "example-league-3",
         "example-league-5",
     ]
+
+
+@pytest.mark.parametrize(
+    ("path", "answer"),
+    [
+        (sync.ORGANIZERS, {"detail": "Not found."}),
+        (LOOKUP, [{"results": []}]),
+        (CHECK, {"detail": "Not found."}),
+        (BULK, {"succeeded": [{"code": "M-TEST-0001"}], "failed": []}),
+        (LIST, {"items": "none"}),
+    ],
+)
+def test_an_answer_of_the_wrong_shape_stops_with_one_clear_error(
+    client: OpenClient, fake: FakeOpen, path: str, answer: object
+) -> None:
+    fake.shapes = {path: answer}
+    with pytest.raises(sync.UnexpectedAnswer, match=f"answer to {path} did not have"):
+        run(client, PlatformState())
+
+
+def test_a_rating_without_reliability_stops_the_run(client: OpenClient, fake: FakeOpen) -> None:
+    unreliable = rating()
+    del unreliable["reliability"]
+    fake.shapes = {
+        LOOKUP: {
+            "demonstration": True,
+            "results": [
+                {
+                    "player": None,
+                    "platform_player_id": "sandbox-player-1",
+                    "found": True,
+                    "code": "P-TEST-0001",
+                    "profile_url": None,
+                    "ratings": {"doubles": unreliable},
+                }
+            ],
+        }
+    }
+    with pytest.raises(sync.UnexpectedAnswer, match=LOOKUP):
+        run(client, PlatformState())

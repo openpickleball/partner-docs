@@ -41,7 +41,8 @@ def seconds(value: str) -> float:
     return number
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, transport: httpx.BaseTransport | None = None) -> int:
+    """Run once. `transport` replaces the network, for tests."""
     parser = argparse.ArgumentParser(prog="python -m league_example")
     parser.add_argument(
         "--state",
@@ -80,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     def save() -> None:
         store.save(args.state, state)
 
-    with httpx.Client(base_url=config.base_url, timeout=30.0) as http:
+    with httpx.Client(base_url=config.base_url, timeout=30.0, transport=transport) as http:
         client = OpenClient(config, http, max_wait=args.max_wait)
         try:
             result = sync.run(
@@ -91,11 +92,24 @@ def main(argv: list[str] | None = None) -> int:
                 state=state,
                 save=save,
             )
-        except (ApiError, sync.SyncError, httpx.HTTPError) as error:
-            save()
-            logger.error("The run stopped: %s. The state is kept in %s.", error, args.state)
+        except store.SaveError as error:
+            logger.error("%s", error)
             return 1
-    save()
+        except (ApiError, sync.SyncError, httpx.HTTPError) as error:
+            # Report why the run stopped first, then any failure to keep the state.
+            logger.error("The run stopped: %s.", error)
+            try:
+                save()
+            except store.SaveError as save_error:
+                logger.error("%s", save_error)
+                return 1
+            logger.error("The state is kept in %s.", args.state)
+            return 1
+    try:
+        save()
+    except store.SaveError as error:
+        logger.error("%s", error)
+        return 1
     print(report.render(result, state))
     return 0
 

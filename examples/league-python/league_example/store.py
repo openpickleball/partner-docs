@@ -26,6 +26,10 @@ class StateError(Exception):
     """The state file cannot be read."""
 
 
+class SaveError(Exception):
+    """The state file cannot be written."""
+
+
 @dataclass
 class FieldError:
     field: str | None
@@ -116,12 +120,17 @@ def load(path: Path) -> PlatformState:
 def save(path: Path, state: PlatformState) -> None:
     """Write the state file whole, or not at all."""
     text = json.dumps(asdict(state), indent=2, sort_keys=True) + "\n"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    except OSError as error:
+        raise SaveError(f"The state file {path} cannot be saved: {error}") from error
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as file:
             file.write(text)
         Path(temporary).replace(path)
-    except BaseException:
+    except BaseException as error:
         Path(temporary).unlink(missing_ok=True)
+        if isinstance(error, OSError):
+            raise SaveError(f"The state file {path} cannot be saved: {error}") from error
         raise
