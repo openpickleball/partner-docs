@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from league_example.__main__ import main
@@ -47,3 +49,28 @@ def test_main_exits_2_and_names_the_missing_value(
             monkeypatch.setenv(name, value)
     assert main([]) == 2
     assert "OPEN_ORGANIZER" in caplog.text
+
+
+@pytest.mark.parametrize("url", ["localhost:8000", "ftp://open.test", "http://", "http://a b"])
+def test_an_invalid_base_url_is_refused(url: str) -> None:
+    with pytest.raises(ConfigError, match="OPEN_BASE_URL"):
+        from_env({**VALUES, "OPEN_BASE_URL": url})
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-1"])
+def test_max_wait_refuses_a_value_that_is_not_a_finite_count(value: str) -> None:
+    with pytest.raises(SystemExit) as raised:
+        main(["--max-wait", value])
+    assert raised.value.code == 2
+
+
+def test_main_exits_1_on_a_corrupt_state_file_and_keeps_it(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, tmp_path: Path
+) -> None:
+    for name, value in VALUES.items():
+        monkeypatch.setenv(name, value)
+    state = tmp_path / "state.json"
+    state.write_text("{not json")
+    assert main(["--state", str(state)]) == 1
+    assert state.read_text() == "{not json"
+    assert "state file" in caplog.text

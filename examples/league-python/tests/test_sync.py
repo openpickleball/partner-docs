@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import date
 
 import pytest
@@ -9,7 +10,7 @@ import pytest
 from league_example import sync
 from league_example.client import OpenClient, Throttled
 from league_example.league import LeagueMatch, season
-from league_example.store import PlatformState
+from league_example.store import Failure, FieldError, MatchRecord, PlatformState, fingerprint
 from tests.conftest import EVENT, ORGANIZER, FakeOpen
 
 DAY = date(2026, 12, 8)
@@ -254,3 +255,55 @@ def test_a_stop_keeps_what_was_learned(client: OpenClient, fake: FakeOpen) -> No
         )
     assert state.matches["example-league-4"].outcome == "failed"
     assert saves
+
+
+def test_an_unmapped_failure_is_sent_again_once_the_link_is_confirmed(
+    client: OpenClient, fake: FakeOpen, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    state = PlatformState()
+    run(client, state)
+    fake.linked.add("not-linked-player")
+    result = run(client, state)
+    assert sent_ids(fake, CHECK)[-1] == ["example-league-4"]
+    resent = state.matches["example-league-4"]
+    assert resent.outcome == "recorded"
+    assert result.skipped == []
+    assert "example-league-4: the missing link is now confirmed" in caplog.text
+
+
+def test_another_unchanged_failure_stays_skipped_when_every_player_resolves(
+    client: OpenClient, fake: FakeOpen
+) -> None:
+    state = PlatformState()
+    match = singles(1, "sandbox-player-1", "sandbox-player-2")
+    state.matches["example-league-1"] = MatchRecord(
+        external_id="example-league-1",
+        outcome="failed",
+        fingerprint=fingerprint(match.payload(EVENT)),
+        failure=Failure(
+            code="validation_error",
+            message="The request is not valid.",
+            errors=[FieldError(field="body.matches.0.games", code="invalid_score", message="No.")],
+        ),
+    )
+    result = run(client, state, [match])
+    assert fake.sent("POST", CHECK) == []
+    assert result.skipped == ["example-league-1"]
+
+
+def test_a_recorded_match_open_no_longer_lists_needs_attention(
+    client: OpenClient, fake: FakeOpen
+) -> None:
+    state = PlatformState()
+    run(client, state)
+    fake.rows.clear()
+    result = run(client, state)
+    record = state.matches["example-league-1"]
+    assert record.listed is False
+    assert [r.external_id for r in result.attention] == [
+        "example-league-1",
+        "example-league-2",
+        "example-league-3",
+        "example-league-5",
+    ]

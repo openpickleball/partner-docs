@@ -3,11 +3,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from league_example.store import (
     Failure,
     FieldError,
     MatchRecord,
     PlatformState,
+    StateError,
     fingerprint,
     load,
     save,
@@ -52,3 +55,11 @@ def test_a_state_survives_a_save_and_a_load(tmp_path: Path) -> None:
     save(path, state)
     assert load(path) == state
     assert [p.name for p in tmp_path.iterdir()] == ["state.json"]
+
+
+def test_a_corrupt_state_file_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "state.json"
+    for text in ("{not json", '{"matches": {"x": {"outcome": "recorded"}}}', "[]"):
+        path.write_text(text)
+        with pytest.raises(StateError, match=str(path)):
+            load(path)

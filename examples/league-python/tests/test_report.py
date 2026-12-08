@@ -95,3 +95,18 @@ def test_the_report_lists_matches_and_attention() -> None:
     assert "body.matches.3.team_b.0 unmapped_player" in text
     assert "Needs attention: example-league-1 (disputed)" in text
     assert "demonstration" in text.lower()
+
+
+def test_a_match_open_no_longer_lists_is_reported() -> None:
+    state = PlatformState()
+    state.matches["example-league-1"] = MatchRecord(
+        external_id="example-league-1",
+        outcome="recorded",
+        code="M-TEST-0001",
+        status="confirmed",
+        listed=False,
+    )
+    result = SyncResult(attention=[state.matches["example-league-1"]])
+    text = render(result, state)
+    assert "example-league-1: recorded as M-TEST-0001, not listed by OPEN" in text
+    assert "Needs attention: example-league-1 (not listed by OPEN)" in text

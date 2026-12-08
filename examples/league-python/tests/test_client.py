@@ -151,3 +151,45 @@ def test_no_secret_or_token_is_logged(
     assert CLIENT_SECRET not in caplog.text
     assert "token-1" not in caplog.text
     assert "token-2" not in caplog.text
+
+
+def test_one_429_wait_per_call_across_the_401_resend(
+    client: OpenClient, fake: FakeOpen, clock: FakeClock
+) -> None:
+    client.get(ORGANIZERS)
+    fake.throttle_on = {ORGANIZERS: ["3"]}
+    fake.unauthorized = 1
+
+    def throttle_again() -> None:
+        fake.throttle_on = {ORGANIZERS: ["3"]}
+
+    # 429, then 401 on the resend, then 429 again after the new token.
+    fake.on_unauthorized = throttle_again
+    sends = len(fake.sent("GET", ORGANIZERS))
+    with pytest.raises(Throttled):
+        client.get(ORGANIZERS)
+    assert clock.slept == [3]
+    assert len(fake.sent("GET", ORGANIZERS)) - sends == 3
+
+
+def test_a_retry_after_of_non_ascii_digits_stops_without_waiting(
+    client: OpenClient, fake: FakeOpen, clock: FakeClock
+) -> None:
+    client.get(ORGANIZERS)
+    fake.throttle = ["²"]
+    with pytest.raises(Throttled):
+        client.get(ORGANIZERS)
+    assert clock.slept == []
+
+
+def test_an_answer_that_is_not_json_stops(client: OpenClient, fake: FakeOpen) -> None:
+    client.get(ORGANIZERS)
+    fake.not_json = True
+    with pytest.raises(ApiError, match="not JSON"):
+        client.get(ORGANIZERS)
+
+
+def test_a_token_answer_without_expires_in_stops(client: OpenClient, fake: FakeOpen) -> None:
+    fake.token_without_expiry = True
+    with pytest.raises(ApiError, match="token"):
+        client.get(ORGANIZERS)

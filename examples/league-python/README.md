@@ -19,8 +19,8 @@ Each run:
 ## The rules it shows
 
 - **One token.** A token is reused until it is close to expiry: a minute before, or a quarter of its lifetime for a short token. After a 401, it gets one new token and sends the request once more. A second 401 stops the run.
-- **429.** It waits the `Retry-After` seconds, then sends the same request once more. A second 429 stops the run. It does not loop. A missing `Retry-After`, or one over `--max-wait` (300 seconds by default), stops the run without waiting.
-- **Failures are kept.** A match OPEN refuses is kept in the state file with OPEN's reasons: the code, the message, and each field error. The next run does not send it again while its payload is unchanged, and says so.
+- **429.** It waits the `Retry-After` seconds, then sends the same request once more. One wait per request, also across a resend after a 401: a second 429 stops the run. It does not loop. A missing `Retry-After`, or one over `--max-wait` (300 seconds by default), stops the run without waiting.
+- **Failures are kept.** A match OPEN refuses is kept in the state file with OPEN's reasons: the code, the message, and each field error. The next run does not send it again while its payload is unchanged, and says so, unless it failed only for a missing link that is now confirmed.
 - **Idempotent recovery.** A match whose `external_id` OPEN already recorded (field code `duplicate_external_id`) is marked recorded, with the earlier match's OPEN Code from `existing_code`.
 - **At most 100.** Bulk bodies, lookups, and status reads send at most 100 values a request.
 - **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, labeled provisional when it is not established, with a note when it may change, with imported reliability apart, and with a demonstration label. A player OPEN does not find or share prints no rating.
@@ -69,20 +69,25 @@ Then run the sandbox's advisory check:
 docker compose exec web python manage.py sandbox_check --client-id open-sandbox-client
 ```
 
-Exit codes: 0 when the run finished (a failed match is kept, not an error), 1 when OPEN stopped the run (the state is kept), 2 when a value is missing.
+Exit codes: 0 when the run finished (a failed match is kept, not an error), 1 when OPEN stopped the run or answered something the program cannot read (the state is kept) or the state file cannot be read (the file is left as it is), 2 when a value is missing or not valid.
 
 ## The state file
 
 The program keeps the platform's record in `league-platform.json` in the current folder (`--state PATH` to change it). A real platform keeps the same in its database. For each match it holds:
 
-- `recorded`: the OPEN Code, the status last read (`pending`, `confirmed`, `disputed`, or `voided`), `held`, and the correction's code.
+- `recorded`: the OPEN Code, the status last read (`pending`, `confirmed`, `disputed`, or `voided`), `held`, the correction's code, and `listed`, false when OPEN no longer lists the match (for example after a sandbox reset). Such a match is reported as needing attention.
 - `failed`: OPEN's reasons, and the sha256 fingerprint of the payload that failed.
 
 It also keeps the day the results were built from, so every run builds the same payloads.
 
 ## Fix and resend a failed match
 
-The league's fourth match names `not-linked-player`, which has no confirmed link, so OPEN refuses it with `unmapped_player`. OPEN did not store it, so the same `external_id` is right when you send it again. Change the match's payload (in production, once the Organizer links the player, or with a corrected score) and run the program again: the fingerprint no longer matches, so the match is checked and sent again. To start over, delete the state file and reset the sandbox.
+The league's fourth match names `not-linked-player`, which has no confirmed link, so OPEN refuses it with `unmapped_player`. OPEN did not store it, so the same `external_id` is right when you send it again. The program sends a failed match again in two cases only:
+
+- Its payload changed, such as a corrected score: the fingerprint no longer matches.
+- It failed only with `unmapped_player`, and every platform player ID it names now resolves in the run's link read: the Organizer confirmed the missing link. The payload is the same, and the program says the link is now confirmed.
+
+Any other failure with an unchanged payload stays skipped, with its reasons. To start over, delete the state file and reset the sandbox.
 
 ## Tests
 

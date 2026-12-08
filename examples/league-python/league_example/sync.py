@@ -34,6 +34,7 @@ MATCHES = "/api/v1/partner/matches"
 # lookup or a list filter, and items on a page.
 BATCH = 100
 DUPLICATE_EXTERNAL_ID = "duplicate_external_id"
+UNMAPPED_PLAYER = "unmapped_player"
 # A voided match's correction can be corrected again. Follow at most this
 # many steps.
 MAX_CORRECTIONS = 20
@@ -80,20 +81,25 @@ def run(
                 player_id,
             )
 
-    payloads = {m.external_id: m.payload(event) for m in matches}
     to_send = []
-    for external_id, payload in payloads.items():
+    for match in matches:
+        external_id, payload = match.external_id, match.payload(event)
         record = state.matches.get(external_id)
         if record is not None and record.outcome == "recorded":
             continue
         if record is not None and record.fingerprint == fingerprint(payload):
-            logger.warning(
-                "%s: not sent. It failed before and has not changed: %s",
-                external_id,
-                describe(record.failure),
-            )
-            result.skipped.append(external_id)
-            continue
+            if only_unmapped(record.failure) and all(result.links.get(p) for p in match.players):
+                logger.info(
+                    "%s: the missing link is now confirmed, so it is sent again.", external_id
+                )
+            else:
+                logger.warning(
+                    "%s: not sent. It failed before and has not changed: %s",
+                    external_id,
+                    describe(record.failure),
+                )
+                result.skipped.append(external_id)
+                continue
         to_send.append(payload)
 
     passed = check(client, to_send, state, result)
@@ -107,7 +113,7 @@ def run(
         for m in matches
         if (record := state.matches.get(m.external_id)) is not None
         and record.outcome == "recorded"
-        and (record.status in ("disputed", "voided") or record.held)
+        and (record.status in ("disputed", "voided") or record.held or record.listed is False)
     ]
     answers = lookup(client, organizer, player_ids)
     result.demonstration = not answers or any(a.get("demonstration", True) for a in answers)
@@ -161,6 +167,15 @@ def failure_of(item: dict[str, Any]) -> Failure:
             FieldError(field=e.get("field"), code=e["code"], message=e["message"])
             for e in item.get("errors", [])
         ],
+    )
+
+
+def only_unmapped(failure: Failure | None) -> bool:
+    """Whether a failure was only players without a confirmed link."""
+    return (
+        failure is not None
+        and bool(failure.errors)
+        and all(e.code == UNMAPPED_PLAYER for e in failure.errors)
     )
 
 
@@ -280,7 +295,9 @@ def reread(client: OpenClient, external_ids: list[str], state: PlatformState) ->
             row = follow
         if row is None:
             logger.warning("%s: %s is not listed by OPEN.", external_id, record.code)
+            record.listed = False
             continue
+        record.listed = True
         record.code = row["code"]
         record.status = row["status"]
         record.held = bool(row["held"])

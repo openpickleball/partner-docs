@@ -84,6 +84,8 @@ def match_line(external_id: str, state: PlatformState) -> str:
     record = state.matches[external_id]
     if record.outcome == "failed":
         return f"{external_id}: failed, {describe(record.failure)}"
+    if record.listed is False:
+        return f"{external_id}: recorded as {record.code}, not listed by OPEN"
     held = ", held" if record.held else ""
     return f"{external_id}: recorded as {record.code}, {record.status or 'status not read'}{held}"
 
@@ -94,8 +96,11 @@ def render(result: SyncResult, state: PlatformState) -> str:
     if result.skipped:
         lines.append(f"Not sent again, unchanged since they failed: {', '.join(result.skipped)}")
     for record in result.attention:
-        reasons = [record.status or ""] + (["held"] if record.held else [])
-        reason = ", ".join(r for r in reasons if r and r != "confirmed")
+        if record.listed is False:
+            reason = "not listed by OPEN"
+        else:
+            reasons = [record.status or ""] + (["held"] if record.held else [])
+            reason = ", ".join(r for r in reasons if r and r != "confirmed")
         lines.append(f"Needs attention: {record.external_id} ({reason})")
     lines.append("")
     lines.append("Ratings:")

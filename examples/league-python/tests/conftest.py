@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import base64
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -89,6 +89,12 @@ class FakeOpen:
     # external_ids the bulk submit refuses as already recorded although
     # the check passed them (a match recorded between the two).
     raced: set[str] = field(default_factory=set)
+    # Called when the fake answers 401, to change what comes next.
+    on_unauthorized: Callable[[], None] | None = None
+    # A 200 API answer whose body is not JSON.
+    not_json: bool = False
+    # A token answer without expires_in.
+    token_without_expiry: bool = False
     requests: list[httpx.Request] = field(default_factory=list)
     tokens: dict[str, float] = field(default_factory=dict)
     token_requests: int = 0
@@ -100,7 +106,10 @@ class FakeOpen:
         queue = self.throttle_on.get(request.url.path) or self.throttle
         if queue:
             retry_after = queue.pop(0)
-            headers = {} if retry_after is None else {"Retry-After": retry_after}
+            # Latin-1 bytes, as on the wire, so a test can send any header value.
+            headers: dict[bytes, bytes] = {}
+            if retry_after is not None:
+                headers[b"Retry-After"] = retry_after.encode("latin-1")
             return httpx.Response(
                 429,
                 headers=headers,
@@ -112,9 +121,13 @@ class FakeOpen:
         token = authorization.removeprefix("Bearer ")
         if self.unauthorized > 0 or self.tokens.get(token, 0.0) <= self.clock.now:
             self.unauthorized = max(self.unauthorized - 1, 0)
+            if self.on_unauthorized is not None:
+                self.on_unauthorized()
             return httpx.Response(
                 401, json={"code": "unauthorized", "message": "Not signed in.", "errors": []}
             )
+        if self.not_json:
+            return httpx.Response(200, text="<html>maintenance</html>")
         route = (request.method, request.url.path)
         if route == ("GET", "/api/v1/partner/organizers"):
             return httpx.Response(200, json=self.organizers)
@@ -138,6 +151,8 @@ class FakeOpen:
             return httpx.Response(400, json={"error": "unsupported_grant_type"})
         token = f"token-{self.token_requests}"
         self.tokens[token] = self.clock.now + self.expires_in
+        if self.token_without_expiry:
+            return httpx.Response(200, json={"access_token": token, "token_type": "Bearer"})
         return httpx.Response(
             200,
             json={

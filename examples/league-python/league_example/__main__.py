@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import math
 import os
 import sys
 from datetime import UTC, date, datetime
@@ -29,6 +30,17 @@ from league_example.league import season
 logger = logging.getLogger("league_example")
 
 
+def seconds(value: str) -> float:
+    """A --max-wait value: a finite number of seconds, zero or more."""
+    try:
+        number = float(value)
+    except ValueError:
+        number = math.nan
+    if not math.isfinite(number) or number < 0:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a number of seconds, 0 or more.")
+    return number
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m league_example")
     parser.add_argument(
@@ -39,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--max-wait",
-        type=float,
+        type=seconds,
         default=DEFAULT_MAX_WAIT,
         help="the longest Retry-After to wait for, in seconds (default: 300)",
     )
@@ -54,7 +66,12 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("%s", error)
         return 2
 
-    state = store.load(args.state)
+    try:
+        state = store.load(args.state)
+    except store.StateError as error:
+        # The file is left as it is, for the operator to fix or remove.
+        logger.error("%s", error)
+        return 1
     if state.season_day is None:
         # UTC, the server's time zone: a match must not be played in the future.
         state.season_day = datetime.now(UTC).date().isoformat()

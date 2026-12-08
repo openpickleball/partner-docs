@@ -9,7 +9,8 @@ It follows the integration guide's rules:
 - After a 401 from the API, one new token and one resend. A second 401
   stops.
 - After a 429, wait the Retry-After seconds, then send the same request
-  once more. A second 429 stops. No loop.
+  once more. One wait per call in total, across the resend after a 401:
+  a second 429 stops. No loop.
 
 Neither the client secret nor a token is ever logged.
 """
@@ -17,6 +18,7 @@ Neither the client secret nor a token is ever logged.
 from __future__ import annotations
 
 import logging
+import math
 import time
 from collections.abc import Callable
 from typing import Any
@@ -47,6 +49,16 @@ class ApiError(Exception):
 
 class Throttled(ApiError):
     """A 429 the client will not wait for, or a second 429 after a wait."""
+
+
+def _json(response: httpx.Response) -> Any:
+    """A success answer's JSON body. A body that is not JSON stops the run."""
+    try:
+        return response.json()
+    except ValueError as error:
+        raise ApiError(
+            response.status_code, "invalid_response", "OPEN's answer is not JSON."
+        ) from error
 
 
 def _error(response: httpx.Response) -> ApiError:
@@ -106,45 +118,69 @@ class OpenClient:
             headers = {"Authorization": f"Bearer {self._access_token()}"}
             return self._http.request(method, path, params=params, json=body, headers=headers)
 
-        def send() -> httpx.Response:
-            return self._send_once_more_after_429(attempt)
-
-        response = send()
-        if response.status_code == 401:
-            logger.info("OPEN answered 401: getting a new token and sending once more.")
-            self._token = None
-            response = send()
+        # One 429 wait and one new token after a 401, in total for the call.
+        waited = renewed = False
+        while True:
+            response = attempt()
+            if response.status_code == 429:
+                if waited:
+                    raise Throttled(
+                        429, "throttled", "A second 429 after the wait, so the run stops."
+                    )
+                self._wait(response)
+                waited = True
+            elif response.status_code == 401 and not renewed:
+                logger.info("OPEN answered 401: getting a new token and sending once more.")
+                self._token = None
+                renewed = True
+            else:
+                break
         if response.is_error:
             raise _error(response)
-        return response.json()
+        return _json(response)
 
     def _access_token(self) -> str:
         if self._token is not None and self._clock() < self._renew_at:
             return self._token
-        response = self._send_once_more_after_429(
-            lambda: self._http.post(
+
+        def attempt() -> httpx.Response:
+            return self._http.post(
                 TOKEN_PATH,
                 data={"grant_type": "client_credentials", "scope": SCOPE},
                 auth=(self._config.client_id, self._config.client_secret),
             )
-        )
+
+        response = attempt()
+        if response.status_code == 429:
+            self._wait(response)
+            response = attempt()
+            if response.status_code == 429:
+                raise Throttled(429, "throttled", "A second 429 after the wait, so the run stops.")
         if response.is_error:
             raise _error(response)
-        answer = response.json()
-        expires_in = float(answer["expires_in"])
+        answer = _json(response)
+        try:
+            expires_in = float(answer["expires_in"])
+            token = answer["access_token"]
+        except (KeyError, TypeError, ValueError) as error:
+            raise ApiError(
+                response.status_code, "invalid_response", "The token answer is incomplete."
+            ) from error
+        if not isinstance(token, str) or not math.isfinite(expires_in) or expires_in <= 0:
+            raise ApiError(
+                response.status_code, "invalid_response", "The token answer is not valid."
+            )
         # Renew before expiry: a minute early, or a quarter of the lifetime
         # for a short token, so a request never carries an expired token.
         self._renew_at = self._clock() + expires_in - min(60.0, expires_in / 4)
-        self._token = str(answer["access_token"])
+        self._token = token
         logger.info("Got a new access token, valid for %d seconds.", expires_in)
         return self._token
 
-    def _send_once_more_after_429(self, send: Callable[[], httpx.Response]) -> httpx.Response:
-        response = send()
-        if response.status_code != 429:
-            return response
+    def _wait(self, response: httpx.Response) -> None:
+        """Wait the Retry-After seconds of a 429, or stop when it cannot be waited for."""
         retry_after = response.headers.get("Retry-After", "")
-        if not retry_after.isdigit():
+        if not (retry_after.isascii() and retry_after.isdigit()):
             raise Throttled(429, "throttled", "OPEN sent no usable Retry-After, so the run stops.")
         wait = int(retry_after)
         if wait > self._max_wait:
@@ -155,7 +191,3 @@ class OpenClient:
             )
         logger.info("OPEN answered 429: waiting %d seconds as Retry-After asks.", wait)
         self._sleep(wait)
-        response = send()
-        if response.status_code == 429:
-            raise Throttled(429, "throttled", "A second 429 after the wait, so the run stops.")
-        return response
