@@ -1,0 +1,40 @@
+meta {
+  name: Submit one match
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/api/v1/partner/matches
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "external_id": "collection-match-{{run_id}}",
+    "event": "{{event}}",
+    "played_on": "{{played_on}}",
+    "format": "doubles",
+    "team_a": [{"platform_player_id": "sandbox-player-1"}, {"platform_player_id": "sandbox-player-2"}],
+    "team_b": [{"platform_player_id": "sandbox-player-3"}, {"platform_player_id": "sandbox-player-4"}],
+    "games": [{"team_a": 11, "team_b": 7}, {"team_a": 9, "team_b": 11}, {"team_a": 11, "team_b": 5}]
+  }
+}
+
+script:post-response {
+  bru.setVar("match_code", res.body.code);
+}
+
+assert {
+  res.status: eq 201
+  res.body.code: isString
+}
+
+docs {
+  Step 5 of the integration guide. The match uses the submission format, version 1, and names its players by platform player ID. Its OPEN Code is kept in `match_code`.
+}

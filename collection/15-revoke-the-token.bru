@@ -1,0 +1,28 @@
+meta {
+  name: Revoke the token
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{base_url}}/oauth/revoke_token/
+  body: formUrlEncoded
+  auth: basic
+}
+
+auth:basic {
+  username: {{client_id}}
+  password: {{client_secret}}
+}
+
+body:form-urlencoded {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Step 8 of the integration guide. Ends the access token before it expires.
+}

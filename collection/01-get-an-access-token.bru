@@ -1,0 +1,42 @@
+meta {
+  name: Get an access token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/oauth/token/
+  body: formUrlEncoded
+  auth: basic
+}
+
+auth:basic {
+  username: {{client_id}}
+  password: {{client_secret}}
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  scope: matches:read matches:write ratings:read
+}
+
+script:pre-request {
+  // Today's date in UTC, never in the future for OPEN, and a suffix that
+  // keeps this run's external IDs apart from an earlier run's.
+  bru.setVar("played_on", new Date().toISOString().slice(0, 10));
+  bru.setVar("run_id", Date.now().toString(36));
+}
+
+script:post-response {
+  bru.setVar("access_token", res.body.access_token);
+}
+
+assert {
+  res.status: eq 200
+  res.body.token_type: eq Bearer
+  res.body.access_token: isString
+}
+
+docs {
+  Step 2 of the integration guide. Gets a client credentials token and keeps it in `access_token` for every later request. It also sets `played_on` (today, UTC) and `run_id`, which makes this run's external IDs new.
+}

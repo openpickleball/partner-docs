@@ -57,14 +57,26 @@ Each backend release carries `openapi.json` and its attestation bundle, `openapi
 
 The build pins cosign by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `cosign_checksums.txt` in the same change.
 
+## The request collection
+
+`collection/` is a Bruno collection of the partner API requests, in the integration guide's order, for the local sandbox. Its `README.md` says how to run it. `collection.toml` names the backend release it is checked against: its tag and commit, the sandbox image by digest, and the sha256 of the release's `sandbox/compose.yaml`. When `site.toml` lists API releases, that tag must be the latest one, and a test fails otherwise. To move to a new release, update every value in `collection.toml` together, and run both checks:
+
+```bash
+uv run python -m collection_check openapi
+npm ci --ignore-scripts
+uv run python -m collection_check sandbox
+```
+
+The first checks every request against the release's OpenAPI document, verified with cosign like the build and also tied to the pinned commit. The second needs Docker: it starts a fresh sandbox from the release's public image, runs every request twice with the Bruno CLI pinned in `package-lock.json`, and removes the sandbox. CI runs both in `.github/workflows/collection.yml`. The environment file holds placeholders only: never commit a sandbox value printed by setup, and never a real credential.
+
 ## Licenses
 
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
-A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
+A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. Files that cannot hold a comment, such as JSON and the collection's `.bru` files, are covered by the list above instead. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 
 ## Hard rules
 

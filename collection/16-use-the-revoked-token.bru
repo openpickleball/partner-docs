@@ -1,0 +1,24 @@
+meta {
+  name: Use the revoked token
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{base_url}}/api/v1/partner/matches/{{match_code}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 401
+  res.body.code: eq unauthorized
+}
+
+docs {
+  Step 8 of the integration guide. A revoked token gets 401 `unauthorized` on every request. Run "Get an access token" again to go on.
+}

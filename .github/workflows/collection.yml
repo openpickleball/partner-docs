@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Checks the request collection in collection/ on every pull request and
+# push to main: every request against the verified OpenAPI document of the
+# release in collection.toml, then a full run against a fresh sandbox
+# started from that release's public image. No secret is used: the image
+# and the release files are public, and the sandbox prints its own
+# published credentials.
+name: Collection
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collection-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  openapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run python -m collection_check openapi
+
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - run: uv sync --locked
+      # The Bruno CLI, at the exact version in package-lock.json. Install
+      # scripts are not run.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: uv run python -m collection_check sandbox

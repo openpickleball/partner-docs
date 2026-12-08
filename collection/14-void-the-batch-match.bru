@@ -1,0 +1,23 @@
+meta {
+  name: Void the batch match
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{base_url}}/api/v1/partner/matches/{{bulk_match_code}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Not a step of the guide: it cleans up. OPEN treats the same teams, date, and scores as one match, so the batch match would make the next run's batch a duplicate. Voiding it lets you run the collection again without a reset.
+}

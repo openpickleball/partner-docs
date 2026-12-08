@@ -1,0 +1,51 @@
+meta {
+  name: Check a bulk batch
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base_url}}/api/v1/partner/matches/bulk/check
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+body:json {
+  {
+    "matches": [
+      {
+        "external_id": "collection-bulk-1-{{run_id}}",
+        "event": "{{event}}",
+        "played_on": "{{played_on}}",
+        "format": "singles",
+        "team_a": [{"platform_player_id": "sandbox-player-5"}],
+        "team_b": [{"platform_player_id": "sandbox-player-6"}],
+        "games": [{"team_a": 11, "team_b": 8}]
+      },
+      {
+        "external_id": "collection-bulk-2-{{run_id}}",
+        "event": "{{event}}",
+        "played_on": "{{played_on}}",
+        "format": "singles",
+        "team_a": [{"platform_player_id": "sandbox-player-7"}],
+        "team_b": [{"platform_player_id": "not-linked-player"}],
+        "games": [{"team_a": 11, "team_b": 8}]
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.passed.length: eq 1
+  res.body.failed.length: eq 1
+  res.body.failed[0].errors[0].code: eq unmapped_player
+}
+
+docs {
+  Step 7 of the integration guide. Records nothing. It says which matches would be recorded now and why the others would not. `not-linked-player` has no confirmed link, so the second match fails with `unmapped_player`.
+}
