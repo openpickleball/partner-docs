@@ -30,6 +30,9 @@ ATTESTATION = "openapi.sigstore.json"
 SIGNER = f"https://github.com/{BACKEND}/.github/workflows/release.yml"
 ISSUER = "https://token.actions.githubusercontent.com"
 MAX_BYTES = 32 * 1024 * 1024
+# cosign's release binaries are 100 to 150 MB, far above the cap for a
+# release document. The sha256 pin still decides what runs.
+VERIFIER_MAX_BYTES = 256 * 1024 * 1024
 TIMEOUT_SECONDS = 60
 
 
@@ -90,7 +93,7 @@ def verifier(pin: VerifierPin, cache: Path) -> Path:
     path = cache / pin.version / f"cosign-{name}"
     if not path.exists() or sha256_of(path) != expected:
         url = f"https://github.com/sigstore/cosign/releases/download/{pin.version}/cosign-{name}"
-        download(url, path)
+        download(url, path, VERIFIER_MAX_BYTES)
     if sha256_of(path) != expected:
         path.unlink()
         raise ReleaseError(f"cosign {pin.version} for {name} has the wrong sha256.")

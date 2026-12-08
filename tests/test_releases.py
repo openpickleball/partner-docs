@@ -29,7 +29,7 @@ def test_verifier_refuses_a_wrong_checksum(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setattr(
         releases,
         "download",
-        lambda url, dest: (
+        lambda url, dest, max_bytes: (
             dest.parent.mkdir(parents=True, exist_ok=True) or dest.write_bytes(b"not the binary")
         ),
     )
@@ -47,11 +47,33 @@ def test_verifier_accepts_the_pinned_binary(
     monkeypatch.setattr(
         releases,
         "download",
-        lambda url, dest: dest.parent.mkdir(parents=True, exist_ok=True) or dest.write_bytes(body),
+        lambda url, dest, max_bytes: (
+            dest.parent.mkdir(parents=True, exist_ok=True) or dest.write_bytes(body)
+        ),
     )
     pin = VerifierPin(version="v3.1.6", sha256={"linux-amd64": hashlib.sha256(body).hexdigest()})
     path = releases.verifier(pin, tmp_path)
     assert path.read_bytes() == body
+
+
+def test_verifier_download_allows_a_full_size_cosign(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # cosign-linux-amd64 v3.1.6 is 147143814 bytes.
+    limits: list[int] = []
+    body = b"made-up binary"
+
+    def download(url: str, dest: Path, max_bytes: int) -> None:
+        limits.append(max_bytes)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+
+    monkeypatch.setattr(releases, "platform_name", lambda: "linux-amd64")
+    monkeypatch.setattr(releases, "download", download)
+    pin = VerifierPin(version="v3.1.6", sha256={"linux-amd64": hashlib.sha256(body).hexdigest()})
+    releases.verifier(pin, tmp_path)
+    assert limits == [releases.VERIFIER_MAX_BYTES]
+    assert releases.VERIFIER_MAX_BYTES > 147143814
 
 
 def fake_downloads(monkeypatch: pytest.MonkeyPatch, document: dict[str, Any]) -> list[str]:

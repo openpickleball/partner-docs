@@ -8,13 +8,24 @@ import subprocess
 import sys
 from pathlib import Path
 
+from builder import config
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_build_without_a_release_holds_the_guides() -> None:
+def test_build_publishes_the_listed_releases_and_holds_the_guides() -> None:
     subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
     site = ROOT / "site"
-    assert "No API release published yet." in (site / "api" / "index.html").read_text()
+    cfg = config.load(ROOT / "site.toml")
+    overview = (site / "api" / "index.html").read_text()
+    if cfg.releases:
+        # Each listed release was verified, then published with its bundle.
+        assert "The latest release is" in overview
+        for tag in cfg.releases:
+            for name in ("index.html", "openapi.json", "openapi.sigstore.json"):
+                assert (site / "api" / tag / name).exists(), (tag, name)
+    else:
+        assert "No API release published yet." in overview
     assert "Page not found" in (site / "404.html").read_text()
     assert not (site / "guides").exists()
     for name in ("llms.txt", "llms-full.txt", "search.json", "sitemap.xml"):
