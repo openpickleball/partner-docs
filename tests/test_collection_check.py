@@ -630,3 +630,9 @@ def test_example_environment_holds_the_five_values() -> None:
     assert env["OPEN_EVENT"] == "E-7K3M-QX9H"
     assert env["PATH"] == "/bin"
     assert "VIRTUAL_ENV" not in env
+
+
+def test_example_any_rating_line_without_reliability_fails() -> None:
+    second = RUN_2 + "    singles 3.1 (provisional) [demonstration rating]\n"
+    problems = example.check_runs(example_state(), RUN_1, second)
+    assert problems == ["Run 2 printed a rating without its reliability: singles 3.1"]

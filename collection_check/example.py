@@ -31,7 +31,11 @@ BASE_URL = "http://localhost:8000"
 RECORDED = ("example-league-1", "example-league-2", "example-league-3", "example-league-5")
 FAILED = "example-league-4"
 WAITED = "OPEN answered 429: waiting"
-RATING = re.compile(r"^\s+(singles|doubles) [0-9.]+( \(provisional\))?, reliability [0-9.]+ \(")
+# A printed rating, and the same with its reliability next to it.
+RATING = re.compile(r"^\s+(singles|doubles) [0-9.]+")
+WITH_RELIABILITY = re.compile(
+    r"^\s+(singles|doubles) [0-9.]+( \(provisional\))?, reliability [0-9.]+ \("
+)
 SANDBOX_PASSES = ("Submitted matches of its own", "Handled a 429")
 
 
@@ -67,8 +71,17 @@ def check_runs(state: dict[str, Any], first: str, second: str) -> list[str]:
     if WAITED not in first + second:
         problems.append("Neither run waited for Retry-After after a 429.")
     for number, output in ((1, first), (2, second)):
-        if not any(RATING.match(line) for line in output.splitlines()):
+        ratings = [line for line in output.splitlines() if RATING.match(line)]
+        if not ratings:
             problems.append(f"Run {number} printed no rating with its reliability.")
+        for line in ratings:
+            if not WITH_RELIABILITY.match(line):
+                shown = RATING.match(line)
+                assert shown is not None
+                problems.append(
+                    f"Run {number} printed a rating without its reliability: "
+                    f"{shown.group(0).strip()}"
+                )
     return problems
 
 

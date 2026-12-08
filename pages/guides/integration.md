@@ -63,7 +63,7 @@ The platform player IDs `sandbox-player-1` to `sandbox-player-10` are fixed. The
 
 !!! tip "See a whole integration run"
 
-    The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program for a made-up league. With the values above in its environment, one command checks and submits a season's matches, keeps the one that fails, waits after a 429, reads the statuses again, and prints each rating with its reliability.
+    The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program for a made-up league. It reads the same values under its own names: export `OPEN_BASE_URL`, `OPEN_CLIENT_ID`, `OPEN_CLIENT_SECRET`, `OPEN_ORGANIZER`, and `OPEN_EVENT`, as its README shows. Then one command checks and submits a season's matches, keeps the one that fails, waits after a 429, reads the statuses again, and prints each rating with its reliability.
 
 ## 2. Get an access token
 
