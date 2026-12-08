@@ -11,18 +11,18 @@ publish = false
 [api]
 # The backend releases whose OpenAPI document the site publishes, one
 # reference page each, such as ["v0.2.0"]. The highest version is the
-# latest. Each must carry openapi.json and openapi.intoto.jsonl, and the
-# build fails unless slsa-verifier accepts the pair.
+# latest. Each must carry openapi.json and openapi.sigstore.json, and the
+# build fails unless cosign accepts the pair.
 releases = []
 
-[slsa_verifier]
-# slsa-verifier, pinned to one release. The checksums are from its
-# SHA256SUM.md for that release. Update the version and every checksum
-# together.
-version = "v2.7.1"
+[cosign]
+# cosign, pinned to one release. The checksums are from its
+# cosign_checksums.txt for that release. Update the version and every
+# checksum together.
+version = "v3.1.6"
 
-[slsa_verifier.sha256]
-linux-amd64 = "946dbec729094195e88ef78e1734324a27869f03e2c6bd2f61cbc06bd5350339"
-linux-arm64 = "5d3b2349ede7bfec19e7a21569f18b9f7410145ad12e9584b175370669e14061"
-darwin-amd64 = "4baf25415727821f847a38bccedc86c3e5b17cbfc2eb534cd554feb6c856d6f1"
-darwin-arm64 = "39abfcf5f1d690c3e889ce3d2d6a8b87711424d83368511868d414e8f8bcb05c"
+[cosign.sha256]
+linux-amd64 = "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"
+linux-arm64 = "bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334"
+darwin-amd64 = "a91eebd5824c1d40a2f3fb730a65f470ec0acf99e5c63dc7b79c322eeb9b5549"
+darwin-arm64 = "0ce6045c42e9f21427b3a8b70d54b130ca35cdd88a38358cc303fc6fec7366ba"

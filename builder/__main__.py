@@ -35,12 +35,12 @@ def api_pages(cfg: config.SiteConfig, docs: Path) -> None:
     if not cfg.releases:
         shutil.copyfile(TEMPLATES / "no-release.md", api / "index.md")
         return
-    binary = releases.verifier(cfg.verifier, ROOT / ".cache" / "slsa-verifier")
+    binary = releases.verifier(cfg.verifier, ROOT / ".cache" / "cosign")
     for tag in cfg.releases:
         document = releases.fetch(tag, BUILD / "releases", binary)
         folder = api / tag
         folder.mkdir()
-        for name in (releases.DOCUMENT, releases.PROVENANCE):
+        for name in (releases.DOCUMENT, releases.ATTESTATION):
             shutil.copyfile(BUILD / "releases" / tag / name, folder / name)
         markdown = openapi_markdown.render(document, tag)
         (folder / "index.md").write_text(markdown, encoding="utf-8")

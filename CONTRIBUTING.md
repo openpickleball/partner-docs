@@ -22,7 +22,7 @@ The last command builds the site into `site/`. It is also the command the host r
 
 1. Reads `site.toml`.
 2. Copies the pages in `pages/` to `build/docs/`. While `guides.publish` is false, it leaves out `pages/guides/`.
-3. Writes the API reference into `build/docs/api/`. With no release in `api.releases`, that is one page that says no API release is published yet. Otherwise, for each release, it downloads `openapi.json` and `openapi.intoto.jsonl` from the backend's GitHub release, checks them with [slsa-verifier](https://github.com/slsa-framework/slsa-verifier), and renders one page from the document. It also publishes both files next to the page. A failed check fails the build.
+3. Writes the API reference into `build/docs/api/`. With no release in `api.releases`, that is one page that says no API release is published yet. Otherwise, for each release, it downloads `openapi.json` and `openapi.sigstore.json` from the backend's GitHub release, checks them with [cosign](https://github.com/sigstore/cosign) against the backend's release workflow at that tag, and renders one page from the document. It also publishes both files next to the page. A failed check fails the build.
 4. Writes `build.mkdocs.yml` from `mkdocs.yml`, without the held guides and with one entry per release, and fails when a page and the navigation disagree.
 5. Runs `zensical build --strict` into `site/`, which fails on a link to a missing page or anchor.
 6. Writes `site/llms.txt` and `site/llms-full.txt` from the staged pages, in navigation order. A held page is never in them.
@@ -47,9 +47,9 @@ The page is adapted from the backend's `docs/partners/match-payload.md` and `doc
 
 ## Publishing an API release
 
-Each backend release carries `openapi.json` and its SLSA provenance, `openapi.intoto.jsonl` (the backend's ADR 0111). To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
+Each backend release carries `openapi.json` and its attestation bundle, `openapi.sigstore.json` (the backend's ADR 0120). A release from before ADR 0120 has no bundle and cannot be listed. To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
 
-The build pins slsa-verifier by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `SHA256SUM.md` in the same change.
+The build pins cosign by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `cosign_checksums.txt` in the same change.
 
 ## Licenses
 
@@ -72,4 +72,4 @@ Every commit needs a [DCO](https://developercertificate.org/) sign-off: `git com
 
 ## Deploys
 
-The site will be served by DigitalOcean App Platform as a static site (openpickleball/backend#304). It builds `main` with `uv run python -m builder` and serves `site/`, with `404.html` as the error page. The build needs no secret. It reaches github.com, and Sigstore through slsa-verifier, only when `api.releases` lists a release.
+The site will be served by DigitalOcean App Platform as a static site (openpickleball/backend#304). It builds `main` with `uv run python -m builder` and serves `site/`, with `404.html` as the error page. The build needs no secret. It reaches github.com, and Sigstore through cosign, only when `api.releases` lists a release.

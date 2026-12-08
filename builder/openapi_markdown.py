@@ -262,9 +262,9 @@ def render(document: dict[str, Any], tag: str) -> str:
         f"release [{tag}](https://github.com/openpickleball/backend/releases/tag/{tag}). "
         f"OpenAPI {code(document.get('openapi', ''))}.",
         "",
-        "Download the document, [openapi.json](openapi.json), and its SLSA provenance, "
-        "[openapi.intoto.jsonl](openapi.intoto.jsonl). The site's build checked the "
-        "provenance before publishing this page. To check it yourself, see the "
+        "Download the document, [openapi.json](openapi.json), and its attestation bundle, "
+        "[openapi.sigstore.json](openapi.sigstore.json). The site's build checked the "
+        "attestation before publishing this page. To check it yourself, see the "
         "[API reference overview](../index.md#check-a-document).",
         "",
         "This reference is part of the OPEN API specification and is licensed under "

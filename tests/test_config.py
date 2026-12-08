@@ -15,7 +15,7 @@ def write(tmp_path: Path, guides: str = "false", releases: str = "[]") -> Path:
     path = tmp_path / "site.toml"
     path.write_text(
         f"[guides]\npublish = {guides}\n[api]\nreleases = {releases}\n"
-        f'[slsa_verifier]\nversion = "v2.7.1"\n[slsa_verifier.sha256]\nlinux-amd64 = "{DIGEST}"\n',
+        f'[cosign]\nversion = "v3.1.6"\n[cosign.sha256]\nlinux-amd64 = "{DIGEST}"\n',
         encoding="utf-8",
     )
     return path

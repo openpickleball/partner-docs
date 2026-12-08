@@ -33,10 +33,10 @@ def test_verifier_refuses_a_wrong_checksum(tmp_path: Path, monkeypatch: pytest.M
             dest.parent.mkdir(parents=True, exist_ok=True) or dest.write_bytes(b"not the binary")
         ),
     )
-    pin = VerifierPin(version="v2.7.1", sha256={"linux-amd64": "0" * 64})
+    pin = VerifierPin(version="v3.1.6", sha256={"linux-amd64": "0" * 64})
     with pytest.raises(releases.ReleaseError, match="wrong sha256"):
         releases.verifier(pin, tmp_path)
-    assert not (tmp_path / "v2.7.1" / "slsa-verifier-linux-amd64").exists()
+    assert not (tmp_path / "v3.1.6" / "cosign-linux-amd64").exists()
 
 
 def test_verifier_accepts_the_pinned_binary(
@@ -49,7 +49,7 @@ def test_verifier_accepts_the_pinned_binary(
         "download",
         lambda url, dest: dest.parent.mkdir(parents=True, exist_ok=True) or dest.write_bytes(body),
     )
-    pin = VerifierPin(version="v2.7.1", sha256={"linux-amd64": hashlib.sha256(body).hexdigest()})
+    pin = VerifierPin(version="v3.1.6", sha256={"linux-amd64": hashlib.sha256(body).hexdigest()})
     path = releases.verifier(pin, tmp_path)
     assert path.read_bytes() == body
 
@@ -66,7 +66,7 @@ def fake_downloads(monkeypatch: pytest.MonkeyPatch, document: dict[str, Any]) ->
     return urls
 
 
-def test_fetch_runs_slsa_verifier_with_the_tag(
+def test_fetch_runs_cosign_with_the_tag(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, document: dict[str, Any]
 ) -> None:
     urls = fake_downloads(monkeypatch, document)
@@ -77,20 +77,23 @@ def test_fetch_runs_slsa_verifier_with_the_tag(
         return subprocess.CompletedProcess(command, 0, "PASSED", "")
 
     monkeypatch.setattr(subprocess, "run", run)
-    parsed = releases.fetch("v9.9.9", tmp_path, Path("/made/up/slsa-verifier"))
+    parsed = releases.fetch("v9.9.9", tmp_path, Path("/made/up/cosign"))
     assert parsed["info"]["version"] == "9.9.9"
-    assert [u.rsplit("/", 1)[1] for u in urls] == ["openapi.json", "openapi.intoto.jsonl"]
+    assert [u.rsplit("/", 1)[1] for u in urls] == ["openapi.json", "openapi.sigstore.json"]
     assert calls == [
         [
-            "/made/up/slsa-verifier",
-            "verify-artifact",
+            "/made/up/cosign",
+            "verify-blob-attestation",
+            "--bundle",
+            str(tmp_path / "v9.9.9" / "openapi.sigstore.json"),
+            "--type",
+            "slsaprovenance1",
+            "--certificate-identity",
+            "https://github.com/openpickleball/backend/.github/workflows/release.yml"
+            "@refs/tags/v9.9.9",
+            "--certificate-oidc-issuer",
+            "https://token.actions.githubusercontent.com",
             str(tmp_path / "v9.9.9" / "openapi.json"),
-            "--provenance-path",
-            str(tmp_path / "v9.9.9" / "openapi.intoto.jsonl"),
-            "--source-uri",
-            "github.com/openpickleball/backend",
-            "--source-tag",
-            "v9.9.9",
         ]
     ]
 
@@ -105,4 +108,4 @@ def test_fetch_fails_when_verification_fails(
         lambda command, **kwargs: subprocess.CompletedProcess(command, 1, "", "FAILED: digest"),
     )
     with pytest.raises(releases.ReleaseError, match="FAILED: digest"):
-        releases.fetch("v9.9.9", tmp_path, Path("/made/up/slsa-verifier"))
+        releases.fetch("v9.9.9", tmp_path, Path("/made/up/cosign"))

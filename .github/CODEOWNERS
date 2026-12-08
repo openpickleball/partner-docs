@@ -7,7 +7,7 @@
 * @openpickleball/maintainers
 
 # What the site publishes (the guides switch, the API releases, and the
-# slsa-verifier pin), the code that fetches and verifies release documents,
+# cosign pin), the code that fetches and verifies release documents,
 # CI, the DCO check, and this file.
 /site.toml @openpickleball/maintainers
 /builder/ @openpickleball/maintainers
