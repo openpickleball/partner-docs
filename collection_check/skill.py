@@ -57,9 +57,9 @@ UNCHECKED = re.compile(
     r"^[ \t>]*(?:(?:GET|POST|PUT|PATCH|DELETE) /\S* HTTP/|HTTP/\d|\{\"|\[\{)|<pre|<code",
     re.IGNORECASE,
 )
-STATUS_CODE = re.compile(r"\b([1-5]\d\d) `([a-z_]+)`")
+STATUS_CODE = re.compile(r"\b([45]\d\d) `([a-z_]+)`")
 # Other ways the text names an error code, checked against every place.
-ANY_CODE = re.compile(r"\b(?:code|fails as|fails with|gets) `([a-z_]+)`")
+ANY_CODE = re.compile(r"\b(?:(?:with|as) code|fails (?:as|with)) `([a-z_]+)`")
 METHOD = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\b")
 INLINE_CODE = re.compile(r"`[^`]*`")
 HTML = re.compile(r"<(?![A-Za-z][A-Za-z0-9+.-]*:)[A-Za-z/!]")
@@ -631,6 +631,9 @@ def error_code_places(page: str) -> dict[tuple[str, str], str]:
                 code = BACKTICKED.fullmatch(row["Code"])
                 if code is not None:
                     places[(place, code.group(1))] = row.get("Retry?", "")
+                    # A token endpoint error also has its status.
+                    if place == "token" and row.get("Status", "").isdigit():
+                        places[(row["Status"], code.group(1))] = row.get("Retry?", "")
     return places
 
 

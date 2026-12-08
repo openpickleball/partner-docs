@@ -390,7 +390,8 @@ def test_skill_problems_reports_a_missing_skill(
         ('Players are `{"platform_id": "x"}`.\n', "name an operation only"),
         ('<a href="../../outside.md">guide</a>\n', "no HTML"),
         ("It fails with `no_such_code`.\n", "names the code no_such_code"),
-        ("The answer has code `made_up_code`.\n", "names the code made_up_code"),
+        ("It fails with code `made_up_code`.\n", "names the code made_up_code"),
+        ("A token request gets 400 `invalid_client`.\n", "names 400 invalid_client"),
     ],
 )
 def test_text_the_check_cannot_read_fails(
@@ -473,3 +474,18 @@ def test_a_second_table_with_the_same_header_is_refused(
 def test_a_placeholder_in_inline_code_is_not_html(tmp_path: Path) -> None:
     folder = make(tmp_path, TOKEN + SUBMIT + "\nSend `Bearer <access token>`.\n")
     assert not [p for p in skill.check_structure(folder, "v9.9.9") if "HTML" in p]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "The token endpoint answers 400 `invalid_scope` when a scope repeats.",
+        "A wrong secret gets 401 `invalid_client`.",
+        "List up to 100 `external_id` values per request.",
+        "A match in its trial period gets `pending`.",
+        "Store the match's code `code` with your record.",
+    ],
+)
+def test_ordinary_text_is_not_read_as_an_error_code(tmp_path: Path, line: str) -> None:
+    folder = make(tmp_path, TOKEN + SUBMIT + "\n" + line + "\n")
+    assert skill.check_error_mentions(folder, ERROR_CODES) == []

@@ -9,7 +9,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | Where | Code | Retry? | What to do |
 | --- | --- | --- | --- |
 | 401 | `unauthorized` | Yes, with a new access token. | Get one new token and send the request once more. If that also gets 401, stop: check that the application is still approved. |
-| 403 | `forbidden` | Only after something changes in OPEN. | Your application may not do this, such as submit for this Event. `errors` is empty and never says which rule refused it. Check that the Event's Organizer owns or granted your application and is verified. Do not resend the match until `GET /api/v1/partner/organizers` lists the Organizer, verified. |
+| 403 | `forbidden` | Only after something changes in OPEN. | Your application may not do this, such as submit for this Event. `errors` is empty and never says which rule refused it. Check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer. Do not resend the match until that changes. |
 | 403 | `insufficient_scope` | Yes, with a new access token. | Ask for a token that names the scope. |
 | 404 | `not_found` | No. | The match code is unknown, or not a match your application may see or change. |
 | 409 | `duplicate_match` | No. | The match is already recorded. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send it again, except as the field code `duplicate_match` row below says. |

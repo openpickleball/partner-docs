@@ -92,7 +92,7 @@ The skill must not drift from the API:
 - It holds Markdown files only, and SKILL.md links each one.
 - Every code block in it is an `http` block at the top level (not indented or quoted): a request (`POST /api/v1/... HTTP/1.1`, headers, a blank line, and a JSON body) or the answer to the request before it (`HTTP/1.1 200 OK`, and a body when shown). Show a request or a payload only this way, so the check reads it.
 - Its `metadata.api-release` is the tag in `collection.toml`, and the text says `Version <version>, checked against OPEN API release <tag>.`
-- In the text, name an operation only as `` `METHOD /api/v1/...` ``, and an error code as ``409 `duplicate_match` ``, ``field code `unmapped_player` ``, or ``code `forbidden` ``. No HTML, no command lines, and no JSON outside an http block.
+- In the text, name an operation only as `` `METHOD /api/v1/...` `` and the token endpoint by its path, `/oauth/token/`. Name an error code as ``409 `duplicate_match` `` (a 4xx or 5xx status), ``field code `unmapped_player` ``, ``with code `forbidden` `` (or ``as code``), or ``fails as `duplicate_match` `` (or ``fails with``). The check reads these forms only: a code in other wording is not checked. No HTML, no command lines, and no JSON outside an http block.
 - Credentials are placeholders (`<access token>`, `<base64 of client_id:client_secret>`), and every OPEN Code and player is made up.
 - Link a file outside the skill by its https URL: an installed skill is only its own folder.
 
@@ -102,7 +102,7 @@ Check it with:
 uv run python -m collection_check skill
 ```
 
-It downloads and verifies the release's OpenAPI document like the collection check, then checks each request (a partner operation, its query, its body against the schema, the bearer token, and scopes the token request asks for), each answer (a listed status, and its body against the response schema), every `METHOD /api/v1/...` and `/api/v1/...` path the text names, the field mapping table against the match schema, and the error code table, and each code the text names with its status (``409 `duplicate_match` ``) or as a ``field code `...` ``, against `pages/error-codes.md`. The notes in the tables are prose: check them against the pages by hand. The offline parts also run in `uv run pytest`. CI runs it in `.github/workflows/collection.yml`. When the integration guide's steps or rules change, update the skill in the same pull request and raise `metadata.version`. When `collection.toml` moves to a new release, the check moves with it.
+It downloads and verifies the release's OpenAPI document like the collection check, then checks each request (a partner operation, its query, its body against the schema, the bearer token, and scopes the token request asks for), each answer (a listed status, and its body against the response schema), every `METHOD /api/v1/...` and `/api/v1/...` path the text names, the field mapping table against the match schema, and the error code table, and each code the text names in one of the forms above, against `pages/error-codes.md`. The notes in the tables are prose: check them against the pages by hand. The offline parts also run in `uv run pytest`. CI runs it in `.github/workflows/collection.yml`. When the integration guide's steps or rules change, update the skill in the same pull request and raise `metadata.version`. When `collection.toml` moves to a new release, the check moves with it.
 
 ## Licenses
 

@@ -20,8 +20,8 @@ Build and test against the local sandbox first (section 8). It needs no approval
 1. **Show reliability next to every rating.** Wherever the platform shows an OPEN rating, show its `reliability` (or `reliability_level`) next to it. Section 3 lists what each rating field means.
 2. **Never resend a failed `external_id` unchanged.** A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
     - Its payload changed, such as a fixed score.
-    - It failed only with the field code `unmapped_player`, and a ratings lookup now resolves every platform player ID it names.
-    - It failed with code `forbidden`, and `GET /api/v1/partner/organizers` now lists the Event's Organizer with `verified: true`.
+    - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player under 18.
+    - It failed with code `forbidden`, and its cause is fixed: the Event's Organizer now owns or granted your application and is verified (`GET /api/v1/partner/organizers` lists it with `verified: true`), and the match's Club, if it names one, allows that Organizer. Ask the Organizer when you cannot tell.
     - A bulk request refused it as a possible match the players reported themselves (section 5).
 3. **A check result is advisory.** `POST /api/v1/partner/matches/bulk/check` records nothing. Only the bulk request's own answer says what OPEN recorded.
 4. **OPEN does not store a failed match.** Keep each failed match on the platform side with its `code`, `message`, and every item in `errors`, so an organizer can see why and fix it.
@@ -36,7 +36,7 @@ Also:
 
 ## Reference implementation
 
-The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program that follows every rule above against the sandbox: the bulk check before submitting, failed matches kept with their reasons and never resent unchanged (except an `unmapped_player` failure whose players now resolve), one wait on `Retry-After` with no retry loop, statuses read again by `external_id`, and reliability printed next to every rating. Read it before you write your own.
+The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program that follows the rules above against the sandbox: the bulk check before submitting, failed matches kept with their reasons and never resent unchanged (except a failure with field code `unmapped_player` once every player in the match resolves, a stricter form of rule 2), one wait on `Retry-After` with no retry loop, statuses read again by `external_id`, and reliability printed next to every rating. Read it before you write your own.
 
 ## 1. Register and get approved
 
@@ -176,7 +176,7 @@ HTTP/1.1 201 Created
 ```
 
 - 200 instead of 201 means the match was already in OPEN as a pending match the players reported themselves, with the same players, date, and scores, and your submission confirmed it. The answer is that match as OPEN stored it, with an empty `external_id`. Store its `code`: the reads by `external_id` never list it.
-- A refused match answers 422 `validation_error`, with one item per problem in `errors`, or 409 `duplicate_match`, with one item. A 403 `forbidden` has an empty `errors` and never says which rule refused the match: check that the Event's Organizer owns or granted your application and is verified.
+- A refused match answers 422 `validation_error`, with one item per problem in `errors`, or 409 `duplicate_match`, with one item. A 403 `forbidden` has an empty `errors` and never says which rule refused the match: check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer.
 
 ### Many matches
 
@@ -205,7 +205,7 @@ Content-Type: application/json
 - Store each `code` from `succeeded` with your match.
 - Keep each item in `failed` with its reasons (rule 4), and do not send it again unchanged (rule 2).
 - A bulk request never confirms a match the players reported themselves: that item fails with code `duplicate_match`, and its `errors` item is on field `match` with no `existing_code`. Send that match once on its own to `POST /api/v1/partner/matches`, which confirms it when it is one (an answer of 200). If that also answers 409 `duplicate_match`, it is a real duplicate: keep it as failed.
-- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again. Each match already recorded comes back in `failed` as `duplicate_match` with the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. No match is counted twice.
+- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. No match is counted twice.
 - A bulk request counts once against the rate limit, however many matches it holds.
 
 ## 6. Read the statuses again
@@ -225,10 +225,10 @@ The answer has `items`, a page of `SubmittedMatchOut`, newest first, and `count`
 
 - `code` and `external_id`.
 - `status`: `confirmed` for a match from a verified Organizer, `pending` while that Organizer is in its trial period, then `disputed` or `voided` when that happens.
-- `held`: true while a possible duplicate holds the match from counting, until OPEN reviews it. Show it as waiting for review. Do not resend it.
+- `held`: true while a possible duplicate holds the match from counting. Show it as not counting yet. Do not resend it.
 - `correction`: the OPEN Code of the match that corrected it, else null.
 
- A voided match and its correction share an `external_id`, so 100 IDs can list more than 100 matches: raise `offset` by the page's length and read again until you have read `count` items or a page is empty. A failed match is never listed: OPEN did not store it. Read one match with `GET /api/v1/partner/matches/{code}`.
+A voided match and its correction share an `external_id`, so 100 IDs can list more than 100 matches: raise `offset` by the page's length and read again until you have read `count` items or a page is empty. A failed match is never listed: OPEN did not store it. Read one match with `GET /api/v1/partner/matches/{code}`.
 
 ## 7. Correct or void a match
 
@@ -268,7 +268,7 @@ The sandbox is the OPEN backend on your own machine, with made-up data and an ap
 - The base URL is `http://localhost:8000`. Every path in this skill is relative to it.
 - The `client_id` is `open-sandbox-client`. Setup prints its client secret, a published sandbox value. Read both from the environment, never from code.
 - Setup prints the Organizer's and the Event's OPEN Codes. They change after each reset: never hard-code them. The codes in this skill's examples are made up.
-- `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so it shows an `unmapped_player` failure. A ratings lookup answers `found: false` for `sandbox-player-9`, who is under 18, and `sandbox-player-10`, whose ratings are not shared with partners.
+- `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so a match that names it fails with the field code `unmapped_player`. A ratings lookup answers `found: false` for `sandbox-player-9`, who is under 18, and `sandbox-player-10`, whose ratings are not shared with partners.
 - `played_on` must not be in the future and must fall within the Event's dates. In the sandbox, use today's date.
 - To see a 429 or an expired token sooner, start the sandbox with `API_PARTNER_THROTTLE_PER_MINUTE=4` or `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`.
 - The seed's own matches have external IDs that start with `sandbox-seed-`. Never give your matches that prefix.
