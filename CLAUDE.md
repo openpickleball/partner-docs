@@ -7,7 +7,7 @@ This file gives Claude Code guidance for working in this repository.
 The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at partner.openpb.org by DigitalOcean App Platform as a static site. It is built with [Zensical](https://zensical.org), like the developer site, by the `builder/` package. `CONTRIBUTING.md` explains the build step by step.
 
 - `pages/`: the site's pages. `pages/guides/` holds the integration guides, held out of the build while `guides.publish` in `site.toml` is false. `pages/submission-format.md` is outside the guides: it is an API specification, published whatever `guides.publish` says.
-- `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the slsa-verifier pin.
+- `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the cosign pin.
 - `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
 - `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
 - `overrides/`: the status notice (`main.html`) and the 404 page.
@@ -25,7 +25,7 @@ uv run python -m builder     # the site, in site/
 
 1. **No real player data, anywhere.** Placeholder credentials and made-up OPEN Codes only, such as `P-7K3M-QX9H`.
 2. **Do not name competing rating systems.** Say "standard external rating system".
-3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with slsa-verifier against its `openapi.intoto.jsonl`. Never copy the document from the backend's `main` branch.
+3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with cosign against its attestation bundle, `openapi.sigstore.json`, signed by the backend's release workflow at that release's tag. Never copy the document from the backend's `main` branch.
 4. **Keep the guides held** until the owner signs off. Publishing them is a reviewed pull request that sets `guides.publish` to true, with the owner's sign-off.
 5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a demonstration rating.
 6. **Load nothing from another host.** The site must load while every OPEN service is down.

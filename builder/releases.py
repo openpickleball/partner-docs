@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Fetch a backend release's OpenAPI document and verify its provenance.
+"""Fetch a backend release's OpenAPI document and verify its attestation.
 
-Each backend release carries `openapi.json` and its SLSA provenance,
-`openapi.intoto.jsonl` (openpickleball/backend ADR 0111). The build
-downloads both and runs slsa-verifier, pinned to one version and checked
-against a sha256 in site.toml. A document that fails verification fails
-the build: the site never publishes an unverified copy.
+Each backend release carries `openapi.json` and the Sigstore bundle of its
+build provenance attestation, `openapi.sigstore.json` (openpickleball/backend
+ADR 0120). The build downloads both and runs cosign, pinned to one version
+and checked against a sha256 in site.toml. The bundle must be signed by the
+backend's release workflow at the release's own tag. A document that fails
+verification fails the build: the site never publishes an unverified copy.
 """
 
 from __future__ import annotations
@@ -24,9 +25,10 @@ from builder.config import VerifierPin
 logger = logging.getLogger(__name__)
 
 BACKEND = "openpickleball/backend"
-SOURCE_URI = f"github.com/{BACKEND}"
 DOCUMENT = "openapi.json"
-PROVENANCE = "openapi.intoto.jsonl"
+ATTESTATION = "openapi.sigstore.json"
+SIGNER = f"https://github.com/{BACKEND}/.github/workflows/release.yml"
+ISSUER = "https://token.actions.githubusercontent.com"
 MAX_BYTES = 32 * 1024 * 1024
 TIMEOUT_SECONDS = 60
 
@@ -66,12 +68,12 @@ def asset_url(tag: str, name: str) -> str:
 
 
 def platform_name() -> str:
-    """The slsa-verifier asset suffix for this machine, such as linux-amd64."""
+    """The cosign asset suffix for this machine, such as linux-amd64."""
     system = platform.system().lower()
     machine = platform.machine().lower()
     arch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}
     if system not in ("linux", "darwin") or machine not in arch:
-        raise ReleaseError(f"No pinned slsa-verifier for {system} {machine}.")
+        raise ReleaseError(f"No pinned cosign for {system} {machine}.")
     return f"{system}-{arch[machine]}"
 
 
@@ -80,42 +82,46 @@ def sha256_of(path: Path) -> str:
 
 
 def verifier(pin: VerifierPin, cache: Path) -> Path:
-    """Return a slsa-verifier binary whose sha256 matches the pin."""
+    """Return a cosign binary whose sha256 matches the pin."""
     name = platform_name()
     expected = pin.sha256.get(name)
     if expected is None:
-        raise ReleaseError(f"site.toml pins no slsa-verifier checksum for {name}.")
-    path = cache / pin.version / f"slsa-verifier-{name}"
+        raise ReleaseError(f"site.toml pins no cosign checksum for {name}.")
+    path = cache / pin.version / f"cosign-{name}"
     if not path.exists() or sha256_of(path) != expected:
-        url = (
-            "https://github.com/slsa-framework/slsa-verifier/releases/download/"
-            f"{pin.version}/slsa-verifier-{name}"
-        )
+        url = f"https://github.com/sigstore/cosign/releases/download/{pin.version}/cosign-{name}"
         download(url, path)
     if sha256_of(path) != expected:
         path.unlink()
-        raise ReleaseError(f"slsa-verifier {pin.version} for {name} has the wrong sha256.")
+        raise ReleaseError(f"cosign {pin.version} for {name} has the wrong sha256.")
     path.chmod(0o755)
     return path
 
 
-def verify(binary: Path, document: Path, provenance: Path, tag: str) -> None:
-    """Run slsa-verifier on a release's document. Raise if it fails."""
+def identity(tag: str) -> str:
+    """The signer a release's bundle must name: the release workflow at its tag."""
+    return f"{SIGNER}@refs/tags/{tag}"
+
+
+def verify(binary: Path, document: Path, attestation: Path, tag: str) -> None:
+    """Run cosign on a release's document. Raise if it fails."""
     command = [
         str(binary),
-        "verify-artifact",
+        "verify-blob-attestation",
+        "--bundle",
+        str(attestation),
+        "--type",
+        "slsaprovenance1",
+        "--certificate-identity",
+        identity(tag),
+        "--certificate-oidc-issuer",
+        ISSUER,
         str(document),
-        "--provenance-path",
-        str(provenance),
-        "--source-uri",
-        SOURCE_URI,
-        "--source-tag",
-        tag,
     ]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         output = (result.stdout + result.stderr).strip()
-        raise ReleaseError(f"slsa-verifier refused {DOCUMENT} of {tag}:\n{output}")
+        raise ReleaseError(f"cosign refused {DOCUMENT} of {tag}:\n{output}")
     logger.info("Verified %s of %s", DOCUMENT, tag)
 
 
@@ -123,10 +129,10 @@ def fetch(tag: str, workdir: Path, binary: Path) -> dict[str, Any]:
     """Download and verify one release's document, then return it parsed."""
     folder = workdir / tag
     document = folder / DOCUMENT
-    provenance = folder / PROVENANCE
+    attestation = folder / ATTESTATION
     download(asset_url(tag, DOCUMENT), document)
-    download(asset_url(tag, PROVENANCE), provenance)
-    verify(binary, document, provenance, tag)
+    download(asset_url(tag, ATTESTATION), attestation)
+    verify(binary, document, attestation, tag)
     try:
         parsed = json.loads(document.read_bytes())
     except ValueError as error:

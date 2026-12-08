@@ -43,8 +43,8 @@ def load(path: Path) -> SiteConfig:
     try:
         publish = data["guides"]["publish"]
         releases = data["api"]["releases"]
-        version = data["slsa_verifier"]["version"]
-        sha256 = data["slsa_verifier"]["sha256"]
+        version = data["cosign"]["version"]
+        sha256 = data["cosign"]["sha256"]
     except KeyError as error:
         raise ConfigError(f"{path.name} is missing {error}") from error
     if not isinstance(publish, bool):
@@ -56,12 +56,12 @@ def load(path: Path) -> SiteConfig:
     if len(set(releases)) != len(releases):
         raise ConfigError("api.releases lists a tag twice.")
     if not isinstance(version, str) or TAG.fullmatch(version) is None:
-        raise ConfigError("slsa_verifier.version must be a vX.Y.Z tag.")
+        raise ConfigError("cosign.version must be a vX.Y.Z tag.")
     if not isinstance(sha256, dict) or not sha256:
-        raise ConfigError("slsa_verifier.sha256 must map platforms to checksums.")
+        raise ConfigError("cosign.sha256 must map platforms to checksums.")
     for platform, digest in sha256.items():
         if not isinstance(digest, str) or SHA256.fullmatch(digest) is None:
-            raise ConfigError(f"slsa_verifier.sha256.{platform} is not a sha256.")
+            raise ConfigError(f"cosign.sha256.{platform} is not a sha256.")
     ordered = tuple(sorted(releases, key=tag_key, reverse=True))
     return SiteConfig(
         publish_guides=publish,
