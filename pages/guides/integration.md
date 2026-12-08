@@ -227,7 +227,7 @@ curl -s -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application
   "$OPEN_BASE_URL/api/v1/partner/matches/$MATCH"
 ```
 
-The answer is the correction, with its own `code`. A read of the old code now shows `status: voided` and the correction's code in `correction`. To void a match without a correction, send `DELETE /api/v1/partner/matches/{code}`, which answers 204. A disputed match needs a `reason` in the body for both, except while the Organizer is in its trial period (see [Reasons](../submission-format.md#reasons)). The [submission format](../submission-format.md#corrections) has the rules.
+The answer is the correction, with its own `code`. A read of the old code now shows `status: voided` and the correction's code in `correction`. To void a match without a correction, send `DELETE /api/v1/partner/matches/{code}`, which answers 204. A disputed match needs a `reason` in the body for both. While the Event's Organizer is in its trial period, or for a match recorded during it, a disputed match gets 409 [`conflict`](../error-codes.md#409-conflict) instead: its players settle it (see [Reasons](../submission-format.md#reasons)). The [submission format](../submission-format.md#corrections) has the rules.
 
 ## 7. Submit league results in bulk
 
