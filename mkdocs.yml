@@ -36,6 +36,7 @@ nav:
   - Submission format: submission-format.md
   - Error codes: error-codes.md
   - Guides:
+      - Integration guide: guides/integration.md
       - Sandbox: guides/sandbox.md
   - API reference: api/index.md
 
