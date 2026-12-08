@@ -13,7 +13,7 @@ publish = false
 # reference page each, such as ["v0.2.0"]. The highest version is the
 # latest. Each must carry openapi.json and openapi.sigstore.json, and the
 # build fails unless cosign accepts the pair.
-releases = []
+releases = ["v0.1.2"]
 
 [cosign]
 # cosign, pinned to one release. The checksums are from its
