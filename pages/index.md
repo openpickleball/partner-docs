@@ -15,6 +15,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 ## What is here
 
 - [Submission format](submission-format.md): the one match payload every partner path uses, version 1, with its fields, rules, errors, endpoints, and CSV columns.
+- [Error codes](error-codes.md): every error code the partner operations and the token endpoint return, with whether a retry can succeed and what to do.
 - [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
 
 Integration guides will be published here later.
@@ -31,4 +32,4 @@ The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTE
 
 Ask questions or report a problem with this site in [its issues](https://github.com/openpickleball/partner-docs/issues). Report a security problem privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
 
-The site's text is licensed under [CC BY 4.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE). The API reference, the submission format, and the site's code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).
+The site's text is licensed under [CC BY 4.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE). The API reference, the submission format, the error codes, and the site's code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).

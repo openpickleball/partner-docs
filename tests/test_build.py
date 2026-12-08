@@ -35,6 +35,18 @@ def test_build_publishes_the_submission_format_outside_the_guides() -> None:
     assert "GET /api/v1/partner/organizers" in full
 
 
+def test_build_publishes_the_error_codes_outside_the_guides() -> None:
+    subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
+    site = ROOT / "site"
+    assert (site / "error-codes" / "index.html").exists()
+    url = "https://partner.openpb.org/error-codes/"
+    assert url in (site / "llms.txt").read_text()
+    full = (site / "llms-full.txt").read_text()
+    assert f"<!-- Source: {url} -->" in full
+    assert "Codes are stable within `/api/v1/`." in full
+    assert "`insufficient_scope`" in full
+
+
 def test_build_with_the_guides_published(tmp_path: Path) -> None:
     for name in ("builder", "pages", "overrides"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))

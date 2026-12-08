@@ -45,6 +45,12 @@ The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`
 
 The page is adapted from the backend's `docs/partners/match-payload.md` and `docs/csv-format.md`. Those stay the working copies, next to the code. When one of them changes, bring the change here in a pull request.
 
+## The error codes
+
+`pages/error-codes.md` is an API specification, published outside the guide gate like the submission format, and must not link to a page under `guides/`.
+
+It is copied from the backend's `docs/partners/error-codes.md`, which the backend generates from its code (`manage.py export_error_codes`, with a CI check that fails when the file is stale). Only the front matter and the license note at the top are this site's own. Everything below the note is the backend file's text, without its "generated" comment. When the backend file changes, copy the new text here in a pull request, and edit nothing below the note by hand.
+
 ## Publishing an API release
 
 Each backend release carries `openapi.json` and its attestation bundle, `openapi.sigstore.json` (the backend's ADR 0120). A release from before ADR 0120 has no bundle and cannot be listed. To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
@@ -56,7 +62,7 @@ The build pins cosign by version and sha256 in `site.toml`. To update it, take e
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), and the submission format page (`pages/submission-format.md`), which is an API specification and is published outside the guide gate.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, and `pyproject.toml`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 
