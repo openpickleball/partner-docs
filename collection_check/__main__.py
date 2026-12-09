@@ -6,6 +6,7 @@ Run it from the repository root:
     uv run python -m collection_check openapi
     uv run python -m collection_check sandbox
     uv run python -m collection_check example
+    uv run python -m collection_check skill
 
 `openapi` downloads the OpenAPI document of the release in collection.toml,
 verifies it with cosign as the site build does, and checks every request
@@ -14,7 +15,9 @@ the collection with the pinned Bruno CLI (npm ci first), and removes the
 sandbox again. `example` starts a fresh sandbox the same way, with lower
 limits, runs the example league integration in examples/league-python twice,
 checks what it kept and printed and the sandbox's own sandbox_check, and
-removes the sandbox. Both need Docker; `example` also needs uv.
+removes the sandbox. Both need Docker; `example` also needs uv. `skill`
+checks the agent skills in skills/ against the same verified document and
+against the error codes page (collection_check.skill).
 """
 
 from __future__ import annotations
@@ -25,12 +28,15 @@ import os
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 from builder import config as site_config
 from builder import releases
 from builder.config import ConfigError
 from builder.releases import ReleaseError
-from collection_check import bru, config, example, openapi, sandbox
+from collection_check import bru, config, example, openapi, sandbox, skill
 
 ROOT = Path(__file__).resolve().parent.parent
 COLLECTION = ROOT / "collection"
@@ -38,6 +44,11 @@ ENVIRONMENT = COLLECTION / "environments" / "sandbox.bru"
 WORKDIR = ROOT / "build" / "collection"
 BRU = ROOT / "node_modules" / ".bin" / "bru"
 EXAMPLE = ROOT / "examples" / "league-python"
+SKILLS = ROOT / "skills"
+ERROR_CODES = ROOT / "pages" / "error-codes.md"
+# Every skill links these, and the check reads them: the error codes the
+# skill names, and its field mapping table.
+REFERENCES = ("references/error-codes.md", "references/field-mapping.md")
 
 
 def check_openapi(pin: config.ReleasePin) -> int:
@@ -68,9 +79,49 @@ def check_example(pin: config.ReleasePin) -> int:
     return example.run(pin, workdir, EXAMPLE, os.environ)
 
 
+def skill_problems(pin: config.ReleasePin, document: dict[str, Any] | None) -> list[str]:
+    """Every problem in the skills. Without a document, only the offline checks."""
+    folders = sorted(p.parent for p in SKILLS.glob("*/SKILL.md"))
+    if not folders:
+        return [f"no skill in {SKILLS.name}/"]
+    problems: list[str] = []
+    for folder in folders:
+        found = skill.check_structure(folder, pin.tag)
+        missing = [name for name in REFERENCES if not (folder / name).is_file()]
+        found += [f"{name} is missing" for name in missing]
+        if missing:
+            problems += [f"{folder.name}/{problem}" for problem in found]
+            continue
+        codes, mapping = (folder / name for name in REFERENCES)
+        found += skill.check_error_codes(codes, ERROR_CODES)
+        found += skill.check_error_mentions(folder, ERROR_CODES)
+        if document is not None:
+            found += skill.check_requests(folder, document)
+            found += skill.check_field_mapping(mapping, document)
+        problems += [f"{folder.name}/{problem}" for problem in found]
+    return problems
+
+
+def check_skill(pin: config.ReleasePin) -> int:
+    site = site_config.load(ROOT / "site.toml")
+    binary = releases.verifier(site.verifier, ROOT / ".cache" / "cosign")
+    document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
+    problems = skill_problems(pin, document)
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        return 1
+    count = sum(len(skill.messages(p.parent)) for p in SKILLS.glob("*/SKILL.md"))
+    print(
+        f"All {count} requests and answers in {SKILLS.name}/"
+        f" match the OpenAPI document of {pin.tag}."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m collection_check")
-    parser.add_argument("check", choices=["openapi", "sandbox", "example"])
+    parser.add_argument("check", choices=["openapi", "sandbox", "example", "skill"])
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
@@ -79,12 +130,16 @@ def main(argv: list[str] | None = None) -> int:
             return check_openapi(pin)
         if args.check == "example":
             return check_example(pin)
+        if args.check == "skill":
+            return check_skill(pin)
         return check_sandbox(pin)
     except (
         ConfigError,
         ReleaseError,
         sandbox.SandboxError,
         bru.BruError,
+        skill.SkillError,
+        yaml.YAMLError,
         tomllib.TOMLDecodeError,
     ) as error:
         print(error, file=sys.stderr)

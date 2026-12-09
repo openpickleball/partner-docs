@@ -1,0 +1,37 @@
+# Error codes for match submission
+
+The error codes a match submission integration meets most, and what to do. The full list, with every code's meaning, is the partner docs' [error codes](https://partner.openpb.org/error-codes/) page. A check in the partner-docs repository fails when a code below is not on that page under the same place.
+
+Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors`, a list of `{field, code, message}` items. A duplicate's item can also carry `existing_code`. Branch on `code`, never on `message`. A bulk request or check answers 200 and reports each refused match in `failed` with the same `code`, `message`, and `errors`.
+
+`Where` is the HTTP status of an API error, `field` for the `code` of an item in `errors`, or `token` for an error from `/oauth/token/`. The token endpoint answers in OAuth's format, with the code in `error`, except its 413 and 429, which are an `ErrorResponse` with the code in `code`.
+
+| Where | Code | Retry? | What to do |
+| --- | --- | --- | --- |
+| 401 | `unauthorized` | Yes, with a new access token. | Get one new token and send the request once more. If that also gets 401, stop: check that the application is still approved. |
+| 403 | `forbidden` | Only after something changes in OPEN. | Your application may not do this, such as submit for this Event. `errors` is empty and never says which rule refused it. Check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer. Do not resend the match until that changes. |
+| 403 | `insufficient_scope` | Yes, with a new access token. | Ask for a token that names the scope. |
+| 404 | `not_found` | No. | The match code is unknown, or not a match your application may see or change. |
+| 409 | `duplicate_match` | No. | The match is already recorded. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send it again, except as the field code `duplicate_match` row below says. |
+| 409 | `conflict` | No. | The match's status does not allow this change, such as a voided match. Read the match first. |
+| 413 | `too_large` | Only after you fix the request. | Send fewer matches per request. |
+| 422 | `validation_error` | Only after you fix the request. | Fix each item in `errors`, by its `field` and `code`. |
+| 429 | `throttled` | Yes, after the `Retry-After` wait. | Wait `Retry-After` seconds, then send the request once more. Never loop. |
+| field | `duplicate_external_id` | No. | Your `external_id` is already recorded, for example by a request whose answer you lost. Mark the match recorded with `existing_code`. |
+| field | `duplicate_match` | No. | The same teams, date, and scores are already recorded. Do not send the match again, with one exception: an item a bulk request refused this way can be a match the players reported themselves, which only a single submission confirms. Send it once on its own. |
+| field | `unmapped_player` | Only after something changes in OPEN. | No confirmed link maps this platform player ID. Ask the Organizer to link and confirm the player, then send the match again. |
+| field | `unknown_player` | Only after you fix the request. | No player has this OPEN Code. Check it. |
+| field | `unknown_event` | Only after you fix the request. | No Event has this OPEN Code. Check it with the Organizer. |
+| field | `player_reference` | Only after you fix the request. | Send exactly one of `code` and `platform_player_id` per player. |
+| field | `team_size` | Only after you fix the request. | One player per team for singles, two for doubles. |
+| field | `future_date` | Only after you fix the request. | Send the date the match was played. |
+| field | `outside_event_dates` | Only after you fix the request. | The date is outside the Event's dates. Check the date or the Event. |
+| field | `target_not_reached` | Only after you fix the request. | Fix the score or the `game_target`. |
+| field | `cannot_infer` | Only after you fix the request. | Send `best_of`. |
+| field | `match_count` | Only after you fix the request. | Send 1 to 100 matches per bulk request or check. |
+| field | `reason_required` | Only after you fix the request. | A disputed match needs a `reason`. Never name a player in it. |
+| field | `reason_refused` | Only after you fix the request. | Leave `reason` out: the match is not disputed. |
+| token | `invalid_client` | Only after you fix the request. | Check the `client_id` and client secret. |
+| token | `invalid_scope` | Only after you fix the request. | Name each scope once, from your application's Scope Set. |
+| token | `unauthorized_client` | Only after something changes in OPEN. | The application is not approved, or is suspended or revoked. Do not retry in a loop. |
+| token | `throttled` | Yes, after the `Retry-After` wait. | Reuse a token until it expires instead of asking for one per request. |
