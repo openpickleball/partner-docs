@@ -19,6 +19,7 @@ Every rating the API returns carries what you need:
 - `reliability`: the OPEN-earned reliability, 0 to 100. Show it next to the rating, every time.
 - `reliability_level`: the same in words, `new`, `building`, or `reliable`, if you want words instead of a number.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
+- `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
 - `imported_reliability`: reliability carried from an external rating, when there is one. Show it apart from the OPEN-earned reliability.
 
 [Showing OPEN ratings](integration.md#showing-open-ratings) in the integration guide lists every field.
@@ -123,7 +124,7 @@ Every API error has a `code`. Branch on `code`, never on `message`: a message is
 | You get | It means | What to do |
 | --- | --- | --- |
 | 404 [`not_found`](../error-codes.md#404-not-found) | The code is unknown or malformed, or OPEN does not share this player with partners. The answer is the same in each case and never says why. | Check the code. Do not retry. |
-| 401 [`unauthorized`](../error-codes.md#401-unauthorized) | The token is missing, expired, or revoked. | Get a new token and send the request again once. |
+| 401 [`unauthorized`](../error-codes.md#401-unauthorized) | The token is missing, expired, or revoked, or the application is not approved now. | Get a new token and send the request again once. |
 | 403 [`insufficient_scope`](../error-codes.md#403-forbidden) | The token does not hold `ratings:read`. | Ask for a token with `ratings:read`. |
 | 429 [`throttled`](../error-codes.md#429-too-many-requests) | Too many requests. | Wait for `Retry-After`, then retry. |
 
