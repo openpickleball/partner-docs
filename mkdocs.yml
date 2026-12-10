@@ -36,6 +36,7 @@ nav:
   - Submission format: submission-format.md
   - Error codes: error-codes.md
   - Guides:
+      - Quick start: guides/quick-start.md
       - Integration guide: guides/integration.md
       - Account linking: guides/account-linking.md
       - Sandbox: guides/sandbox.md
