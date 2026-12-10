@@ -246,7 +246,7 @@ A platform that sends a league's results sends them in this order.
 Each player in a match is an OPEN Code or your own platform player ID. A platform player ID counts only through a confirmed link:
 
 - A member of the Event's verified Organizer links your ID to an OPEN player and confirms it (see [step 11](#11-get-access-to-organizers-and-their-players)). The link counts only for that Organizer's Events.
-- Or the player links their own OPEN account to your platform through Log in with OPEN, which counts for every Organizer your application acts for. A guide for it is planned (openpickleball/backend#78).
+- Or the player links their own OPEN account to your platform through Log in with OPEN, which counts for every Organizer your application acts for. The [account linking guide](account-linking.md) shows how.
 
 An ID with no confirmed link fails with [`unmapped_player`](../error-codes.md#field-codes). In the sandbox, `sandbox-player-1` to `sandbox-player-10` are already linked and confirmed.
 
@@ -344,9 +344,9 @@ The OPEN app has no screen for registration yet: where registration happens is s
 
 - `requested_scope_set`: `read_only` or `submitter` (see [Scopes](#scopes)).
 - `security_contact_email`: where OPEN writes about a security problem with your application.
-- `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https.
+- `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
-- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: no players aged 13 to 17, and none whose data was removed.
+- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, gender division, or picture, and never a player whose data was removed or whose account is inactive.
 
 The 201 answer holds your `client_id` and your client secret. It is shown once: OPEN keeps only its hash. Store it now. An account may own 5 applications that are not revoked, by default.
 
@@ -489,6 +489,7 @@ Until then, read your matches' status again with `GET /api/v1/partner/matches` (
 - [Submission format](../submission-format.md): every field and rule of the match payload, and the CSV columns.
 - [Error codes](../error-codes.md): every error, with whether to retry.
 - [API reference](../api/index.md): every operation and schema, one page per release. The sandbox also serves interactive docs at `http://localhost:8000/api/v1/docs`.
+- [Account linking](account-linking.md): Log in with OPEN, so players link their OPEN account to your platform.
 - [Partner sandbox](sandbox.md): limits you can lower, the advisory check, and reset.
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): steps 2 to 8 as ready-made requests.
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches to the sandbox and reads ratings, following the rules of this guide.

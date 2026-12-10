@@ -59,7 +59,12 @@ def test_every_page_in_pages_is_in_the_nav() -> None:
 def test_every_guide_is_under_guides() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     held = set(pages.nav_paths(nav)) - set(pages.nav_paths(pages.drop_guides(nav)))
-    assert held == {"guides/integration.md", "guides/sandbox.md", "guides/agent-skill.md"}
+    assert held == {
+        "guides/integration.md",
+        "guides/account-linking.md",
+        "guides/sandbox.md",
+        "guides/agent-skill.md",
+    }
 
 
 def test_check_nav(tmp_path: Path) -> None:
