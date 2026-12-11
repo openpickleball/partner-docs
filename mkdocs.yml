@@ -37,6 +37,7 @@ nav:
   - Error codes: error-codes.md
   - Guides:
       - Integration guide: guides/integration.md
+      - Account linking: guides/account-linking.md
       - Sandbox: guides/sandbox.md
       - Agent skill: guides/agent-skill.md
   - API reference: api/index.md
