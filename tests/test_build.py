@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from builder import config
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_build_publishes_the_listed_releases_and_holds_the_guides() -> None:
+def test_build_publishes_the_listed_releases_and_follows_the_switch() -> None:
     subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
     site = ROOT / "site"
     cfg = config.load(ROOT / "site.toml")
@@ -27,11 +28,7 @@ def test_build_publishes_the_listed_releases_and_holds_the_guides() -> None:
     else:
         assert "No API release published yet." in overview
     assert "Page not found" in (site / "404.html").read_text()
-    assert not (site / "guides").exists()
-    for name in ("llms.txt", "llms-full.txt", "search.json", "sitemap.xml"):
-        text = (site / name).read_text()
-        assert "guides/" not in text, name
-        assert "The partner sandbox" not in text, name
+    assert (site / "guides").exists() is cfg.publish_guides
     assert "https://partner.openpb.org/api/" in (site / "llms.txt").read_text()
 
 
@@ -58,15 +55,33 @@ def test_build_publishes_the_error_codes_outside_the_guides() -> None:
     assert "`insufficient_scope`" in full
 
 
-def test_build_with_the_guides_published(tmp_path: Path) -> None:
+def build_copy(tmp_path: Path, *, publish: bool) -> Path:
+    """Build a copy of the site with the guides switch set to publish."""
     for name in ("builder", "pages", "overrides"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(ROOT / "mkdocs.yml", tmp_path / "mkdocs.yml")
     toml = (ROOT / "site.toml").read_text()
-    assert "publish = false" in toml
-    (tmp_path / "site.toml").write_text(toml.replace("publish = false", "publish = true"))
+    toml, count = re.subn(
+        r"^publish = (true|false)$", f"publish = {str(publish).lower()}", toml, flags=re.M
+    )
+    assert count == 1
+    (tmp_path / "site.toml").write_text(toml)
     subprocess.run([sys.executable, "-m", "builder"], cwd=tmp_path, check=True)
-    site = tmp_path / "site"
+    return tmp_path / "site"
+
+
+def test_build_with_the_guides_held(tmp_path: Path) -> None:
+    site = build_copy(tmp_path, publish=False)
+    assert not (site / "guides").exists()
+    for name in ("llms.txt", "llms-full.txt", "search.json", "sitemap.xml"):
+        text = (site / name).read_text()
+        assert "guides/" not in text, name
+        assert "The partner sandbox" not in text, name
+    assert (site / "submission-format" / "index.html").exists()
+
+
+def test_build_with_the_guides_published(tmp_path: Path) -> None:
+    site = build_copy(tmp_path, publish=True)
     assert (site / "guides" / "sandbox" / "index.html").exists()
     assert (site / "submission-format" / "index.html").exists()
     llms = (site / "llms.txt").read_text()
