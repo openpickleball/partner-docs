@@ -21,9 +21,9 @@ def write(tmp_path: Path, guides: str = "false", releases: str = "[]") -> Path:
     return path
 
 
-def test_committed_config_holds_the_guides() -> None:
+def test_committed_config_publishes_the_guides() -> None:
     cfg = config.load(ROOT / "site.toml")
-    assert cfg.publish_guides is False
+    assert cfg.publish_guides is True
     assert set(cfg.verifier.sha256) == {
         "linux-amd64",
         "linux-arm64",

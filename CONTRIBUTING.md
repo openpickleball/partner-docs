@@ -85,7 +85,7 @@ The tests need no network: they run against a fake OPEN. From the repository roo
 
 ## The agent skill
 
-`skills/open-match-submission/` is an agent skill in the [Agent Skills](https://agentskills.io/specification) format: `SKILL.md`, with front matter, and the reference files it links. It teaches an AI coding assistant the integration guide's path and rules for match submission, and links the example league integration as its reference implementation. The held guide `pages/guides/agent-skill.md` says how to install it.
+`skills/open-match-submission/` is an agent skill in the [Agent Skills](https://agentskills.io/specification) format: `SKILL.md`, with front matter, and the reference files it links. It teaches an AI coding assistant the integration guide's path and rules for match submission, and links the example league integration as its reference implementation. The guide `pages/guides/agent-skill.md` says how to install it.
 
 The skill must not drift from the API:
 
