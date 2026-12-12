@@ -68,7 +68,7 @@ It downloads the backend's template and `docs/csv-format.md` at the commit in `c
 
 - the template differs from the backend's,
 - the page's column table differs from the template's header, or a line of the page's `csv` example is not in the template,
-- the codes in the page's "What went wrong" table differ from the backend's "Common errors" table,
+- the codes in the page's "What went wrong" table differ from the backend's "Common errors" table plus the codes that table omits (`CODES_BACKEND_TABLE_OMITS` in `collection_check/results_csv.py`),
 - `docs/csv-format.md` is not the version in `csv_format_sha256`, the one the page was last reviewed against.
 
 The page's other text is not checked. When the last check fails, read the changes in the backend's file, update the page (and "CSV columns" in the submission format), and only then change `csv_format_sha256`. CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.

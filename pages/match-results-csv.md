@@ -133,6 +133,7 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | A score is below zero. | Enter the points the team scored. | `negative_score` |
 | A game is tied, such as 11-11. | Enter the final score. | `tie` |
 | The winner of a game did not reach the game target, such as 9-7 with a target of 11. | Correct the score, or choose the right game target. | `target_not_reached` |
+| The winner of a game reached the game target but won by only 1 point, such as 11-10 with a target of 11. | Enter the final score. | `not_won_by_two` |
 | A game went on after it was won, such as 15-10 with a target of 11. | Correct the score, or choose the right game target. | `played_past_target` |
 | A game has only one team's score. | Enter the other team's score. | `incomplete_game` |
 | A game is empty, but a later game has scores. | Enter the missing game, or move the later games up. | `missing_game` |

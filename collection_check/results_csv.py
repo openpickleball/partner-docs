@@ -7,7 +7,8 @@ and some of its rows.
 
 `check_backend` compares both with the backend's files at the commit in
 collection.toml: the template's bytes, the codes in the page's row error
-table against the backend's "Common errors" table, and the sha256 of the
+table against the backend's "Common errors" table (and the few codes that
+table omits, CODES_BACKEND_TABLE_OMITS), and the sha256 of the
 backend's format document against the version the page was last reviewed
 against. The page's prose is not checked: the sha256 makes a person read it
 again when the document changes.
@@ -28,6 +29,10 @@ COLUMN_TABLE = "Column"
 ERROR_TABLE = "What went wrong"
 BACKEND_SECTION = "Common errors"
 BACKEND_TABLE = "Problem"
+# Codes the backend returns for a row but its "Common errors" table omits.
+# The page must explain them too. not_won_by_two: _game_issue in
+# apps/matches/services.py, for a game such as 11-10 with a target of 11.
+CODES_BACKEND_TABLE_OMITS = frozenset({"not_won_by_two"})
 
 
 def _quoted(name: str | None) -> str:
@@ -132,11 +137,11 @@ def _check_codes(page: str, backend_format: str) -> list[str]:
     backend_name = f"the backend's {BACKEND_SECTION} table"
     backend_codes, backend_problems = _codes(backend_rows, backend_name)
     problems += backend_problems
+    expected = backend_codes | CODES_BACKEND_TABLE_OMITS
     problems += [
-        f"the page's row error table lacks the code `{code}`"
-        for code in sorted(backend_codes - codes)
+        f"the page's row error table lacks the code `{code}`" for code in sorted(expected - codes)
     ]
-    problems += [f"{backend_name} has no code `{code}`" for code in sorted(codes - backend_codes)]
+    problems += [f"{backend_name} has no code `{code}`" for code in sorted(codes - expected)]
     return problems
 
 
