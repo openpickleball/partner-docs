@@ -18,7 +18,15 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 - [Error codes](error-codes.md): every error code the partner operations and the token endpoint return, with whether a retry can succeed and what to do.
 - [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
 
-Integration guides will be published here later.
+<!-- guides:start -->
+## Guides
+
+- [Integration guide](guides/integration.md): go from the sandbox to production, with ratings reads, match submission, and the display rules.
+- [Account linking](guides/account-linking.md): let a player link their OPEN account to your platform with Log in with OPEN.
+- [Sandbox](guides/sandbox.md): run the OPEN backend on your own machine, with made-up data, to build and test.
+- [Agent skill](guides/agent-skill.md): install a skill that teaches an AI coding assistant to build match submission.
+
+<!-- guides:end -->
 
 ## For tools and agents
 

@@ -4,8 +4,8 @@
 The build copies the published pages into one folder, adds the API
 reference pages, and runs Zensical on that folder. /llms.txt and
 /llms-full.txt are written from the same folder, in navigation order, so
-a page held out of the site (the guides, while site.toml holds them) is
-held out of them too.
+text held out of the site (the guides, and the guide blocks in other
+pages, while site.toml holds them) is held out of them too.
 """
 
 from __future__ import annotations
@@ -18,10 +18,12 @@ from typing import Any
 import yaml
 
 GUIDES = "guides"
+BLOCK_START = "<!-- guides:start -->"
+BLOCK_END = "<!-- guides:end -->"
 
 
 class PageError(Exception):
-    """The pages and the navigation do not agree."""
+    """A page is not valid, or the pages and the navigation do not agree."""
 
 
 @dataclass(frozen=True)
@@ -32,8 +34,29 @@ class Page:
     body: str
 
 
+def apply_guide_blocks(path: str, text: str, *, publish_guides: bool) -> str:
+    """Drop the guide block markers, and the text between them while held."""
+    kept: list[str] = []
+    in_block = False
+    for line in text.splitlines(keepends=True):
+        marker = line.strip()
+        if marker == BLOCK_START:
+            if in_block:
+                raise PageError(f"{path} has a {BLOCK_START} inside a guide block.")
+            in_block = True
+        elif marker == BLOCK_END:
+            if not in_block:
+                raise PageError(f"{path} has a {BLOCK_END} with no {BLOCK_START}.")
+            in_block = False
+        elif publish_guides or not in_block:
+            kept.append(line)
+    if in_block:
+        raise PageError(f"{path} has a {BLOCK_START} with no {BLOCK_END}.")
+    return "".join(kept)
+
+
 def stage(pages: Path, docs: Path, *, publish_guides: bool) -> None:
-    """Copy the pages to publish into docs, leaving held guides out."""
+    """Copy the pages to publish into docs, without held guides or guide blocks."""
     if docs.exists():
         shutil.rmtree(docs)
 
@@ -43,6 +66,12 @@ def stage(pages: Path, docs: Path, *, publish_guides: bool) -> None:
         return set()
 
     shutil.copytree(pages, docs, ignore=ignore)
+    for page in sorted(docs.rglob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        path = page.relative_to(docs).as_posix()
+        page.write_text(
+            apply_guide_blocks(path, text, publish_guides=publish_guides), encoding="utf-8"
+        )
 
 
 def nav_paths(nav: list[Any]) -> list[str]:

@@ -49,6 +49,51 @@ def test_stage_holds_guides_out(tmp_path: Path, publish: bool) -> None:
     assert (docs / "guides" / "quick-start.md").exists() is publish
 
 
+def stage_home(tmp_path: Path, text: str, *, publish: bool) -> str:
+    """Stage one home page and return its staged text."""
+    source = tmp_path / "pages"
+    source.mkdir()
+    (source / "index.md").write_text(text)
+    docs = tmp_path / "docs"
+    pages.stage(source, docs, publish_guides=publish)
+    return (docs / "index.md").read_text()
+
+
+ONE_BLOCK = "Before.\n<!-- guides:start -->\nA guide.\n<!-- guides:end -->\nAfter.\n"
+TWO_BLOCKS = ONE_BLOCK + "<!-- guides:start -->\nMore.\n<!-- guides:end -->\nLast.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "publish", "staged"),
+    [
+        (ONE_BLOCK, True, "Before.\nA guide.\nAfter.\n"),
+        (ONE_BLOCK, False, "Before.\nAfter.\n"),
+        (TWO_BLOCKS, True, "Before.\nA guide.\nAfter.\nMore.\nLast.\n"),
+        (TWO_BLOCKS, False, "Before.\nAfter.\nLast.\n"),
+    ],
+    ids=["one-published", "one-held", "two-published", "two-held"],
+)
+def test_stage_follows_the_switch_in_guide_blocks(
+    tmp_path: Path, text: str, publish: bool, staged: str
+) -> None:
+    assert stage_home(tmp_path, text, publish=publish) == staged
+
+
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<!-- guides:start -->\nA guide.\n",
+        "A guide.\n<!-- guides:end -->\n",
+        "<!-- guides:start -->\n<!-- guides:start -->\nA guide.\n<!-- guides:end -->\n",
+    ],
+    ids=["no-end", "no-start", "nested"],
+)
+def test_stage_fails_on_unbalanced_guide_markers(tmp_path: Path, text: str, publish: bool) -> None:
+    with pytest.raises(pages.PageError, match="index.md"):
+        stage_home(tmp_path, text, publish=publish)
+
+
 def test_every_page_in_pages_is_in_the_nav() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     listed = set(pages.nav_paths(nav)) - {"api/index.md"}
