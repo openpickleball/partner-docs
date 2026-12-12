@@ -4,8 +4,9 @@
 [guides]
 # The one switch for the integration guides in pages/guides/. While it is
 # false, they stay out of the site, its navigation, /llms.txt, and
-# /llms-full.txt. They are published by the owner's sign-off: a reviewed
-# pull request that sets this to true.
+# /llms-full.txt. The guides are published, with the owner's sign-off.
+# Changing this either way is a reviewed pull request with the owner's
+# sign-off.
 publish = true
 
 [api]

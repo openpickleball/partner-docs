@@ -6,7 +6,7 @@ This file gives Claude Code guidance for working in this repository.
 
 The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at partner.openpb.org by DigitalOcean App Platform as a static site. It is built with [Zensical](https://zensical.org), like the developer site, by the `builder/` package. `CONTRIBUTING.md` explains the build step by step.
 
-- `pages/`: the site's pages. `pages/guides/` holds the integration guides, held out of the build while `guides.publish` in `site.toml` is false. `pages/submission-format.md` and `pages/error-codes.md` are outside the guides: they are API specifications, published whatever `guides.publish` says. `pages/error-codes.md` is copied from the backend's generated `docs/partners/error-codes.md`; edit nothing below its license note by hand.
+- `pages/`: the site's pages. `pages/guides/` holds the integration guides, which are published. Setting `guides.publish` in `site.toml` to false holds them out of the build again. A page outside `pages/guides/` links a guide only inside a guide block (`CONTRIBUTING.md` "Integration guides"). `pages/submission-format.md` and `pages/error-codes.md` are outside the guides: they are API specifications, published whatever `guides.publish` says. `pages/error-codes.md` is copied from the backend's generated `docs/partners/error-codes.md`; edit nothing below its license note by hand.
 - `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the cosign pin.
 - `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
 - `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
@@ -34,7 +34,7 @@ cd examples/league-python && uv sync --locked && uv run ruff check . && uv run r
 1. **No real player data, anywhere.** Placeholder credentials and made-up OPEN Codes only, such as `P-7K3M-QX9H`.
 2. **Do not name competing rating systems.** Say "standard external rating system".
 3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with cosign against its attestation bundle, `openapi.sigstore.json`, signed by the backend's release workflow at that release's tag. Never copy the document from the backend's `main` branch.
-4. **Keep the guides held** until the owner signs off. Publishing them is a reviewed pull request that sets `guides.publish` to true, with the owner's sign-off.
+4. **The guides are published, with the owner's sign-off.** Changing `guides.publish` either way is a reviewed pull request with the owner's sign-off.
 5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a demonstration rating.
 6. **Load nothing from another host.** The site must load while every OPEN service is down.
 7. **Charter limits.** Nothing that conflicts with the [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md).

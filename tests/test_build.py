@@ -87,3 +87,30 @@ def test_build_with_the_guides_published(tmp_path: Path) -> None:
     llms = (site / "llms.txt").read_text()
     assert "https://partner.openpb.org/guides/sandbox/" in llms
     assert "https://partner.openpb.org/submission-format/" in llms
+
+
+GUIDE_LINKS = [
+    f"guides/{name}/" for name in ("integration", "account-linking", "sandbox", "agent-skill")
+]
+
+
+def test_the_home_page_links_every_guide_when_published(tmp_path: Path) -> None:
+    site = build_copy(tmp_path, publish=True)
+    home = (site / "index.html").read_text()
+    article = home[home.index("<article") : home.index("</article>")]
+    assert [link for link in GUIDE_LINKS if f'href="{link}"' not in article] == []
+    assert "published here later" not in home
+    for name in ("index.html", "llms.txt", "llms-full.txt"):
+        assert "guides:" not in (site / name).read_text(), name
+
+
+def test_the_home_page_has_no_guide_section_when_held(tmp_path: Path) -> None:
+    site = build_copy(tmp_path, publish=False)
+    home = (site / "index.html").read_text()
+    assert 'id="what-is-here"' in home
+    assert 'id="guides"' not in home
+    assert "published here later" not in home
+    for name in ("index.html", "llms.txt", "llms-full.txt"):
+        text = (site / name).read_text()
+        assert "guides/" not in text, name
+        assert "guides:" not in text, name

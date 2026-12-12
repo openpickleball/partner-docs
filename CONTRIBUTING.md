@@ -21,9 +21,9 @@ The last command builds the site into `site/`. It is also the command the host r
 `python -m builder` (the `builder/` package):
 
 1. Reads `site.toml`.
-2. Copies the pages in `pages/` to `build/docs/`. While `guides.publish` is false, it leaves out `pages/guides/`.
+2. Copies the pages in `pages/` to `build/docs/`. The guides are published. If `guides.publish` is set to false, it leaves out `pages/guides/` and the text in every guide block (see [Integration guides](#integration-guides)).
 3. Writes the API reference into `build/docs/api/`. With no release in `api.releases`, that is one page that says no API release is published yet. Otherwise, for each release, it downloads `openapi.json` and `openapi.sigstore.json` from the backend's GitHub release, checks them with [cosign](https://github.com/sigstore/cosign) against the backend's release workflow at that tag, and renders one page from the document. It also publishes both files next to the page. A failed check fails the build.
-4. Writes `build.mkdocs.yml` from `mkdocs.yml`, without the held guides and with one entry per release, and fails when a page and the navigation disagree.
+4. Writes `build.mkdocs.yml` from `mkdocs.yml`, with one entry per release and without the guides when the switch holds them, and fails when a page and the navigation disagree.
 5. Runs `zensical build --strict` into `site/`, which fails on a link to a missing page or anchor.
 6. Writes `site/llms.txt` and `site/llms-full.txt` from the staged pages, in navigation order. A held page is never in them.
 
@@ -33,23 +33,34 @@ The last command builds the site into `site/`. It is also the command the host r
 - Each page starts with front matter holding a one-sentence `description`, then a `# ` title. `/llms.txt` lists both.
 - Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".
 - Load nothing from another host: no web fonts, CDN scripts, or remote images. The site must load while every OPEN service is down.
+- Describe the pinned release: the backend release in `api.releases` and `collection.toml`. Never describe unreleased backend `main`. Check a rule against the code at that tag.
 - Keep the status notice: no OPEN rating is live, and any rating the API serves is a demonstration rating.
 
 ## Integration guides
 
-The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are held until the owner signs off. `guides.publish` in `site.toml` is the one switch: a reviewed pull request that sets it to `true`, with the owner's sign-off, publishes every guide, in the site, its navigation, `/llms.txt`, and `/llms-full.txt`.
+The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are published, with the owner's sign-off. `guides.publish` in `site.toml` is the one switch. Setting it to `false` holds every guide again: out of the site, its navigation, `/llms.txt`, and `/llms-full.txt`. Changing it either way is a reviewed pull request with the owner's sign-off.
+
+A page outside `pages/guides/` links a guide only inside a guide block, or the link breaks the build when the guides are held. Put each marker alone on its line:
+
+```markdown
+<!-- guides:start -->
+Read the [integration guide](guides/integration.md).
+<!-- guides:end -->
+```
+
+The build always removes the markers. When the guides are held, it removes the text between them too. A page can have more than one block. A start with no end, an end with no start, or a block inside a block fails the build. So does a comment that mentions "guide" and is not an exact marker alone on its line. The check reads one line at a time, and does not catch a comment that misspells "guide" itself.
 
 ## The submission format
 
-`pages/submission-format.md` is an API specification, not a guide. It lives outside `pages/guides/`, and the build publishes it whatever `guides.publish` says. It must not link to a page under `guides/`: while the guides are held, that link breaks the strict build.
+`pages/submission-format.md` is an API specification, not a guide. It lives outside `pages/guides/`, and the build publishes it whatever `guides.publish` says. It must not link to a page under `guides/`: the page must stand on its own when the guides are held.
 
-The page is adapted from the backend's `docs/partners/match-payload.md` and `docs/csv-format.md`. Those stay the working copies, next to the code. When one of them changes, bring the change here in a pull request.
+The page is adapted from the backend's `docs/partners/match-payload.md` and `docs/csv-format.md`. Those stay the working copies, next to the code. When the site moves to a backend release that changes one of them, bring the change here in a pull request.
 
 ## The error codes
 
 `pages/error-codes.md` is an API specification, published outside the guide gate like the submission format, and must not link to a page under `guides/`.
 
-It is copied from the backend's `docs/partners/error-codes.md`, which the backend generates from its code (`manage.py export_error_codes`, with a CI check that fails when the file is stale). Only the front matter and the license note at the top are this site's own. Everything below the note is the backend file's text, without its "generated" comment. When the backend file changes, copy the new text here in a pull request, and edit nothing below the note by hand.
+It is copied from the backend's `docs/partners/error-codes.md`, which the backend generates from its code (`manage.py export_error_codes`, with a CI check that fails when the file is stale). Only the front matter and the license note at the top are this site's own. Everything below the note is the backend file's text, without its "generated" comment. When the site moves to a backend release that changes the file, copy that release's text here in a pull request, and edit nothing below the note by hand.
 
 ## Publishing an API release
 

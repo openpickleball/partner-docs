@@ -49,6 +49,120 @@ def test_stage_holds_guides_out(tmp_path: Path, publish: bool) -> None:
     assert (docs / "guides" / "quick-start.md").exists() is publish
 
 
+def stage_home(tmp_path: Path, text: str, *, publish: bool) -> str:
+    """Stage one home page and return its staged text."""
+    source = tmp_path / "pages"
+    source.mkdir()
+    (source / "index.md").write_text(text)
+    docs = tmp_path / "docs"
+    pages.stage(source, docs, publish_guides=publish)
+    return (docs / "index.md").read_text()
+
+
+ONE_BLOCK = "Before.\n<!-- guides:start -->\nA guide.\n<!-- guides:end -->\nAfter.\n"
+TWO_BLOCKS = ONE_BLOCK + "<!-- guides:start -->\nMore.\n<!-- guides:end -->\nLast.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "publish", "staged"),
+    [
+        (ONE_BLOCK, True, "Before.\nA guide.\nAfter.\n"),
+        (ONE_BLOCK, False, "Before.\nAfter.\n"),
+        (TWO_BLOCKS, True, "Before.\nA guide.\nAfter.\nMore.\nLast.\n"),
+        (TWO_BLOCKS, False, "Before.\nAfter.\nLast.\n"),
+    ],
+    ids=["one-published", "one-held", "two-published", "two-held"],
+)
+def test_stage_follows_the_switch_in_guide_blocks(
+    tmp_path: Path, text: str, publish: bool, staged: str
+) -> None:
+    assert stage_home(tmp_path, text, publish=publish) == staged
+
+
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<!-- guides:start -->\nA guide.\n",
+        "A guide.\n<!-- guides:end -->\n",
+        "<!-- guides:start -->\n<!-- guides:start -->\nA guide.\n<!-- guides:end -->\n",
+    ],
+    ids=["no-end", "no-start", "nested"],
+)
+def test_stage_fails_on_unbalanced_guide_markers(tmp_path: Path, text: str, publish: bool) -> None:
+    with pytest.raises(pages.PageError, match="index.md"):
+        stage_home(tmp_path, text, publish=publish)
+
+
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        ("<!-- guides: start -->\n", "<!-- guides: end -->\n"),
+        ("<!--guides:start-->\n", "<!--guides:end-->\n"),
+        ("<!-- guide:start -->\n", "<!-- guide:end -->\n"),
+        ("<!-- Guides:Start -->\n", "<!-- Guides:End -->\n"),
+        ("See <!-- guides:start -->", "<!-- guides:end --> here.\n"),
+    ],
+    ids=["space", "no-space", "singular", "capitals", "inline"],
+)
+def test_stage_fails_on_a_misspelled_guide_marker(
+    tmp_path: Path, start: str, end: str, publish: bool
+) -> None:
+    text = f"Before.\n{start}A guide.\n{end}After.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start.strip() in str(error.value)
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_keeps_prose_and_other_comments(tmp_path: Path, publish: bool) -> None:
+    text = "The guides start here, and the guides: end there.\n<!-- Start of the list. -->\n"
+    assert stage_home(tmp_path, text, publish=publish) == text
+
+
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        ("<!--- guides:start --->", "<!--- guides:end --->"),
+        ("<!- guides:start ->", "<!- guides:end ->"),
+        ("<!-- guides:begin -->", "<!-- guides:finish -->"),
+        ("<!-- guides:strat -->", "<!-- guides:edn -->"),
+        ("<!-- guides:starts -->", "<!-- guides:ends -->"),
+        ("<!-- start guides -->", "<!-- end guides -->"),
+        ("<!-- START GUIDES -->", "<!-- END GUIDES -->"),
+    ],
+    ids=["three-dashes", "one-dash", "synonym", "typo", "plural", "reversed", "capitals"],
+)
+def test_stage_fails_on_any_other_comment_that_mentions_guide(
+    tmp_path: Path, start: str, end: str, publish: bool
+) -> None:
+    text = f"Before.\n{start}\nA guide.\n{end}\nAfter.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start in str(error.value)
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_keeps_a_guide_named_outside_the_comment(tmp_path: Path, publish: bool) -> None:
+    text = "The guide <!-- a note --> and the other guide.\n"
+    assert stage_home(tmp_path, text, publish=publish) == text
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_reads_a_guide_comment_past_a_bare_arrow(tmp_path: Path, publish: bool) -> None:
+    """A comment ends at two dashes and an angle bracket, not at one dash."""
+    start = "<!-- held -> guides:start -->"
+    text = f"Before.\n{start}\nA guide.\n<!-- held -> guides:end -->\nAfter.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start in str(error.value)
+
+
 def test_every_page_in_pages_is_in_the_nav() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     listed = set(pages.nav_paths(nav)) - {"api/index.md"}
