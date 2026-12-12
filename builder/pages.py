@@ -10,6 +10,7 @@ pages, while site.toml holds them) is held out of them too.
 
 from __future__ import annotations
 
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -20,6 +21,9 @@ import yaml
 GUIDES = "guides"
 BLOCK_START = "<!-- guides:start -->"
 BLOCK_END = "<!-- guides:end -->"
+# A comment that looks like a marker. On a line that is not an exact marker
+# it is a mistake, which would publish the text the block should hold.
+MARKER_LIKE = re.compile(r"<!--\s*guides?[\W_]*(start|end)\b", re.IGNORECASE)
 
 
 class PageError(Exception):
@@ -48,6 +52,11 @@ def apply_guide_blocks(path: str, text: str, *, publish_guides: bool) -> str:
             if not in_block:
                 raise PageError(f"{path} has a {BLOCK_END} with no {BLOCK_START}.")
             in_block = False
+        elif MARKER_LIKE.search(line):
+            raise PageError(
+                f"{path} has a misspelled guide marker: {marker!r}. "
+                f"Write {BLOCK_START} or {BLOCK_END}, alone on its line."
+            )
         elif publish_guides or not in_block:
             kept.append(line)
     if in_block:
