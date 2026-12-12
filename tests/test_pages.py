@@ -152,6 +152,17 @@ def test_stage_keeps_a_guide_named_outside_the_comment(tmp_path: Path, publish: 
     assert stage_home(tmp_path, text, publish=publish) == text
 
 
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_reads_a_guide_comment_past_a_bare_arrow(tmp_path: Path, publish: bool) -> None:
+    """A comment ends at two dashes and an angle bracket, not at one dash."""
+    start = "<!-- held -> guides:start -->"
+    text = f"Before.\n{start}\nA guide.\n<!-- held -> guides:end -->\nAfter.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start in str(error.value)
+
+
 def test_every_page_in_pages_is_in_the_nav() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     listed = set(pages.nav_paths(nav)) - {"api/index.md"}
