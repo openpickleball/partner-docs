@@ -107,7 +107,7 @@ OPEN forgets every player's consent for your application when a moderator suspen
 
 ### Who can link
 
-Any OPEN player can link, players aged 13 to 17 included. An OPEN account with no player profile cannot, and neither can a player whose birth year and month were removed. OPEN tells the player on its own page, and never tells your platform why. The browser comes back only if the player then denies, with `access_denied`.
+A player must be 18 or older to link. Players aged 13 to 17 cannot link until they turn 18. An OPEN account with no player profile cannot, and neither can a player whose birth year and month were removed. OPEN tells the player on its own page, and never tells your platform why. The browser comes back only if the player then denies, with `access_denied`.
 
 ## 3. Handle the redirect back
 

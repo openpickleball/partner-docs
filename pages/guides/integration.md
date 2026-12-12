@@ -346,7 +346,7 @@ The OPEN app has no screen for registration yet: where registration happens is s
 - `security_contact_email`: where OPEN writes about a security problem with your application.
 - `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
-- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, gender division, or picture, and never a player whose data was removed or whose account is inactive.
+- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: no players aged 13 to 17, and none whose data was removed.
 
 The 201 answer holds your `client_id` and your client secret. It is shown once: OPEN keeps only its hash. Store it now. An account may own 5 applications that are not revoked, by default.
 
