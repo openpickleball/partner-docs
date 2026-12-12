@@ -122,6 +122,36 @@ def test_stage_keeps_prose_and_other_comments(tmp_path: Path, publish: bool) -> 
     assert stage_home(tmp_path, text, publish=publish) == text
 
 
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        ("<!--- guides:start --->", "<!--- guides:end --->"),
+        ("<!- guides:start ->", "<!- guides:end ->"),
+        ("<!-- guides:begin -->", "<!-- guides:finish -->"),
+        ("<!-- guides:strat -->", "<!-- guides:edn -->"),
+        ("<!-- guides:starts -->", "<!-- guides:ends -->"),
+        ("<!-- start guides -->", "<!-- end guides -->"),
+        ("<!-- START GUIDES -->", "<!-- END GUIDES -->"),
+    ],
+    ids=["three-dashes", "one-dash", "synonym", "typo", "plural", "reversed", "capitals"],
+)
+def test_stage_fails_on_any_other_comment_that_mentions_guide(
+    tmp_path: Path, start: str, end: str, publish: bool
+) -> None:
+    text = f"Before.\n{start}\nA guide.\n{end}\nAfter.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start in str(error.value)
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_keeps_a_guide_named_outside_the_comment(tmp_path: Path, publish: bool) -> None:
+    text = "The guide <!-- a note --> and the other guide.\n"
+    assert stage_home(tmp_path, text, publish=publish) == text
+
+
 def test_every_page_in_pages_is_in_the_nav() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     listed = set(pages.nav_paths(nav)) - {"api/index.md"}
