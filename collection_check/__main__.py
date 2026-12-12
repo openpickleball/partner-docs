@@ -7,6 +7,7 @@ Run it from the repository root:
     uv run python -m collection_check sandbox
     uv run python -m collection_check example
     uv run python -m collection_check skill
+    uv run python -m collection_check csv
 
 `openapi` downloads the OpenAPI document of the release in collection.toml,
 verifies it with cosign as the site build does, and checks every request
@@ -17,7 +18,9 @@ limits, runs the example league integration in examples/league-python twice,
 checks what it kept and printed and the sandbox's own sandbox_check, and
 removes the sandbox. Both need Docker; `example` also needs uv. `skill`
 checks the agent skills in skills/ against the same verified document and
-against the error codes page (collection_check.skill).
+against the error codes page (collection_check.skill). `csv` checks the
+match results CSV page and template against the backend's files at the
+release's commit (collection_check.results_csv).
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ from builder import config as site_config
 from builder import releases
 from builder.config import ConfigError
 from builder.releases import ReleaseError
-from collection_check import bru, config, example, openapi, sandbox, skill
+from collection_check import bru, config, example, openapi, results_csv, sandbox, skill
 
 ROOT = Path(__file__).resolve().parent.parent
 COLLECTION = ROOT / "collection"
@@ -46,6 +49,8 @@ BRU = ROOT / "node_modules" / ".bin" / "bru"
 EXAMPLE = ROOT / "examples" / "league-python"
 SKILLS = ROOT / "skills"
 ERROR_CODES = ROOT / "pages" / "error-codes.md"
+RESULTS_PAGE = ROOT / "pages" / "match-results-csv.md"
+RESULTS_TEMPLATE = ROOT / "pages" / "match-results-template.csv"
 # Every skill links these, and the check reads them: the error codes the
 # skill names, and its field mapping table.
 REFERENCES = ("references/error-codes.md", "references/field-mapping.md")
@@ -119,9 +124,37 @@ def check_skill(pin: config.ReleasePin) -> int:
     return 0
 
 
+def check_csv(pin: config.ReleasePin) -> int:
+    missing = [path for path in (RESULTS_PAGE, RESULTS_TEMPLATE) if not path.is_file()]
+    for path in missing:
+        print(f"{path.name} is missing", file=sys.stderr)
+    if missing:
+        return 1
+    page = RESULTS_PAGE.read_text(encoding="utf-8")
+    template = RESULTS_TEMPLATE.read_bytes()
+    backend_format = WORKDIR / "csv" / "csv-format.md"
+    backend_template = WORKDIR / "csv" / "csv-results-template.csv"
+    releases.download(pin.csv_format_url, backend_format)
+    releases.download(pin.csv_template_url, backend_template)
+    problems = results_csv.check_page(page, template)
+    problems += results_csv.check_backend(
+        page,
+        template,
+        backend_template.read_bytes(),
+        backend_format.read_bytes(),
+        pin.csv_format_sha256,
+    )
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        return 1
+    print(f"The match results CSV page and template match the backend's files at {pin.tag}.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m collection_check")
-    parser.add_argument("check", choices=["openapi", "sandbox", "example", "skill"])
+    parser.add_argument("check", choices=["openapi", "sandbox", "example", "skill", "csv"])
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
@@ -132,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
             return check_example(pin)
         if args.check == "skill":
             return check_skill(pin)
+        if args.check == "csv":
+            return check_csv(pin)
         return check_sandbox(pin)
     except (
         ConfigError,

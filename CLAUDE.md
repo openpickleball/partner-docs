@@ -6,7 +6,7 @@ This file gives Claude Code guidance for working in this repository.
 
 The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at partner.openpb.org by DigitalOcean App Platform as a static site. It is built with [Zensical](https://zensical.org), like the developer site, by the `builder/` package. `CONTRIBUTING.md` explains the build step by step.
 
-- `pages/`: the site's pages. `pages/guides/` holds the integration guides, which are published. Setting `guides.publish` in `site.toml` to false holds them out of the build again. A page outside `pages/guides/` links a guide only inside a guide block (`CONTRIBUTING.md` "Integration guides"). `pages/submission-format.md` and `pages/error-codes.md` are outside the guides: they are API specifications, published whatever `guides.publish` says. `pages/error-codes.md` is copied from the backend's generated `docs/partners/error-codes.md`; edit nothing below its license note by hand.
+- `pages/`: the site's pages. `pages/guides/` holds the integration guides, which are published. Setting `guides.publish` in `site.toml` to false holds them out of the build again. A page outside `pages/guides/` links a guide only inside a guide block (`CONTRIBUTING.md` "Integration guides"). `pages/submission-format.md`, `pages/match-results-csv.md`, and `pages/error-codes.md` are outside the guides: they are API specifications, published whatever `guides.publish` says. `pages/match-results-csv.md` explains the results CSV for organizers, and `pages/match-results-template.csv` is the backend's template, byte for byte: `collection_check csv` checks both. `pages/error-codes.md` is copied from the backend's generated `docs/partners/error-codes.md`; edit nothing below its license note by hand.
 - `site.toml`: the guides switch, the backend releases whose API reference the site publishes, and the cosign pin.
 - `builder/`: stages the pages, fetches and verifies each release's OpenAPI document, renders the reference, runs Zensical, and writes `/llms.txt` and `/llms-full.txt`.
 - `mkdocs.yml`: the base Zensical config. The build writes `build.mkdocs.yml` from it.
@@ -26,6 +26,7 @@ uv run python -m collection_check openapi   # the collection against the release
 npm ci --ignore-scripts && uv run python -m collection_check sandbox   # the collection against a fresh sandbox; needs Docker
 uv run python -m collection_check example   # the example league integration, twice, against a fresh sandbox; needs Docker
 uv run python -m collection_check skill     # the agent skill against the release's verified OpenAPI document and the error codes page
+uv run python -m collection_check csv       # the match results CSV page and template against the backend's files at the release's commit
 cd examples/league-python && uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest
 ```
 
@@ -44,7 +45,7 @@ cd examples/league-python && uv sync --locked && uv run ruff check . && uv run r
 - Every commit needs a DCO sign-off (`git commit -s`). Commit messages: imperative mood, subject under 72 characters, body explains why.
 - One change per pull request, linked to an issue.
 - GitHub Actions are pinned by commit SHA with the version in a comment. Every workflow sets top-level read-only `permissions:`. CI runs `uv sync --locked` and `npm ci --ignore-scripts`. Every tool is pinned to an exact version.
-- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
+- License: the site's text is CC BY 4.0 (`LICENSE`). The code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference, the submission format page (`pages/submission-format.md`), the match results CSV page and template (`pages/match-results-csv.md` and `pages/match-results-template.csv`), and the error codes page (`pages/error-codes.md`) are Apache-2.0 (`LICENSE-APACHE`). A new script carries an `SPDX-License-Identifier: Apache-2.0` line. `CONTRIBUTING.md` "Licenses" has the full list.
 - The `build` job in `build.yml`, the `sign-off` job in `dco.yml`, and `pull-request / check` are meant to be required status checks on `main`. Renaming a job must also update the ruleset.
 
 ## Git exception
