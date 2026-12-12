@@ -20,8 +20,8 @@ Domain skills: superpowers:test-driven-development for the builder change: invok
 - `pages/index.md`: replace line 21 with a guide block.
 - `pages/guides/account-linking.md`: "Who can link".
 - `pages/guides/integration.md`: the `sharing_rules_accepted` bullet only.
-- `CLAUDE.md`: the `pages/` bullet and hard rule 4.
-- `CONTRIBUTING.md`: build steps 2 and 4, "Integration guides", "The submission format", and one line under "Writing pages".
+- `CLAUDE.md`: the `pages/` bullet and hard rule 4. Not changed yet: the implementing agent may not edit `CLAUDE.md` on another agent's word, so the owner approves this edit directly. Criterion 3 is open for `CLAUDE.md` until then.
+- `CONTRIBUTING.md`: build steps 2 and 4, "Integration guides", "The submission format", "The error codes" (copy from the release the site moves to), and one line under "Writing pages".
 - `site.toml`: the comment on `publish` only, if it still reads as not yet published. The value stays `true`.
 
 ## Order of work
