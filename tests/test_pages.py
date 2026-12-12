@@ -94,6 +94,34 @@ def test_stage_fails_on_unbalanced_guide_markers(tmp_path: Path, text: str, publ
         stage_home(tmp_path, text, publish=publish)
 
 
+@pytest.mark.parametrize("publish", [True, False])
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        ("<!-- guides: start -->\n", "<!-- guides: end -->\n"),
+        ("<!--guides:start-->\n", "<!--guides:end-->\n"),
+        ("<!-- guide:start -->\n", "<!-- guide:end -->\n"),
+        ("<!-- Guides:Start -->\n", "<!-- Guides:End -->\n"),
+        ("See <!-- guides:start -->", "<!-- guides:end --> here.\n"),
+    ],
+    ids=["space", "no-space", "singular", "capitals", "inline"],
+)
+def test_stage_fails_on_a_misspelled_guide_marker(
+    tmp_path: Path, start: str, end: str, publish: bool
+) -> None:
+    text = f"Before.\n{start}A guide.\n{end}After.\n"
+    with pytest.raises(pages.PageError) as error:
+        stage_home(tmp_path, text, publish=publish)
+    assert "index.md" in str(error.value)
+    assert start.strip() in str(error.value)
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_stage_keeps_prose_and_other_comments(tmp_path: Path, publish: bool) -> None:
+    text = "The guides start here, and the guides: end there.\n<!-- Start of the list. -->\n"
+    assert stage_home(tmp_path, text, publish=publish) == text
+
+
 def test_every_page_in_pages_is_in_the_nav() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     listed = set(pages.nav_paths(nav)) - {"api/index.md"}
