@@ -44,7 +44,7 @@ Not done here: the age wording in `integration.md` (line 149), `sandbox.md`, and
 
 - Criterion 1: a build test with the guides published finds the four guide links in `site/index.html` and no "published here later".
 - Criterion 2: `test_build_with_the_guides_held` still passes unedited, and a new assertion in a separate test checks the held home page has no guide section and no marker text.
-- `stage()` unit tests: block kept without markers when published, dropped when held, two blocks, and each unbalanced case raising `PageError`. A comment that mentions "guide" and is not an exact marker alone on its line raises it too, naming the page and the line. Prose, and comments that do not mention "guide", pass.
+- `stage()` unit tests: block kept without markers when published, dropped when held, two blocks, and each unbalanced case raising `PageError`. A comment that mentions "guide" and is not an exact marker alone on its line raises it too, naming the page and the line, also when a bare `->` comes before "guide". Prose, and comments that do not mention "guide", pass.
 - Criteria 3 to 6: read against `git show v0.1.2:apps/partners/linking.py` and `schemas.py` in the backend.
 - Gate: `uv sync --locked`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`, `uv run python -m builder`, `uv run python -m collection_check openapi`, `uv run python -m collection_check skill`.
 - Live drive: serve `site/`, open the home page, follow all four guide links, and read "Who can link".

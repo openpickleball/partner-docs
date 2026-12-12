@@ -25,7 +25,7 @@ BLOCK_END = "<!-- guides:end -->"
 # not an exact marker it fails the build, because it may be a mistyped marker.
 # One dash is enough to open it here. A comment that misspells "guide" itself
 # is not caught.
-GUIDE_COMMENT = re.compile(r"<!-(?:(?!->).)*guide", re.IGNORECASE)
+GUIDE_COMMENT = re.compile(r"<!-(?:(?!-->).)*guide", re.IGNORECASE)
 
 
 class PageError(Exception):
