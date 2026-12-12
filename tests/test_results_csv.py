@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from collection_check import __main__ as command
-from collection_check import config, results_csv
+from collection_check import config, results_csv, skill
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,6 +35,7 @@ S,2026-04-12,Avery Example,P-4N8D-2VQB,11,9
 | --- | --- | --- |
 | The date is wrong. | Enter `2026-04-11`. | `invalid_date` |
 | The game is a tie. | Check the score. | `tie` |
+| The game was won by one point. | Check the score. | `not_won_by_two` |
 
 | Problem with the file | How to fix it | Code |
 | --- | --- | --- |
@@ -163,6 +164,30 @@ def test_a_code_the_backend_lacks_fails() -> None:
         "the page's row error table lacks the code `tie`",
         "the backend's Common errors table has no code `tied`",
     ]
+
+
+def test_a_page_without_a_code_the_backend_table_omits_fails() -> None:
+    """The backend returns not_won_by_two, but its Common errors table omits it."""
+    row = "| The game was won by one point. | Check the score. | `not_won_by_two` |\n"
+    assert online(PAGE.replace(row, "")) == [
+        "the page's row error table lacks the code `not_won_by_two`"
+    ]
+
+
+def test_an_omitted_code_passes_once_the_backend_lists_it() -> None:
+    tie = "| Tied game | 11-11 | `tie` | that game's two columns |\n"
+    changed = FORMAT.replace(
+        tie, tie + "| Won by one | 11-10 | `not_won_by_two` | that game's two columns |\n"
+    )
+    assert changed != FORMAT
+    assert online(backend_format=changed, reviewed=changed) == []
+
+
+def test_the_real_page_explains_a_game_not_won_by_two() -> None:
+    """11-10 with a target of 11: the backend's validate_match returns this code."""
+    page = (ROOT / "pages" / "match-results-csv.md").read_text(encoding="utf-8")
+    codes = [row["Code"] for row in skill.table(page, "What went wrong")]
+    assert "`not_won_by_two`" in codes
 
 
 def test_an_error_row_without_one_code_fails() -> None:
