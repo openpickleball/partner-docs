@@ -289,6 +289,23 @@ def test_collection_toml_refuses_an_image_from_another_commit(tmp_path: Path) ->
         config.load(path)
 
 
+def test_collection_toml_names_the_csv_files_at_the_commit() -> None:
+    pin = config.load(ROOT / "collection.toml")
+    base = f"https://raw.githubusercontent.com/openpickleball/backend/{pin.commit}/docs"
+    assert pin.csv_format_url == f"{base}/csv-format.md"
+    assert pin.csv_template_url == f"{base}/csv-results-template.csv"
+
+
+@pytest.mark.parametrize("name", ["compose_sha256", "csv_format_sha256"])
+def test_collection_toml_refuses_a_bad_sha256(tmp_path: Path, name: str) -> None:
+    text = (ROOT / "collection.toml").read_text()
+    pin = config.load(ROOT / "collection.toml")
+    path = tmp_path / "collection.toml"
+    path.write_text(text.replace(f'{name} = "{getattr(pin, name)}"', f'{name} = "abc"'))
+    with pytest.raises(ConfigError, match=f"{name} is not a sha256"):
+        config.load(path)
+
+
 SETUP_LOG = """Seeded the OPEN partner sandbox.
 Base URL:       http://localhost:8000
 client_id:      made-up-client

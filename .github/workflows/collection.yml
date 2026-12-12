@@ -4,8 +4,10 @@
 # release in collection.toml, then a full run against a fresh sandbox
 # started from that release's public image. The skill job checks every
 # request and payload of the agent skill in skills/ against the same
-# document. No secret is used: the image and the release files are public,
-# and the sandbox prints its own published credentials.
+# document. The csv job checks the match results CSV page and template
+# against the backend's files at that release's commit. No secret is used:
+# the image and the release files are public, and the sandbox prints its own
+# published credentials.
 name: Collection
 
 on:
@@ -46,6 +48,19 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       - run: uv run python -m collection_check skill
+
+  csv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run python -m collection_check csv
 
   sandbox:
     runs-on: ubuntu-latest

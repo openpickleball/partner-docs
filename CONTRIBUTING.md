@@ -56,6 +56,23 @@ The build always removes the markers. When the guides are held, it removes the t
 
 The page is adapted from the backend's `docs/partners/match-payload.md` and `docs/csv-format.md`. Those stay the working copies, next to the code. When the site moves to a backend release that changes one of them, bring the change here in a pull request.
 
+## The match results CSV
+
+`pages/match-results-csv.md` explains the results CSV for organizers. Like the submission format, it is published outside the guide gate and must not link to a page under `guides/`. `pages/match-results-template.csv` is the backend's `docs/csv-results-template.csv`, byte for byte: never edit it by hand. Check both with:
+
+```bash
+uv run python -m collection_check csv
+```
+
+It downloads the backend's template and `docs/csv-format.md` at the commit in `collection.toml`. It fails when:
+
+- the template differs from the backend's,
+- the page's column table differs from the template's header, or a line of the page's `csv` example is not in the template,
+- the codes in the page's "What went wrong" table differ from the backend's "Common errors" table plus the codes that table omits (`CODES_BACKEND_TABLE_OMITS` in `collection_check/results_csv.py`),
+- `docs/csv-format.md` is not the version in `csv_format_sha256`, the one the page was last reviewed against.
+
+The page's other text is not checked. When the last check fails, read the changes in the backend's file, update the page (and "CSV columns" in the submission format), and only then change `csv_format_sha256`. CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
+
 ## The error codes
 
 `pages/error-codes.md` is an API specification, published outside the guide gate like the submission format, and must not link to a page under `guides/`.
@@ -70,7 +87,7 @@ The build pins cosign by version and sha256 in `site.toml`. To update it, take e
 
 ## The request collection
 
-`collection/` is a Bruno collection of the partner API requests, in the integration guide's order, for the local sandbox. Its `README.md` says how to run it. `collection.toml` names the backend release it is checked against: its tag and commit, the sandbox image by digest, and the sha256 of the release's `sandbox/compose.yaml`. When `site.toml` lists API releases, that tag must be the latest one, and a test fails otherwise. To move to a new release, update every value in `collection.toml` together, and run both checks:
+`collection/` is a Bruno collection of the partner API requests, in the integration guide's order, for the local sandbox. Its `README.md` says how to run it. `collection.toml` names the backend release it is checked against: its tag and commit, the sandbox image by digest, the sha256 of the release's `sandbox/compose.yaml`, and the sha256 of its `docs/csv-format.md` (see [The match results CSV](#the-match-results-csv)). When `site.toml` lists API releases, that tag must be the latest one, and a test fails otherwise. To move to a new release, update every value in `collection.toml` together, run `uv run python -m collection_check csv`, and run both checks:
 
 ```bash
 uv run python -m collection_check openapi
@@ -120,7 +137,7 @@ It downloads and verifies the release's OpenAPI document like the collection che
 The repository has two license files, like the developer site:
 
 - The site's text is licensed under CC BY 4.0, in `LICENSE`.
-- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
+- Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), the match results CSV page and template (`pages/match-results-csv.md` and `pages/match-results-template.csv`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. Files that cannot hold a comment, such as JSON and the collection's `.bru` files, are covered by the list above instead. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
 

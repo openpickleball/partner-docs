@@ -8,6 +8,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urljoin
+
+import pytest
 
 from builder import config
 
@@ -114,3 +117,31 @@ def test_the_home_page_has_no_guide_section_when_held(tmp_path: Path) -> None:
         text = (site / name).read_text()
         assert "guides/" not in text, name
         assert "guides:" not in text, name
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_build_publishes_the_match_results_csv_page(tmp_path: Path, publish: bool) -> None:
+    site = build_copy(tmp_path, publish=publish)
+    assert (site / "match-results-csv" / "index.html").exists()
+    url = "https://partner.openpb.org/match-results-csv/"
+    assert url in (site / "llms.txt").read_text()
+    assert f"<!-- Source: {url} -->" in (site / "llms-full.txt").read_text()
+    home = (site / "index.html").read_text()
+    article = home[home.index("<article") : home.index("</article>")]
+    assert 'href="match-results-csv/"' in article
+
+
+def test_the_template_link_downloads_the_template(tmp_path: Path) -> None:
+    """The strict build does not catch a broken link to a CSV file."""
+    site = build_copy(tmp_path, publish=True)
+    html = (site / "match-results-csv" / "index.html").read_text()
+    links = [tag for tag in re.findall(r"<a\b[^>]*>", html) if ".csv" in tag]
+    assert links
+    for tag in links:
+        assert 'download="match-results-template.csv"' in tag
+        href = re.search(r'href="([^"]+)"', tag)
+        assert href is not None
+        path = urljoin("/match-results-csv/", href.group(1))
+        assert path == "/match-results-template.csv"
+        served = (site / path.lstrip("/")).read_bytes()
+        assert served == (ROOT / "pages" / "match-results-template.csv").read_bytes()

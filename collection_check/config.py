@@ -21,13 +21,22 @@ class ReleasePin:
     commit: str
     image: str
     compose_sha256: str
+    csv_format_sha256: str
+
+    def _raw_url(self, path: str) -> str:
+        return f"https://raw.githubusercontent.com/openpickleball/backend/{self.commit}/{path}"
 
     @property
     def compose_url(self) -> str:
-        return (
-            "https://raw.githubusercontent.com/openpickleball/backend/"
-            f"{self.commit}/sandbox/compose.yaml"
-        )
+        return self._raw_url("sandbox/compose.yaml")
+
+    @property
+    def csv_format_url(self) -> str:
+        return self._raw_url("docs/csv-format.md")
+
+    @property
+    def csv_template_url(self) -> str:
+        return self._raw_url("docs/csv-results-template.csv")
 
 
 def load(path: Path) -> ReleasePin:
@@ -39,6 +48,7 @@ def load(path: Path) -> ReleasePin:
             commit=release["commit"],
             image=release["image"],
             compose_sha256=release["compose_sha256"],
+            csv_format_sha256=release["csv_format_sha256"],
         )
     except (KeyError, TypeError) as error:
         raise ConfigError(f"{path.name} is missing {error}") from error
@@ -52,6 +62,8 @@ def load(path: Path) -> ReleasePin:
         )
     if image.group(1) != pin.commit:
         raise ConfigError("release.image must be tagged with release.commit.")
-    if not isinstance(pin.compose_sha256, str) or SHA256.fullmatch(pin.compose_sha256) is None:
-        raise ConfigError("release.compose_sha256 is not a sha256.")
+    for name in ("compose_sha256", "csv_format_sha256"):
+        value = getattr(pin, name)
+        if not isinstance(value, str) or SHA256.fullmatch(value) is None:
+            raise ConfigError(f"release.{name} is not a sha256.")
     return pin
