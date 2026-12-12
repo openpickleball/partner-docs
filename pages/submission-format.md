@@ -208,7 +208,7 @@ Partners who already send matches to a standard external rating system will find
 
 ## CSV columns
 
-An organizer's CSV upload fills the same fields. Each row becomes one match submission and goes through the same checks as an API submission. The CSV is a column layout for this format, not a second format.
+An organizer's CSV upload fills the same fields. Each row becomes one match submission and goes through the same checks as an API submission. The CSV is a column layout for this format, not a second format. [Match results CSV](match-results-csv.md) explains the file for organizers, with a template to download.
 
 OPEN reads the 22 column layout that a standard external rating system's export uses. An organizer can upload the same file to both systems with no edits, as long as the player ID columns hold OPEN player IDs.
 
