@@ -38,7 +38,7 @@ The file needs all 22 columns, in this order. "Required" says which cells you mu
 | --- | --- | --- |
 | `matchType` | Yes | `S` for singles or `D` for doubles. |
 | `scoreType` | Yes | `SIDEOUT` for side-out scoring or `RALLY` for rally scoring. |
-| `event` | No | A short label, such as a round or a bracket. At most 200 characters. |
+| `event` | No | A short label, such as a round or a bracket. One line, at most 200 characters. |
 | `date` | Yes | The date played, as `YYYY-MM-DD`. |
 | `playerA1` | No | The name of Team A's first player. |
 | `playerA1Id` | Yes | The OPEN player ID of Team A's first player. |
@@ -116,7 +116,7 @@ While an organizer is in its trial period, its recorded matches wait until a pla
 
 ## Fix a row that failed
 
-Row numbers match your spreadsheet's, so the first match under the header is normally row 2. They can differ when a name or label has a line break in it.
+Row numbers match your spreadsheet's, so the first match under the header is normally row 2. In a text editor, a cell with a line break takes up more than one line but is still one row, so the row numbers after it are lower than the line numbers.
 
 | What went wrong | How to fix it | Code |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | A game is tied, such as 11-11. | Enter the final score. | `tie` |
 | The winner of a game did not reach the game target, such as 9-7 with a target of 11. | Correct the score, or choose the right game target. | `target_not_reached` |
 | The winner of a game reached the game target but won by only 1 point, such as 11-10 with a target of 11. | Enter the final score. | `not_won_by_two` |
-| A game went on after it was won, such as 15-10 with a target of 11. | Correct the score, or choose the right game target. | `played_past_target` |
+| A game went past the game target, but the winner did not win by exactly 2 points, such as 15-10 or 12-11 with a target of 11. | Correct the score, or choose the right game target. | `played_past_target` |
 | A game has only one team's score. | Enter the other team's score. | `incomplete_game` |
 | A game is empty, but a later game has scores. | Enter the missing game, or move the later games up. | `missing_game` |
 | The row has no scores. | Enter the games. | `no_games` |
@@ -142,11 +142,18 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | The `event` label is too long. | Shorten it to 200 characters. | `too_long` |
 | The row has something after the last column. | Clear the cells past column 22. | `extra_columns` |
 
-One mistake can hide another, so a row you fixed can fail again for a new reason. For example, OPEN does not check the games after a score it cannot read.
+One mistake can hide another, so a row you fixed can fail again for a new reason. For example, when a score is missing or is not a whole number, OPEN still looks for the same problem in the later games. It does not check those games for ties or against the game target, or work out who won the match, until you fix it.
 
-Two more codes are about the whole row, not a cell. `forbidden` means you may not submit matches for this Event. `voided` means the row's match was voided.
+Three more codes can appear with no column named:
 
-Change only the rows that failed. If you change the score of a row already recorded, OPEN takes it as another match between the same teams and holds it as a possible duplicate.
+- `invalid`: the `event` label has a line break, a tab, or another control character in it. Type the label again on one line.
+- `forbidden`: you may not submit matches for this Event.
+- `voided`: the row's match was voided.
+
+Change only the rows that failed. An upload never corrects a match that is already recorded:
+
+- If you change its score, OPEN records a second match and holds both as possible duplicates. Neither counts until they are reviewed.
+- If you change its date or a player, OPEN records a new match, and the earlier one stays.
 
 ## When the whole file is refused
 
