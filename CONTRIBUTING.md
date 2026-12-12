@@ -48,7 +48,7 @@ Read the [integration guide](guides/integration.md).
 <!-- guides:end -->
 ```
 
-The build always removes the markers. When the guides are held, it removes the text between them too. A page can have more than one block. A start with no end, an end with no start, a block inside a block, or a comment that looks like a marker but is misspelled or shares its line with text fails the build.
+The build always removes the markers. When the guides are held, it removes the text between them too. A page can have more than one block. A start with no end, an end with no start, or a block inside a block fails the build. So does a comment that mentions "guide" and is not an exact marker alone on its line. The check reads one line at a time, and does not catch a comment that misspells "guide" itself.
 
 ## The submission format
 

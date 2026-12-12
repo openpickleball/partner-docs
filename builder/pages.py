@@ -21,9 +21,11 @@ import yaml
 GUIDES = "guides"
 BLOCK_START = "<!-- guides:start -->"
 BLOCK_END = "<!-- guides:end -->"
-# A comment that looks like a marker. On a line that is not an exact marker
-# it is a mistake, which would publish the text the block should hold.
-MARKER_LIKE = re.compile(r"<!--\s*guides?[\W_]*(start|end)\b", re.IGNORECASE)
+# A comment that mentions "guide", read one line at a time. On a line that is
+# not an exact marker it fails the build, because it may be a mistyped marker.
+# One dash is enough to open it here. A comment that misspells "guide" itself
+# is not caught.
+GUIDE_COMMENT = re.compile(r"<!-(?:(?!->).)*guide", re.IGNORECASE)
 
 
 class PageError(Exception):
@@ -52,9 +54,9 @@ def apply_guide_blocks(path: str, text: str, *, publish_guides: bool) -> str:
             if not in_block:
                 raise PageError(f"{path} has a {BLOCK_END} with no {BLOCK_START}.")
             in_block = False
-        elif MARKER_LIKE.search(line):
+        elif GUIDE_COMMENT.search(line):
             raise PageError(
-                f"{path} has a misspelled guide marker: {marker!r}. "
+                f"{path} has a comment that mentions a guide but is not a marker: {marker!r}. "
                 f"Write {BLOCK_START} or {BLOCK_END}, alone on its line."
             )
         elif publish_guides or not in_block:
