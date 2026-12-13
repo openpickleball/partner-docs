@@ -38,6 +38,10 @@ class ReleasePin:
     def csv_template_url(self) -> str:
         return self._raw_url("docs/csv-results-template.csv")
 
+    @property
+    def settings_url(self) -> str:
+        return self._raw_url("config/settings.py")
+
 
 def load(path: Path) -> ReleasePin:
     data = tomllib.loads(path.read_text(encoding="utf-8"))

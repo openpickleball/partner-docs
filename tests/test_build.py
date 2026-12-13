@@ -153,3 +153,32 @@ def test_the_template_link_downloads_the_template(tmp_path: Path) -> None:
         assert path == "/match-results-template.csv"
         served = (site / path.lstrip("/")).read_bytes()
         assert served == (ROOT / "pages" / "match-results-template.csv").read_bytes()
+
+
+PARTNER_PAGES = {
+    "scopes": "Scopes and data shared",
+    "limits": "Limits",
+    "versioning": "Versioning and changelog",
+    "getting-approved": "Getting approved",
+    "security": "Security and data handling",
+    "submitted-matches": "How OPEN treats submitted matches",
+    "support": "Support and status",
+}
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_build_publishes_the_partner_pages(tmp_path: Path, publish: bool) -> None:
+    site = build_copy(tmp_path, publish=publish)
+    home = (site / "index.html").read_text()
+    article = home[home.index("<article") : home.index("</article>")]
+    navigation = home[home.index("<nav") : home.index("<article")]
+    llms = (site / "llms.txt").read_text()
+    full = (site / "llms-full.txt").read_text()
+    for name, title in PARTNER_PAGES.items():
+        html = (site / name / "index.html").read_text()
+        assert f">{title}" in html, name
+        url = f"https://partner.openpb.org/{name}/"
+        assert f"[{title}]({url})" in llms, name
+        assert f"<!-- Source: {url} -->" in full, name
+        assert f'href="{name}/"' in article, name
+        assert f'href="./{name}/"' in navigation, name

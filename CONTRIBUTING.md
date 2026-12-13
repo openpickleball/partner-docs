@@ -79,6 +79,39 @@ The page's other text is not checked. When the last check fails, read the change
 
 It is copied from the backend's `docs/partners/error-codes.md`, which the backend generates from its code (`manage.py export_error_codes`, with a CI check that fails when the file is stale). Only the front matter and the license note at the top are this site's own. Everything below the note is the backend file's text, without its "generated" comment. When the site moves to a backend release that changes the file, copy that release's text here in a pull request, and edit nothing below the note by hand.
 
+## The pages about working with OPEN
+
+`pages/scopes.md`, `pages/limits.md`, `pages/versioning.md`, `pages/getting-approved.md`, `pages/security.md`, `pages/submitted-matches.md`, and `pages/support.md` are listed under "Working with OPEN" in `mkdocs.yml`. They are the terms a partner decides on, so they are published outside the guide gate. Link a guide from them only inside a guide block, and make sure the page reads well without it. They explain the API and do not specify it, so they are CC BY 4.0. Check them with:
+
+```bash
+uv run python -m collection_check pages
+```
+
+It downloads and verifies the release's OpenAPI document like the collection check, and downloads the backend's `config/settings.py` at the commit in `collection.toml`, which it reads and never runs. It fails when:
+
+- the scopes page's "Operation" table differs from the operations that accept a partner token, their scopes, or the objects they return,
+- its "Object" table differs from the objects and fields those operations return, or its "Scope" table differs from the scopes they use (and `webhooks:manage`, which none uses yet),
+- a default in the limits page's "Limit" table differs from the backend setting the row names, or one of the settings in `SETTINGS` in `collection_check/partner_pages.py` is missing,
+- the requests a minute and a day in the limits page's intro differ from their settings,
+- a size in its "Request" table differs from the document,
+- any of the seven pages links a backend file, names a release in the text of a link to the API reference, or names a tag in a command, at another tag than the one in `collection.toml`.
+
+CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
+
+The pages' sentences are not checked. Three numbers on the limits page are in sentences and are checked by review only, because the document does not hold them as values: the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
+
+| Page | Backend files to reread |
+| --- | --- |
+| Scopes | `apps/partners/scopes.py`, `apps/players/sharing.py`, and `docs/adr/0123-players-aged-13-to-17-in-partner-sharing.md` |
+| Limits | `config/settings.py`, `config/throttling.py`, `config/body_limits.py`, `config/api_errors.py`, `gunicorn.conf.py`, and `apps/matches/partner_reads.py` |
+| Versioning | `docs/adr/0121-partner-api-versioning-and-deprecation.md`, and the release's `changelog.md` |
+| Getting approved | `apps/partners/registration.py`, `apps/partners/approval.py`, and `docs/adr/0064-organizer-and-application-vetting.md` |
+| Security | `config/settings.py`, and the organization's `SECURITY.md` and `docs/security/incident-response.md` |
+| Submitted matches | `docs/partners/match-payload.md`, `apps/matches/`, and `docs/adr/0034-lowest-level-resolution.md` |
+| Support | the organization's `SUPPORT.md`, and the operations under `/api/v1/status/` |
+
+An ADR can be amended later or differ from the code. The code at the tag wins. Some of these files hold thresholds that protect ratings, such as how long a trial period lasts or what marks a submission as unusual. Never copy one to a page.
+
 ## Publishing an API release
 
 Each backend release carries `openapi.json` and its attestation bundle, `openapi.sigstore.json` (the backend's ADR 0120). A release from before ADR 0120 has no bundle and cannot be listed. To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
@@ -87,7 +120,7 @@ The build pins cosign by version and sha256 in `site.toml`. To update it, take e
 
 ## The request collection
 
-`collection/` is a Bruno collection of the partner API requests, in the integration guide's order, for the local sandbox. Its `README.md` says how to run it. `collection.toml` names the backend release it is checked against: its tag and commit, the sandbox image by digest, the sha256 of the release's `sandbox/compose.yaml`, and the sha256 of its `docs/csv-format.md` (see [The match results CSV](#the-match-results-csv)). When `site.toml` lists API releases, that tag must be the latest one, and a test fails otherwise. To move to a new release, update every value in `collection.toml` together, run `uv run python -m collection_check csv`, and run both checks:
+`collection/` is a Bruno collection of the partner API requests, in the integration guide's order, for the local sandbox. Its `README.md` says how to run it. `collection.toml` names the backend release it is checked against: its tag and commit, the sandbox image by digest, the sha256 of the release's `sandbox/compose.yaml`, and the sha256 of its `docs/csv-format.md` (see [The match results CSV](#the-match-results-csv)). When `site.toml` lists API releases, that tag must be the latest one, and a test fails otherwise. To move to a new release, update every value in `collection.toml` together, run `uv run python -m collection_check csv` and `uv run python -m collection_check pages`, and run both checks:
 
 ```bash
 uv run python -m collection_check openapi

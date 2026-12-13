@@ -5,9 +5,11 @@
 # started from that release's public image. The skill job checks every
 # request and payload of the agent skill in skills/ against the same
 # document. The csv job checks the match results CSV page and template
-# against the backend's files at that release's commit. No secret is used:
-# the image and the release files are public, and the sandbox prints its own
-# published credentials.
+# against the backend's files at that release's commit. The pages job checks
+# the scopes, limits, and backend links on the "Working with OPEN" pages
+# against the same document and the backend's settings at that commit. No
+# secret is used: the image and the release files are public, and the
+# sandbox prints its own published credentials.
 name: Collection
 
 on:
@@ -81,3 +83,16 @@ jobs:
       # scripts are not run.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: uv run python -m collection_check sandbox
+
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run python -m collection_check pages
