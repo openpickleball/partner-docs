@@ -12,7 +12,7 @@ Domain skills:
 ## Acceptance criteria
 
 1. Seven pages exist, are in the navigation, on the home page, and in `/llms.txt`, whatever `guides.publish` says: `/scopes/`, `/limits/`, `/versioning/`, `/getting-approved/`, `/security/`, `/submitted-matches/`, and `/support/`.
-2. Facts that live in backend code are checked against it or link to it. CI fails when the scopes page's operations, scopes, or returned fields differ from the verified OpenAPI document of the release in `collection.toml`, when a number on the limits page differs from that document or from `config/settings.py` at that release's commit, or when a page links a backend file at another tag than the pinned release. Error codes link to the error codes page.
+2. Facts that live in backend code are checked against it or link to it. CI fails when the scopes page's operations, scopes, or returned fields differ from the verified OpenAPI document of the release in `collection.toml`, when a number in the limits page's tables or intro differs from that document or from `config/settings.py` at that release's commit, or when a page links a backend file, or names a release in a link to the API reference or in a command, at another tag than the pinned release. Three numbers on the limits page are checked by review only, because the document does not hold them as values: the body size, the request line, and the `external_id` filter. Error codes link to the error codes page.
 3. No secret, internal host, real player, competing rating system, or defense threshold is on any page. The submitted matches page says each defense exists and what it protects against, and gives no number, weight, signal, or time window for it.
 4. Every statement is true of backend release v0.1.3. Nothing describes unreleased `main`.
 5. What is not built yet is said plainly: no hosted sandbox, no registration screen, no consent page, no webhooks, no network stats (openpickleball/backend#580).
@@ -44,8 +44,9 @@ The pages sit outside `pages/guides/` because they are the terms a partner decid
      - The table whose first column is "Scope" names every scope the operations use, plus `webhooks:manage`, which no operation uses yet.
    - `check_limits(page, document, settings)`:
      - The table whose first column is "Limit" has columns Limit, Default, Backend setting. Every row names a setting, so no number in the table goes unchecked, and must show the default of that setting in `config/settings.py`, read with `ast` from its literal (`_rate("NAME", 10_000)`, `_seconds("NAME", 3600, ...)`), never by importing or running the file. The settings that must be there: `API_PARTNER_THROTTLE_PER_MINUTE`, `API_PARTNER_THROTTLE_PER_DAY`, `OAUTH_TOKEN_THROTTLE_PER_MINUTE`, `OAUTH_TOKEN_THROTTLE_PER_DAY`, `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS`, `OAUTH_REFRESH_TOKEN_EXPIRE_DAYS`, `PARTNER_CLIENT_SECRET_OVERLAP_HOURS`, `PARTNER_APPLICATIONS_PER_ACCOUNT`.
-     - The table whose first column is "Request" holds the bulk size and the page sizes. They equal `maxItems` of `PartnerBulkSubmissionIn.matches` and the `limit` parameter's default and maximum on both paged operations.
-   - `check_links(page, tag)`: every link to `github.com/openpickleball/backend/blob/` uses the pinned tag.
+     - The intro says the requests a minute and a day, equal to their two settings.
+     - The table whose first column is "Request" holds the bulk size, the rating lookup size, and the page sizes. They equal `maxItems` of `PartnerBulkSubmissionIn.matches`, `maxItems` of `player` and `platform_player_id` in `PartnerRatingsLookupIn`, and the `limit` parameter's default and maximum on both paged operations.
+   - `check_links(page, tag)`: every link to `github.com/openpickleball/backend/blob/`, every `[vX.Y.Z](api/index.md)` link text, and every `refs/tags/` in a command uses the pinned tag.
 2. The pages, in the order below. Plain, short sentences. Lead with what a partner must know. Link the submission format, error codes, and API reference for detail, and do not copy their rules.
 3. The navigation, the home page, the CI job, and the docs.
 

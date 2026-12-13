@@ -92,17 +92,18 @@ It downloads and verifies the release's OpenAPI document like the collection che
 - the scopes page's "Operation" table differs from the operations that accept a partner token, their scopes, or the objects they return,
 - its "Object" table differs from the objects and fields those operations return, or its "Scope" table differs from the scopes they use (and `webhooks:manage`, which none uses yet),
 - a default in the limits page's "Limit" table differs from the backend setting the row names, or one of the settings in `SETTINGS` in `collection_check/partner_pages.py` is missing,
+- the requests a minute and a day in the limits page's intro differ from their settings,
 - a size in its "Request" table differs from the document,
-- any of the seven pages links a backend file at another tag than the one in `collection.toml`.
+- any of the seven pages links a backend file, names a release in the text of a link to the API reference, or names a tag in a command, at another tag than the one in `collection.toml`.
 
 CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
 
-The pages' sentences are not checked. When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
+The pages' sentences are not checked. Three numbers on the limits page are in sentences and are checked by review only, because the document does not hold them as values: the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
 
 | Page | Backend files to reread |
 | --- | --- |
 | Scopes | `apps/partners/scopes.py`, `apps/players/sharing.py`, and `docs/adr/0123-players-aged-13-to-17-in-partner-sharing.md` |
-| Limits | `config/settings.py`, `config/throttling.py`, `config/body_limits.py`, and `config/api_errors.py` |
+| Limits | `config/settings.py`, `config/throttling.py`, `config/body_limits.py`, `config/api_errors.py`, `gunicorn.conf.py`, and `apps/matches/partner_reads.py` |
 | Versioning | `docs/adr/0121-partner-api-versioning-and-deprecation.md`, and the release's `changelog.md` |
 | Getting approved | `apps/partners/registration.py`, `apps/partners/approval.py`, and `docs/adr/0064-organizer-and-application-vetting.md` |
 | Security | `config/settings.py`, and the organization's `SECURITY.md` and `docs/security/incident-response.md` |

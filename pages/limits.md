@@ -32,19 +32,17 @@ A bulk request or a bulk check counts as one request, however many matches it ho
 
 The windows are fixed: each minute, and each day from midnight UTC. A budget comes back in full when the next window starts.
 
-## Matches and pages
+## Matches, players, and pages
 
 | Request | What is limited | Default | Most |
 | --- | --- | --- | --- |
 | `POST /api/v1/partner/matches/bulk` | Matches in one request | None | 100 |
 | `POST /api/v1/partner/matches/bulk/check` | Matches in one request | None | 100 |
+| `POST /api/v1/partner/ratings/lookup` | OPEN Codes and platform player IDs in total, repeats counted | None | 100 |
 | `GET /api/v1/partner/matches` | Matches on one page (`limit`) | 20 | 100 |
 | `GET /api/v1/partner/players/{code}/rating-history` | Changes on one page (`limit`) | 20 | 100 |
 
-Two more limits apply to lists of values:
-
-- A rating lookup takes up to 100 values in total, OPEN Codes and platform player IDs together. A repeated value counts again.
-- The `external_id` filter of the match list takes up to 100 IDs.
+`GET /api/v1/partner/ratings` takes as many players as the `POST` lookup. The `external_id` filter of the match list takes up to 100 IDs.
 
 A list over its limit gets 422 [`validation_error`](error-codes.md#422-unprocessable-content).
 
@@ -84,7 +82,10 @@ A 413 will fail again until you send less. Branch on `code`, never on `message`.
 
 OPEN does not publish a time limit for an answer. Set a timeout in your own HTTP client.
 
-After a timeout or a server error, you cannot tell whether OPEN recorded a match. Send the same request again with the same `external_id`. A match OPEN already has comes back as [`duplicate_match`](error-codes.md#409-conflict), and it is never recorded twice.
+After a timeout or a server error, you cannot tell whether OPEN did what you asked.
+
+- **A submission.** Send the same request again with the same `external_id`. OPEN never records the match twice: one it already has gets 409 [`duplicate_match`](error-codes.md#409-conflict). If your first request confirmed a match the players reported themselves, you get that match back instead. The submission format explains [that case](submission-format.md#responses).
+- **A correction or a void.** Read the match before you send it again. If the first request worked, the match is already voided, and a second one gets 409 [`conflict`](error-codes.md#409-conflict).
 
 <!-- guides:start -->
 The [integration guide](guides/integration.md#errors-throttling-and-idempotency) shows how to handle retries, and the [sandbox](guides/sandbox.md#lower-the-limits) lets you lower these limits to test your code.

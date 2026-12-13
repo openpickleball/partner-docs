@@ -7,13 +7,15 @@ needs, the object it returns, and every field of every object a partner
 can get.
 
 `check_limits` compares the limits page with the same document (the bulk
-size and the page sizes) and with the backend's config/settings.py at that
-release's commit (the other defaults). It reads the settings file as text
-and never imports or runs it.
+size, the rating lookup size, and the page sizes) and with the backend's
+config/settings.py at that release's commit (the other defaults, and the
+two numbers in the page's intro). It reads the settings file as text and
+never imports or runs it.
 
-`check_links` finds links to a backend file at any tag but the pinned one.
+`check_links` finds a link to a backend file, a link text that names a
+release, or a release tag in a command, at any tag but the pinned one.
 
-The pages' prose is not checked. Each function returns its problems, one
+The pages' other prose is not checked. Each function returns its problems, one
 plain line each. A missing table, an empty table, or a row it cannot read
 is a problem, never a pass.
 """
@@ -25,7 +27,7 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-from collection_check import openapi, skill
+from collection_check import skill
 
 JSON_TYPE = "application/json"
 PARTNER_AUTH = "PartnerAuth"
@@ -46,6 +48,11 @@ SETTINGS = (
 )
 OPERATION = re.compile(r"`((?:GET|POST|PUT|PATCH|DELETE) /[^`\s]*)`")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+INTRO = re.compile(r"(\d[\d,]*) API requests a minute and (\d[\d,]*) a day")
+INTRO_SETTINGS = ("API_PARTNER_THROTTLE_PER_MINUTE", "API_PARTNER_THROTTLE_PER_DAY")
+# The body fields that hold a request's list of matches or players.
+LISTS = ("matches", "player", "platform_player_id")
+RELEASE_NAME = re.compile(r"\[(v\d[^\]]*)\]\(api/index\.md|refs/tags/(v\d[^\s)]*)")
 BACKEND_LINK = re.compile(r"github\.com/openpickleball/backend/blob/([^/\s)]+)")
 
 # The ways to authorize an operation. Each is the scopes it needs together.
@@ -291,18 +298,37 @@ def _check_settings(page: str, settings: str) -> list[str]:
     problems += [
         f"the limits page lacks the setting `{name}`" for name in SETTINGS if name not in named
     ]
+    return problems + _check_intro(page, tree)
+
+
+def _check_intro(page: str, tree: ast.Module) -> list[str]:
+    """Compare the two numbers the page opens with to their settings."""
+    found = INTRO.findall(page)
+    if len(found) != 1:
+        return ["the limits page does not say 'N API requests a minute and N a day' once"]
+    problems: list[str] = []
+    for name, number in zip(INTRO_SETTINGS, found[0], strict=True):
+        default, shown = _default(tree, name), number.replace(",", "")
+        if shown != str(default):
+            problems.append(f"`{name}` is {default} in the backend, but the intro says {shown}")
     return problems
 
 
 def _sizes(operation: dict[str, Any], document: dict[str, Any]) -> tuple[str, str] | None:
-    """The default and the most of a paged or bulk operation, as the page shows them."""
+    """The default and the most of an operation that takes a page size or a list."""
     for parameter in operation.get("parameters", []):
         if parameter.get("in") == "query" and parameter.get("name") == "limit":
             schema = parameter.get("schema", {})
             return str(schema.get("default")), str(schema.get("maximum"))
-    body = openapi._resolve(_json_schema(operation.get("requestBody", {})), document)
-    matches = body.get("properties", {}).get("matches")
-    return None if matches is None else ("None", str(matches.get("maxItems")))
+    schemas = document["components"]["schemas"]
+    fields = {
+        name: field
+        for body in _refs(_json_schema(operation.get("requestBody", {})))
+        for name, field in schemas[body].get("properties", {}).items()
+    }
+    lists = [fields[name] for name in LISTS if fields.get(name, {}).get("type") == "array"]
+    most = dict.fromkeys(str(field.get("maxItems")) for field in lists)
+    return ("None", " or ".join(most)) if most else None
 
 
 def _check_requests(page: str, document: dict[str, Any]) -> list[str]:
@@ -340,10 +366,17 @@ def check_limits(page: str, document: dict[str, Any], settings: str) -> list[str
 
 
 def check_links(page: str, tag: str) -> list[str]:
-    """Every link to a backend file at another tag or branch."""
-    return [
-        f"line {number} links a backend file at {ref}, not {tag}"
-        for number, line in enumerate(page.splitlines(), start=1)
-        for ref in BACKEND_LINK.findall(line)
-        if ref != tag
-    ]
+    """Every backend link and every named release at another tag."""
+    problems: list[str] = []
+    for number, line in enumerate(page.splitlines(), start=1):
+        problems += [
+            f"line {number} links a backend file at {ref}, not {tag}"
+            for ref in BACKEND_LINK.findall(line)
+            if ref != tag
+        ]
+        problems += [
+            f"line {number} names the release {name}, not {tag}"
+            for match in RELEASE_NAME.finditer(line)
+            if (name := match[1] or match[2]) != tag
+        ]
+    return problems
