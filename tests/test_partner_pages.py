@@ -41,6 +41,8 @@ SCOPES = """# Scopes
 
 LIMITS = """# Limits
 
+Each application can send 120 API requests a minute and 10,000 a day by default.
+
 | Limit | Default | Backend setting |
 | --- | --- | --- |
 | API requests a minute | 120 requests | `API_PARTNER_THROTTLE_PER_MINUTE` |
@@ -332,7 +334,7 @@ def test_an_empty_table_fails(document: dict[str, Any]) -> None:
 
 
 def test_a_wrong_number_fails(document: dict[str, Any]) -> None:
-    assert limits(document, "10,000", "1,000") == [
+    assert limits(document, "10,000 requests", "1,000 requests") == [
         "`API_PARTNER_THROTTLE_PER_DAY` is 10000 in the backend, but the limits page says 1000"
     ]
 
@@ -423,6 +425,54 @@ def test_a_wrong_request_size_fails(
     assert limits(document, old, new) == [problem]
 
 
+LOOKUP = "/api/v1/partner/ratings/lookup"
+LOOKUP_ROW = f"| `POST {LOOKUP}` | Codes and IDs in total | None | 100 |\n"
+
+
+def lookup(document: dict[str, Any], row: str, *, ids: int = 100) -> list[str]:
+    """Check the limits page with this row, for a document that has the lookup."""
+    document["paths"][LOOKUP] = {
+        "post": _operation(
+            ["ratings:read"],
+            {"200": _answer(_ref("MatchOut"))},
+            requestBody=_answer(_ref("LookupIn")),
+        )
+    }
+    values = {"type": "array", "items": {"type": "string"}}
+    document["components"]["schemas"]["LookupIn"] = _object(
+        player=values | {"maxItems": 100}, platform_player_id=values | {"maxItems": ids}
+    )
+    return partner_pages.check_limits(LIMITS + row, document, SETTINGS)
+
+
+def test_the_rating_lookup_limit_is_checked(document: dict[str, Any]) -> None:
+    assert lookup(document, LOOKUP_ROW) == []
+    assert lookup(document, LOOKUP_ROW.replace("100", "250")) == [
+        f"`POST {LOOKUP}` takes at most 100, but the limits page says 250"
+    ]
+    assert lookup(document, "") == [f"the limits page lacks the request `POST {LOOKUP}`"]
+
+
+def test_two_rating_lookup_limits_that_differ_fail(document: dict[str, Any]) -> None:
+    assert lookup(document, LOOKUP_ROW, ids=50) == [
+        f"`POST {LOOKUP}` takes at most 100 or 50, but the limits page says 100"
+    ]
+
+
+def test_wrong_numbers_in_the_intro_fail(document: dict[str, Any]) -> None:
+    old = "120 API requests a minute and 10,000 a day"
+    assert limits(document, old, "130 API requests a minute and 99,000 a day") == [
+        "`API_PARTNER_THROTTLE_PER_MINUTE` is 120 in the backend, but the intro says 130",
+        "`API_PARTNER_THROTTLE_PER_DAY` is 10000 in the backend, but the intro says 99000",
+    ]
+
+
+def test_an_intro_without_the_two_numbers_fails(document: dict[str, Any]) -> None:
+    assert limits(document, "120 API requests a minute", "many API requests a minute") == [
+        "the limits page does not say 'N API requests a minute and N a day' once"
+    ]
+
+
 def test_a_missing_request_row_fails(document: dict[str, Any]) -> None:
     row = "| `GET /api/v1/partner/matches` | Page size | 20 | 100 |\n"
     assert limits(document, row) == [
@@ -452,6 +502,17 @@ def test_a_link_at_another_tag_fails() -> None:
         "line 3 links a backend file at main, not v9.9.9",
         "line 3 links a backend file at v9.9.8, not v9.9.9",
     ]
+
+
+def test_a_release_named_at_another_tag_fails() -> None:
+    link = "The release [v9.9.8](api/index.md), and [the API reference](api/index.md).\n"
+    command_line = "cosign --certificate-identity https://example.org/x.yml@refs/tags/v9.9.7 a.md\n"
+    assert partner_pages.check_links(link + command_line, "v9.9.9") == [
+        "line 1 names the release v9.9.8, not v9.9.9",
+        "line 2 names the release v9.9.7, not v9.9.9",
+    ]
+    right = (link + command_line).replace("v9.9.8", "v9.9.9").replace("v9.9.7", "v9.9.9")
+    assert partner_pages.check_links(right, "v9.9.9") == []
 
 
 def test_the_real_pages_link_the_pinned_release() -> None:
