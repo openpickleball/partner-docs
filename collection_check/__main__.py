@@ -8,6 +8,7 @@ Run it from the repository root:
     uv run python -m collection_check example
     uv run python -m collection_check skill
     uv run python -m collection_check csv
+    uv run python -m collection_check pages
 
 `openapi` downloads the OpenAPI document of the release in collection.toml,
 verifies it with cosign as the site build does, and checks every request
@@ -20,7 +21,9 @@ removes the sandbox. Both need Docker; `example` also needs uv. `skill`
 checks the agent skills in skills/ against the same verified document and
 against the error codes page (collection_check.skill). `csv` checks the
 match results CSV page and template against the backend's files at the
-release's commit (collection_check.results_csv).
+release's commit (collection_check.results_csv). `pages` checks the facts on
+the "Working with OPEN" pages against the same verified document and the
+backend's settings at that commit (collection_check.partner_pages).
 """
 
 from __future__ import annotations
@@ -39,7 +42,16 @@ from builder import config as site_config
 from builder import releases
 from builder.config import ConfigError
 from builder.releases import ReleaseError
-from collection_check import bru, config, example, openapi, results_csv, sandbox, skill
+from collection_check import (
+    bru,
+    config,
+    example,
+    openapi,
+    partner_pages,
+    results_csv,
+    sandbox,
+    skill,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 COLLECTION = ROOT / "collection"
@@ -51,6 +63,18 @@ SKILLS = ROOT / "skills"
 ERROR_CODES = ROOT / "pages" / "error-codes.md"
 RESULTS_PAGE = ROOT / "pages" / "match-results-csv.md"
 RESULTS_TEMPLATE = ROOT / "pages" / "match-results-template.csv"
+SCOPES_PAGE = ROOT / "pages" / "scopes.md"
+LIMITS_PAGE = ROOT / "pages" / "limits.md"
+# The "Working with OPEN" pages, in navigation order.
+PARTNER_PAGES = (
+    SCOPES_PAGE,
+    LIMITS_PAGE,
+    ROOT / "pages" / "versioning.md",
+    ROOT / "pages" / "getting-approved.md",
+    ROOT / "pages" / "security.md",
+    ROOT / "pages" / "submitted-matches.md",
+    ROOT / "pages" / "support.md",
+)
 # Every skill links these, and the check reads them: the error codes the
 # skill names, and its field mapping table.
 REFERENCES = ("references/error-codes.md", "references/field-mapping.md")
@@ -152,9 +176,39 @@ def check_csv(pin: config.ReleasePin) -> int:
     return 0
 
 
+def check_pages(pin: config.ReleasePin) -> int:
+    missing = [path for path in PARTNER_PAGES if not path.is_file()]
+    for path in missing:
+        print(f"{path.name} is missing", file=sys.stderr)
+    if missing:
+        return 1
+    site = site_config.load(ROOT / "site.toml")
+    binary = releases.verifier(site.verifier, ROOT / ".cache" / "cosign")
+    document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
+    downloaded = WORKDIR / "pages" / "settings.py"
+    releases.download(pin.settings_url, downloaded)
+    settings = downloaded.read_text(encoding="utf-8")
+    problems: list[str] = []
+    for path in PARTNER_PAGES:
+        page = path.read_text(encoding="utf-8")
+        found: list[str] = []
+        if path == SCOPES_PAGE:
+            found += partner_pages.check_scopes(page, document)
+        if path == LIMITS_PAGE:
+            found += partner_pages.check_limits(page, document, settings)
+        found += partner_pages.check_links(page, pin.tag)
+        problems += [f"{path.name}: {problem}" for problem in found]
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        return 1
+    print(f"The scopes, limits, and backend links on the partner pages match {pin.tag}.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m collection_check")
-    parser.add_argument("check", choices=["openapi", "sandbox", "example", "skill", "csv"])
+    parser.add_argument("check", choices=["openapi", "sandbox", "example", "skill", "csv", "pages"])
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     try:
@@ -167,6 +221,8 @@ def main(argv: list[str] | None = None) -> int:
             return check_skill(pin)
         if args.check == "csv":
             return check_csv(pin)
+        if args.check == "pages":
+            return check_pages(pin)
         return check_sandbox(pin)
     except (
         ConfigError,
