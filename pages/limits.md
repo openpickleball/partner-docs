@@ -84,8 +84,8 @@ OPEN does not publish a time limit for an answer. Set a timeout in your own HTTP
 
 After a timeout or a server error, you cannot tell whether OPEN did what you asked.
 
-- **A submission.** Send the same request again with the same `external_id`. OPEN never records the match twice: one it already has gets 409 [`duplicate_match`](error-codes.md#409-conflict). If your first request confirmed a match the players reported themselves, you get that match back instead. The submission format explains [that case](submission-format.md#responses).
-- **A correction or a void.** Read the match before you send it again. If the first request worked, the match is already voided, and a second one gets 409 [`conflict`](error-codes.md#409-conflict).
+- **A submission.** Send the same request again with the same `external_id`. OPEN never records the match twice. A single submission of a match it already has gets 409 [`duplicate_match`](error-codes.md#409-conflict). A [bulk request](submission-format.md#bulk-requests) still answers 200, and lists that match in `failed` with the code `duplicate_match`. If your first single submission confirmed a match the players reported themselves, you get [that match](submission-format.md#responses) back instead.
+- **A correction or a void.** Read the match before you send it again. If your correction went through, the old match's `correction` names the new match. Once a match is voided, a second request gets 409 [`conflict`](error-codes.md#409-conflict).
 
 <!-- guides:start -->
 The [integration guide](guides/integration.md#errors-throttling-and-idempotency) shows how to handle retries, and the [sandbox](guides/sandbox.md#lower-the-limits) lets you lower these limits to test your code.

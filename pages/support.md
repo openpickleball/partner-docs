@@ -19,7 +19,7 @@ Volunteers run OPEN, so a reply may take a few days.
 - The operation, such as `POST /api/v1/partner/matches`.
 - The time of the request, in UTC.
 - The HTTP status and the error `code`.
-- The value of the `X-Request-ID` header from the answer. OPEN puts a new one on every answer, and it lets a maintainer find your request in the logs. Log it on your side.
+- The value of the `X-Request-ID` header, if the answer has one. It is new for every request, and it lets a maintainer find your request in the logs. Log it on your side.
 - What you expected, and what happened.
 
 Discussions and issues are public. Never post:

@@ -31,7 +31,7 @@ The sandbox runs only on your own machine. Its credentials never work in product
 ## What to have ready
 
 - A name for the application.
-- The Organizer that owns it, if one does. You must be one of its admins. This decides [who approves](#who-approves) your application. Leave it out for a platform.
+- The Organizer that owns it, if one does. It must already be verified when you register, and you must be one of its admins. This decides [who approves](#who-approves) your application. Leave it out for a platform.
 - Its purpose: what it does with OPEN data or which matches it sends. Moderators read this.
 - The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `submitter` to send matches.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
