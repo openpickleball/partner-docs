@@ -19,6 +19,16 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 - [Error codes](error-codes.md): every error code the partner operations and the token endpoint return, with whether a retry can succeed and what to do.
 - [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
 
+## Working with OPEN
+
+- [Scopes and data shared](scopes.md): what each scope lets your application do, every field you can get, and what OPEN never shares about a player.
+- [Limits](limits.md): how many requests you can send, how large they can be, and what to do when you reach a limit.
+- [Versioning and changelog](versioning.md): what OPEN promises not to break, how much notice you get, and where the changes are listed.
+- [Getting approved](getting-approved.md): the steps from the sandbox to production, what reviewers check, and who approves.
+- [Security and data handling](security.md): how OPEN protects players' data, what your integration must do, and how to report a vulnerability.
+- [How OPEN treats submitted matches](submitted-matches.md): confirmation, duplicates, disputes, corrections, and how ratings follow.
+- [Support and status](support.md): where to ask, where to report a bug, and how to see whether OPEN is working.
+
 <!-- guides:start -->
 ## Guides
 
@@ -39,6 +49,6 @@ The [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTE
 
 ## Help and security
 
-Ask questions or report a problem with this site in [its issues](https://github.com/openpickleball/partner-docs/issues). Report a security problem privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
+[Support and status](support.md) says where to ask a question and where to report a bug in the API or a problem with this site. Report a security problem privately, as the [security policy](https://github.com/openpickleball/.github/blob/main/SECURITY.md) describes.
 
 The site's text is licensed under [CC BY 4.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE). The API reference, the submission format, the error codes, the match results CSV page and its template, and the site's code are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).

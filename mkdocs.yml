@@ -36,6 +36,14 @@ nav:
   - Submission format: submission-format.md
   - Match results CSV: match-results-csv.md
   - Error codes: error-codes.md
+  - Working with OPEN:
+      - Scopes and data shared: scopes.md
+      - Limits: limits.md
+      - Versioning and changelog: versioning.md
+      - Getting approved: getting-approved.md
+      - Security and data handling: security.md
+      - How OPEN treats submitted matches: submitted-matches.md
+      - Support and status: support.md
   - Guides:
       - Integration guide: guides/integration.md
       - Account linking: guides/account-linking.md
