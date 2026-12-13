@@ -56,7 +56,7 @@ Nothing is deprecated today, so no answer carries these headers yet. Log them if
 
 ## The changelog
 
-Each release on the backend's [releases page](https://github.com/openpickleball/backend/releases) has release notes in plain language. From v0.1.3 on, it also has a generated file, `changelog.md`, with every change to the partner operations since the release before. v0.1.3 is the first release with one.
+Each release is on the backend's [releases page](https://github.com/openpickleball/backend/releases). From v0.1.3 on, it has release notes in plain language and a generated file, `changelog.md`, with every change to the partner operations since the release before.
 
 Compare versions by the release tag, such as `v0.1.3`. Do not use `info.version` in the OpenAPI document: it does not change from release to release.
 
@@ -68,7 +68,7 @@ OPEN's release workflow signs `changelog.md` and `openapi.json`. To check a chan
 cosign verify-blob-attestation --bundle openapi.sigstore.json --type slsaprovenance1 --certificate-identity https://github.com/openpickleball/backend/.github/workflows/release.yml@refs/tags/v0.1.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com changelog.md
 ```
 
-Put the release's own tag in place of `v0.1.3`. The command fails if the file is not the one the workflow signed. To check the OpenAPI document, name `openapi.json` at the end instead. This site runs the same check before it publishes a release in its [API reference](api/index.md).
+Put the release's own tag after `refs/tags/`. The command fails if the file is not the one the workflow signed. To check the OpenAPI document, name `openapi.json` at the end instead. This site runs the same check before it publishes a release in its [API reference](api/index.md).
 
 ## The full policy
 

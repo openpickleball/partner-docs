@@ -12,8 +12,8 @@ Build and test first. You do not need approval, or an OPEN account, to run the s
 
 1. **Build against the sandbox.** It is the OPEN backend on your machine, with made-up players.
 2. **Create an OPEN account** and verify its email address.
-3. **Register your application.** You get a `client_id` and a client secret. The secret is shown once, so store it then.
-4. **Turn on two-factor authentication** for your account. The next step needs it.
+3. **Turn on two-factor authentication** for your account. You need it to ask for production access, and to register an application for an Organizer, which also needs a recent two-factor step.
+4. **Register your application.** You get a `client_id` and a client secret. The secret is shown once, so store it then.
 5. **Ask for production access.**
 6. **Wait for the review.** OPEN emails the account that owns the application when it is approved.
 7. **Get access to Organizers**, if you submit matches. An Organizer's admin grants your application, using your `client_id`.
@@ -31,6 +31,7 @@ The sandbox runs only on your own machine. Its credentials never work in product
 ## What to have ready
 
 - A name for the application.
+- The Organizer that owns it, if one does. You must be one of its admins. This decides [who approves](#who-approves) your application. Leave it out for a platform.
 - Its purpose: what it does with OPEN data or which matches it sends. Moderators read this.
 - The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `submitter` to send matches.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
@@ -49,8 +50,6 @@ Check these before you register. The API has no operation to change them later, 
 
 Reviewers grant the Scope Set you asked for, or a narrower one. Ask only for what you need.
 
-You can attach the report from the sandbox's own check to your request. It helps reviewers, but it is not required, and it does not approve anything.
-
 ## Who approves
 
 | Your application | Approved by |
@@ -66,7 +65,7 @@ OPEN does not promise how long a review takes. The reviewers are volunteers.
 
 Production approval does not include these. Each needs production approval first.
 
-- **Log in with OPEN**, so players can link their account. One moderator approves it for an application an Organizer owns, and two for a platform.
+- **Log in with OPEN**, so players can link their account. One moderator approves it for an application an Organizer owns, and two for a platform. The OPEN app does not have the page where a player agrees yet (openpickleball/frontend#520), so no player can finish linking until it does, even after you are approved.
 - **Submitting matches with no Event.** Two different moderators approve it for every application. The [submission format](submission-format.md#matches-with-no-event) says what it allows.
 
 The API has no operation to ask for either one yet. Ask in [GitHub Discussions](https://github.com/openpickleball/.github/discussions), and give your `client_id`. Never post your client secret.

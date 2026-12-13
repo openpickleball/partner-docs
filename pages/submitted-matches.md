@@ -47,10 +47,10 @@ The same match can reach OPEN from a player, an Organizer, and a platform. OPEN 
 Any player in a match can dispute it while it is pending or confirmed. It stops counting at once. A dispute ends in one of these ways:
 
 - The player withdraws it.
-- For an established Organizer's Event, the Organizer settles it. Your application can also correct or void a match it submitted, and must give a [reason](submission-format.md#reasons).
+- For an established Organizer's Event, the Organizer settles it, unless the match was recorded during its trial period. Your application can also correct or void a match it submitted, and must give a [reason](submission-format.md#reasons).
 - Nobody settles it, and OPEN voids the match.
 
-For an Organizer in its trial period, and for a match with no Event, only the players can settle a dispute. Your correction or void gets 409 [`conflict`](error-codes.md#409-conflict).
+For an Organizer in its trial period, for a match recorded during it, and for a match with no Event, only the players can settle a dispute. Your correction or void gets 409 [`conflict`](error-codes.md#409-conflict).
 
 OPEN's moderators do not rule on single disputes. The people closest to the match do.
 
@@ -76,7 +76,7 @@ So a rating can change when the player has not played. Read ratings again from t
 | Duplicate detection | One match moving ratings twice |
 | Score confirmation and disputes | Results that players in the match do not agree with |
 | Organizer verification, then a trial period | Invented events and results |
-| Review of unusual submissions | A compromised or careless account sending many wrong results |
+| Review of unusual submissions | A compromised or careless account sending wrong results |
 | Moderators who can void a submitter's matches | Damage from a submitter that lost OPEN's trust |
 
 OPEN does not publish how these checks are tuned, because that would help someone get around them. A submission that gets unusual attention is not a judgment about you, and an honest integration does not need to plan for it.

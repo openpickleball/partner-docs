@@ -35,6 +35,8 @@ A token request names each scope it needs. There are no default scopes, and a to
 
 When a player links their account with Log in with OPEN, your application gets a token for that player. It can hold only `profile:read` and `ratings:read`, whichever Scope Set your application has. It can never submit or change a match.
 
+The OPEN app does not have the page where a player agrees to this yet (openpickleball/frontend#520). Until it does, no player can finish Log in with OPEN, so you cannot get a player's token.
+
 With `ratings:read`, that token reads the ratings of any player OPEN shares with partners, as your own token does. It opens no extra data about the player who linked.
 
 <!-- guides:start -->

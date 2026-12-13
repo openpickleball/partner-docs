@@ -38,9 +38,11 @@ Both requests need two-factor authentication and a recent two-factor step.
 
 1. Get a new secret with `POST /api/v1/me/partner-applications/{client_id}/client-secret`.
 2. Put the new secret on your servers.
-3. End the old one with `DELETE /api/v1/me/partner-applications/{client_id}/previous-client-secret`. This also ends every token of your application, so ask for new ones.
+3. End the old one with `DELETE /api/v1/me/partner-applications/{client_id}/previous-client-secret`. This also ends every token of your application, so nobody can keep using one they took.
 
 Do not wait for the old secret to expire. Whoever has it can get tokens until you finish step 3. If you cannot do this quickly, do step 3 before step 2 and accept a short outage.
+
+After step 3, ask for new client credentials tokens with the new secret. Players who linked their account must go through Log in with OPEN again, because their tokens ended too. Do not delay for that: while the old secret works, whoever has it can act as your application.
 
 Then tell OPEN at `security@openpb.org`.
 
@@ -51,7 +53,7 @@ Then tell OPEN at `security@openpb.org`.
 - **Client secrets.** OPEN stores only a hash of your client secret. Nobody at OPEN can read it back to you.
 - **Short-lived tokens.** An access token lasts one hour by default. A refresh token works once, and each refresh gives you a new one.
 - **An audit log.** Approvals, suspensions, changes to matches and ratings, and each time staff reveal a player's encrypted details are recorded. The database refuses to change or delete an entry.
-- **Signed releases.** Each release's OpenAPI document is signed, and you can [check the signature](versioning.md#check-that-the-changelog-is-genuine).
+- **Signed releases.** From v0.1.2 on, each release's OpenAPI document is signed, and you can [check the signature](versioning.md#check-that-the-changelog-is-genuine).
 - **Little data shared.** Partners never get a player's name, email, age, gender division, or home city. [Scopes and data shared](scopes.md) lists every field you can get.
 
 ## Report a vulnerability
