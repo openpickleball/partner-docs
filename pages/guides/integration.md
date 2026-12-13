@@ -146,7 +146,7 @@ The answer has the player's OPEN Code, a `profile_url`, and one rating per forma
 
 `GET /api/v1/partner/players/{code}/rating-history` lists every change to the same ratings, newest first, paged with `limit` and `offset`.
 
-A player OPEN does not share with partners gets the same 404 [`not_found`](../error-codes.md#404-not-found) as an unknown code. In the sandbox, `sandbox-player-9` is under 18 and gets this 404. Partners never see players under 18. The rating history follows its own sharing rule, so a player whose ratings you can read can still get 404 on their history.
+A player OPEN does not share with partners gets the same 404 [`not_found`](../error-codes.md#404-not-found) as an unknown code. OPEN does not share a player whose account is not active or whose birth year and month were removed. Players aged 13 to 17 are shared like adults: in the sandbox, `sandbox-player-9` is 15. The rating history follows the same sharing rule.
 
 ## 4. Look up ratings for many players
 
@@ -154,10 +154,10 @@ One request looks up to 100 players, by OPEN Code (`player`), by your own platfo
 
 ```bash
 curl -s -H "Authorization: Bearer $TOKEN" \
-  "$OPEN_BASE_URL/api/v1/partner/ratings?player=$PLAYER&organizer=$ORGANIZER&platform_player_id=sandbox-player-2&platform_player_id=sandbox-player-10"
+  "$OPEN_BASE_URL/api/v1/partner/ratings?player=$PLAYER&organizer=$ORGANIZER&platform_player_id=sandbox-player-2&platform_player_id=sandbox-player-unlinked"
 ```
 
-The answer has one result per value, in the order sent: every `player` first, then every `platform_player_id`. A player OPEN does not share, such as `sandbox-player-10`, is `found: false`, exactly like an unknown player, without saying why.
+The answer has one result per value, in the order sent: every `player` first, then every `platform_player_id`. An ID no player is linked to, such as `sandbox-player-unlinked`, is `found: false`. So is a player OPEN does not share, without saying why.
 
 ```json
 {
@@ -165,7 +165,7 @@ The answer has one result per value, in the order sent: every `player` first, th
   "results": [
     {"player": "P-7K3M-QX9H", "platform_player_id": null, "found": true, "code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "...": "..."}}},
     {"player": null, "platform_player_id": "sandbox-player-2", "found": true, "code": "P-4N8D-2VQB", "profile_url": "https://app.openpb.org/players/P-4N8D-2VQB", "ratings": {"...": "..."}},
-    {"player": null, "platform_player_id": "sandbox-player-10", "found": false, "code": null, "profile_url": null, "ratings": {}}
+    {"player": null, "platform_player_id": "sandbox-player-unlinked", "found": false, "code": null, "profile_url": null, "ratings": {}}
   ]
 }
 ```
@@ -346,7 +346,7 @@ The OPEN app has no screen for registration yet: where registration happens is s
 - `security_contact_email`: where OPEN writes about a security problem with your application.
 - `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
-- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: no players aged 13 to 17, and none whose data was removed.
+- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, gender division, or picture, and never shares a player whose data was removed or whose account is inactive.
 
 The 201 answer holds your `client_id` and your client secret. It is shown once: OPEN keeps only its hash. Store it now. An account may own 5 applications that are not revoked, by default.
 
@@ -443,7 +443,7 @@ If your platform already sends matches to a standard external rating system, you
 | In a typical existing payload | In OPEN's format | Notes |
 | --- | --- | --- |
 | Your match ID | `external_id` | Unique per application. It makes retries safe. |
-| Event or league ID | `event` | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Required. |
+| Event or league ID | `event` | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Required, unless OPEN approved your application to [submit matches directly](../submission-format.md#matches-with-no-event). |
 | Club or venue ID | `club` | Optional. A Club's OPEN Code, and the Club must have granted the Event's Organizer. |
 | Venue or court name | `location` | Optional. A place's name, never a street address. |
 | Match date | `played_on` | `YYYY-MM-DD`, with no time. |
@@ -455,6 +455,8 @@ If your platform already sends matches to a standard external rating system, you
 | Numbered score fields per game | `games` | A list of `{"team_a": <points>, "team_b": <points>}`, in order of play. |
 | Scoring type | `scoring_type` | `side_out` (the default) or `rally`. |
 | Points to win a game | `game_target` | 11 (the default), 15, or 21, one for the whole match. |
+| Margin to win a game | `win_by` | 2 (the default) or 1, one for the whole match. |
+| Score a game stops at | `score_cap` | Optional. A score above `game_target`, such as 15 for games to 11. |
 | Best-of | `best_of` | Optional. OPEN works it out from the games. |
 | Round or division names | `event_label`, `bracket_label` | Optional, free text. |
 | Anything else | Leave it in | OPEN ignores keys it does not know. |

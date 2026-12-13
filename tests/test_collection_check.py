@@ -314,7 +314,7 @@ Organizer code: G-7K3M-QX9H
 Event code:     E-7K3M-QX9H
 Players (platform player ID, OPEN Code, made-up name):
   sandbox-player-1  P-7K3M-QX9H  Avery Example
-  sandbox-player-10 P-4N8D-2VQB  Morgan Quietly  (ratings not shared: lookup found false)
+  sandbox-player-10 P-4N8D-2VQB  Morgan Quietly
 """
 
 

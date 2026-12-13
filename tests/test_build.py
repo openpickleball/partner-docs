@@ -59,7 +59,12 @@ def test_build_publishes_the_error_codes_outside_the_guides() -> None:
 
 
 def build_copy(tmp_path: Path, *, publish: bool) -> Path:
-    """Build a copy of the site with the guides switch set to publish."""
+    """Build a copy of the site with the guides switch set to publish.
+
+    With the guides held, the copy lists no release. A release's signed API
+    document links the guides, and the site must publish it unchanged, so
+    only the site's own pages can be checked for guide links.
+    """
     for name in ("builder", "pages", "overrides"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(ROOT / "mkdocs.yml", tmp_path / "mkdocs.yml")
@@ -68,6 +73,9 @@ def build_copy(tmp_path: Path, *, publish: bool) -> Path:
         r"^publish = (true|false)$", f"publish = {str(publish).lower()}", toml, flags=re.M
     )
     assert count == 1
+    if not publish:
+        toml, count = re.subn(r"^releases = \[.*\]$", "releases = []", toml, flags=re.M)
+        assert count == 1
     (tmp_path / "site.toml").write_text(toml)
     subprocess.run([sys.executable, "-m", "builder"], cwd=tmp_path, check=True)
     return tmp_path / "site"

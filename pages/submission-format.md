@@ -31,19 +31,22 @@ All three record each match through the same service, so the same score checks a
 | Field | Type | Required | Default | Rules |
 | --- | --- | --- | --- | --- |
 | `external_id` | string | Yes | none | Your own ID for the match. 1 to 128 characters, with no control character and no space at either end. Unique per partner application. |
-| `event` | string | Yes | none | The Event's OPEN Code, such as `E-3W1Y-K8BB`. The Event must belong to the verified Organizer you submit for. |
-| `club` | string or null | No | null | A Club's OPEN Code. The Club must have granted the Event's Organizer the right to name it. An empty string is an unknown Club: leave `club` out or send null for none. |
-| `played_on` | string | Yes | none | The date played, as `YYYY-MM-DD`. Not in the future, and within the Event's dates. |
+| `event` | string or null | Yes, unless approved to submit directly | null | The Event's OPEN Code, such as `E-3W1Y-K8BB`. The Event must belong to the verified Organizer you submit for. Leave it out, or send null, only for a match with no Event (see "Matches with no Event"). |
+| `club` | string or null | No | null | A Club's OPEN Code. The Club must have granted the Event's Organizer the right to name it. An empty string is an unknown Club: leave `club` out or send null for none. A match with no Event may not name a Club for now. |
+| `played_on` | string | Yes | none | The date played, as `YYYY-MM-DD`. Not in the future, and within the Event's dates when there is an Event. |
 | `location` | string | No | `""` | A place's name, such as a court or park. At most 200 characters. Never a street address. |
 | `format` | string | Yes | none | `singles` or `doubles`. |
 | `scoring_type` | string or null | No | `side_out` | `side_out` or `rally`. |
 | `best_of` | integer or null | No | inferred | 1, 3, or 5. Left out, OPEN works it out from the games. |
 | `game_target` | integer or null | No | 11 | 11, 15, or 21. One target for the whole match. |
+| `win_by` | integer or null | No | 2 | 1 or 2. The margin a game is won by, for the whole match. |
+| `score_cap` | integer or null | No | null | A score above `game_target` where a game ends whatever the margin, such as 15 for games to 11. Null for no cap. |
 | `team_a` | list of player references | Yes | none | One player for singles, two for doubles. More than 10 entries are refused. |
 | `team_b` | list of player references | Yes | none | The same as `team_a`. |
 | `games` | list of game scores | Yes | none | Each item is `{"team_a": <points>, "team_b": <points>}`, in order of play. 1 to 5 games. More than 20 entries are refused. |
 | `event_label` | string | No | `""` | A short label, such as a round. At most 200 characters. |
 | `bracket_label` | string | No | `""` | A bracket or division name. At most 200 characters. |
+| `match_type` | string or null | Only with no Event | null | `tournament`, `league`, or `rec_verified`. Required for a match with no Event. Refused with an `event`: the Event's kind sets the type. |
 
 OPEN ignores any other key. You can send your existing payload's extra keys, and OPEN reads none of them.
 
@@ -56,19 +59,38 @@ Each entry in `team_a` and `team_b` names one player with exactly one of these k
 
 An entry with both keys, or neither, is refused.
 
+On a match with no Event, a `platform_player_id` finds only a player who linked their own account to your application through Log in with OPEN. An Organizer's link never counts there, even a confirmed one: the ID fails with `unmapped_player`. You can always name a player by OPEN Code.
+
 A name never finds or creates a player. OPEN does not accept player names in this format.
+
+## Matches with no Event
+
+An application that OPEN's moderators approved to submit matches directly may send a match with no Event. Two moderators approve that, apart from your application's own approval. Leave out `event` (or send null) and send `match_type`, one of `tournament`, `league`, or `rec_verified`, to say what kind of play it was. OPEN stores that label, and the rating engine weighs the match by it.
+
+- **Pending.** Every match with no Event is recorded `pending`. It counts toward ratings once at least one player on each team confirms it in OPEN. Your application cannot confirm it. A pending match that no one confirms can expire and be voided, like any pending match. OPEN does not yet send the players a confirmation request for it.
+- **No Club.** A match with no Event may not name a Club for now. A `club` gets 403 `forbidden`.
+- **Players.** Name each player by OPEN Code, or by your `platform_player_id` for a player who linked through Log in with OPEN (see "Player references").
+- **Duplicates.** An exact duplicate of a stored match is a 409, as for any match. A match with no Event never confirms a pending match the players reported themselves: it is refused as a duplicate match. A near duplicate is recorded and held for review, as for any match.
+- **Disputes.** A player may dispute it. Only the players settle a dispute on it: they withdraw it, or it expires. While it is disputed, your correction or void gets 409 `conflict`.
+- **Reads.** The reads show it with `event` null. You can still read it after your approval to submit directly ends.
+- **Changes.** You can correct or void it only while your application is still approved to submit directly. A correction keeps its `match_type` and is `pending` again.
+- **When approval ends.** If your application is suspended or revoked, or its approval to submit directly is withdrawn, new matches with no Event get 403, and corrections and voids of them get 404. Matches already recorded stay.
 
 ## Teams and games
 
 - Singles has one player per team. Doubles has two.
 - No player may appear twice in a match.
-- Each game's winner reaches the game target and wins by 2 or more, or, past the target, wins by exactly 2. For example, with a target of 11: 11-9, 11-4, and 13-11 are valid; 11-10 and 15-10 are not.
+- Each game's winner reaches the game target and wins by the `win_by` margin or more, or, past the target, wins by exactly the margin. For example, with a target of 11 and win by 2: 11-9, 11-4, and 13-11 are valid; 11-10 and 15-10 are not.
+- With a `score_cap`, a game that reaches the cap ends there, won by 1 up to the margin. For example, with a target of 11, win by 2, and a cap of 15: 15-14 and 15-13 are valid; 16-14 fails with `above_score_cap`, and 15-12 with `capped_score_unreachable`. A `score_cap` that is not above `game_target` fails with `invalid`.
+- With a `win_by` of 1, a game past the target ends when one team leads by 1: with a target of 11, 11-10 and 12-11 are valid, and 13-11 fails with `played_past_target`.
 - The games must decide the match, and no game may come after it is decided.
 
 ## Defaults and inference
 
 - No `scoring_type` means side-out.
 - No `game_target` means 11.
+- No `win_by` means 2.
+- No `score_cap` means no cap.
 - No `best_of` means OPEN infers it: the smallest of 1, 3, or 5 whose winning number of games the last game reaches. For example 11-5 is best of 1, and 11-5, 9-11, 11-6 is best of 3.
 
 The response shows the values OPEN stored, with these applied.
@@ -79,10 +101,10 @@ A recorded match returns `SubmittedMatchOut`:
 
 - `code`: the match's OPEN Code.
 - `external_id`: your ID, as OPEN stored it.
-- `status`: `confirmed` for a match from a verified Organizer, or `pending` while that Organizer is in its trial period.
+- `status`: `confirmed` for a match from a verified Organizer, or `pending` while that Organizer is in its trial period. A match with no Event is always `pending` when recorded.
 - `held`: true while a possible duplicate holds the match from counting. A voided match is never held.
-- `event`, `club`, `played_on`, `location`, `format`, `scoring_type`, `best_of`, `game_target`, `event_label`, `bracket_label`: the stored values.
-- `team_a`, `team_b`: each player as `code` and `platform_player_id`. `code` is null for a player OPEN does not show to partners. `platform_player_id` is your ID for that player when the Event's Organizer has a confirmed link for it, else null. It is always null for a player aged 13 to 17, a player whose birth year and month were removed, and a player who deleted their OPEN account.
+- `event`, `club`, `played_on`, `location`, `format`, `scoring_type`, `best_of`, `game_target`, `win_by`, `score_cap`, `event_label`, `bracket_label`: the stored values. `score_cap` is null for no cap.
+- `team_a`, `team_b`: each player as `code` and `platform_player_id`. `code` is null for a player OPEN does not show to partners. `platform_player_id` is your ID for that player when the player linked it through Log in with OPEN or the Event's Organizer has a confirmed link for it, else null. On a match with no Event, only the player's own link counts. It is always null for a player whose birth year and month were removed and a player who deleted their OPEN account. A player aged 13 to 17 is shown like an adult.
 - `games`: each game's `number`, `team_a`, and `team_b`.
 - `created_at`: when OPEN recorded the match.
 - `correction`: the OPEN Code of the match that corrected this one, when your application submitted that correction too, else null. It is always null in the submission response.
@@ -93,9 +115,9 @@ Sometimes your match is already in OPEN as a pending match the players reported 
 
 Every error body is an `ErrorResponse`: `code`, `message`, and `errors`, a list of `{field, code, message}` items. A message never repeats a value you sent.
 
-- **422, `validation_error`.** One item per problem. `field` is the path in the body, such as `body.games.1` or `body.team_b.0`. Common codes: `unknown_player` (no player has this OPEN Code), `unmapped_player` (no confirmed link for this platform player ID; not checked while the event is unknown), `unknown_event`, `unknown_club`, `player_reference`, `team_size`, `too_many_games`, `no_games`, `cannot_infer`, `target_not_reached`, `future_date`, and `outside_event_dates`. A refused `external_id` or `platform_player_id` gets `blank`, `whitespace`, `invalid` (a control character), or `too_long`. A refused `location` or label gets `invalid` or `too_long`, and a list over its limit gets `too_long`.
+- **422, `validation_error`.** One item per problem. `field` is the path in the body, such as `body.games.1` or `body.team_b.0`. Common codes: `unknown_player` (no player has this OPEN Code), `unmapped_player` (no confirmed link for this platform player ID; not checked while the event is unknown), `unknown_event`, `unknown_club`, `player_reference`, `team_size`, `too_many_games`, `no_games`, `cannot_infer`, `target_not_reached`, `future_date`, and `outside_event_dates`. On `body.match_type`: `match_type_required` (a match with no Event and no `match_type`) and `match_type_with_event` (a `match_type` sent with an `event`). A `match_type` that is not one of the three labels, `self_reported` included, fails while the body is read, with code `enum`, the code a bad `format` gets. A refused `external_id` or `platform_player_id` gets `blank`, `whitespace`, `invalid` (a control character), or `too_long`. A refused `location` or label gets `invalid` or `too_long`, and a list over its limit gets `too_long`.
 - **409, `duplicate_match`.** One item. Field `match` with code `duplicate_match` when the same teams, date, and scores were already recorded, or field `external_id` with code `duplicate_external_id` when your application already used that `external_id`. The item has `existing_code`, the earlier match's OPEN Code, when you may know it. A repeated `external_id` always names it, except a repeat of an earlier match within one bulk check, which names no code (see "Checking a bulk request").
-- **403, `forbidden`.** Your application may not submit this match, for example for this Event. The message never says which rule refused it. An unknown Event, Club, or player code is a 422. See "Order of checks" below.
+- **403, `forbidden`.** Your application may not submit this match, for example for this Event, or with no Event without approval to submit directly, or with no Event and a Club. The message never says which rule refused it. An unknown Event, Club, or player code is a 422. See "Order of checks" below.
 - **Bulk.** Each match that fails is reported as a `SubmissionFailureOut`: your `external_id` (null when the item had none that passes the `external_id` rules) and the same `code`, `message`, and `errors` the single endpoint would return for that match, with each body field path under the match's place in the request (`body.matches.3.games.1` for the fourth match). A duplicate's item keeps its field, `match` or `external_id`. Each match is recorded on its own, so one failure does not stop the others. See "Bulk requests" below.
 
 ## Which Organizers your application acts for
@@ -122,7 +144,7 @@ The list takes these filters. Repeat a filter to list matches with any of its va
 - `status`: `pending`, `confirmed`, `disputed`, or `voided`.
 - `held`: `true` for matches a possible duplicate holds from counting, `false` for the others.
 
-The reads show a match only while your application still acts for its Event's Organizer: the Organizer owns your application or grants it. After the Organizer removes its grant, its matches answer 404 and leave the list; if it grants your application again, they come back.
+The reads show a match only while your application still acts for its Event's Organizer: the Organizer owns your application or grants it. After the Organizer removes its grant, its matches answer 404 and leave the list; if it grants your application again, they come back. A match with no Event has no Organizer: the reads always show it.
 
 Each read shows the match as it is now, so a match disputed, held, or voided after you submitted it shows that status. No response names the other match of a possible duplicate, and no response shows a rating.
 
@@ -135,7 +157,7 @@ Each read shows the match as it is now, so a match disputed, held, or voided aft
 - **Result.** 200 with `succeeded`, each `{external_id, code}` (your ID and the new match's OPEN Code), and `failed`, each a `SubmissionFailureOut` (see "Errors"). Both lists keep the request order. The result names no player: read a match to see how OPEN shows its players.
 - **Idempotency.** A repeated `external_id`, from an earlier request or earlier in the same one, fails as `duplicate_match` with `duplicate_external_id` and names the earlier match. So when a request fails partway (a timeout, a server error), send it again: the matches already recorded come back as duplicates, and the rest are recorded. A request never counts a match twice. When a request fails with a server error, the players in the matches it already recorded are still told about them. A request cut off by the server's timeout can lose those notices: the matches still count, but OPEN does not send their notices later.
 - **No confirmations.** A bulk request never confirms a pending match the players reported themselves: that item fails as `duplicate_match`, without `existing_code` unless you may know the match. Send that match on its own to confirm it.
-- **One batch.** The matches one request records form one submission batch, so OPEN can review or void them together. Each player gets one notice for the whole batch, not one per match.
+- **One batch.** The matches one request records form one submission batch, so OPEN can review or void them together. Each player gets one notice for the whole batch, not one per match. Items with no Event get no recorded notice, and they do not count until a player on each team confirms them.
 - **Rate limit.** A bulk request counts once against your application's rate limit, however many matches it holds.
 - **Ratings.** Rating updates run after the request, not in it.
 - **Re-checking.** List the request's matches with `GET /api/v1/partner/matches?external_id=...` (up to 100 IDs, within the request line limit above) to see their status later. The list's default page size is 20, so a full re-check of 100 IDs needs `limit=100`. A voided match and its correction share an `external_id`, so 100 IDs can list more than 100 matches: follow the next page until there is none.
@@ -155,7 +177,7 @@ Each read shows the match as it is now, so a match disputed, held, or voided aft
 
 ### Corrections
 
-The body of a correction has the fields of a submission without `external_id`, `event`, and `club`: the correction keeps the match's own. `played_on`, `format`, and `games` are required. A team you leave out, or send as null, keeps the match's players for that team, so you can correct a match with a player OPEN no longer shares with you (shown with a null `code`). A `location`, `scoring_type`, `game_target`, `event_label`, or `bracket_label` you leave out keeps the match's value, and a missing `best_of` is inferred from the games. The match's time of play is kept when `played_on` stays and cleared when it changes. A correction that repeats the match still gets a new OPEN Code. To move a match to another Event, void it and submit a new one with a new `external_id`: a voided match keeps its `external_id`. The correction is checked like a new submission: invalid scores are a 422, and a correction that repeats another match is a 409.
+The body of a correction has the fields of a submission without `external_id`, `event`, `club`, and `match_type`: the correction keeps the match's own. `played_on`, `format`, and `games` are required. A team you leave out, or send as null, keeps the match's players for that team, so you can correct a match with a player OPEN no longer shares with you (shown with a null `code`). A `location`, `scoring_type`, `game_target`, `win_by`, `event_label`, or `bracket_label` you leave out keeps the match's value. A `score_cap` you leave out keeps the match's cap, and a `score_cap` of null removes it. This differs from the other fields, where null also keeps the match's value. A kept cap must still be above the `game_target`: a correction that raises the target to the cap or above must send a new `score_cap` or null. A missing `best_of` is inferred from the games. The match's time of play is kept when `played_on` stays and cleared when it changes. A correction that repeats the match still gets a new OPEN Code. To move a match to another Event, void it and submit a new one with a new `external_id`: a voided match keeps its `external_id`. The correction is checked like a new submission: invalid scores are a 422, and a correction that repeats another match is a 409.
 
 ### Reasons
 
@@ -163,17 +185,19 @@ A disputed match is corrected or voided only with a `reason` in the JSON body, s
 
 ### Who may change a match
 
-Only your application, for a match it submitted, while the Event's Organizer owns or grants your application and is verified. Another application's match, any other match, a match after the Organizer removes its grant or is unverified, and an unknown code all get the same 404, before the body's players are looked up. A correction also needs the consent of each Club the match names to the Event's Organizer; without it the correction gets the same 404, after the players are looked up, though you can still read and void the match.
+Only your application, for a match it submitted, while the Event's Organizer owns or grants your application and is verified. For a match with no Event, only while your application is approved to submit directly, and only for a match with no Club and its own `match_type`. Another application's match, any other match, a match after the Organizer removes its grant or is unverified, and an unknown code all get the same 404, before the body's players are looked up. A correction also needs the consent of each Club the match names to the Event's Organizer; without it the correction gets the same 404, after the players are looked up, though you can still read and void the match.
 
 ### Order of checks
 
 A submission is checked in this order, and the first failure answers:
 
 1. The body: a field that does not parse is a 422.
-2. The Event: an unknown or malformed Event code is a 422 on `body.event`, and nothing else is checked.
-3. Your application's authority for that Event: a 403 `forbidden`, before any player, Club, or platform player ID is looked up.
+2. The Event: an unknown or malformed Event code is a 422 on `body.event`, and nothing else is checked. With no Event, this step is skipped.
+3. Your application's authority for that Event, or, with no Event, its approval to submit directly and no `club`: a 403 `forbidden`, before any player, Club, or platform player ID is looked up.
 4. The players and the Club: unknown codes and unmapped platform player IDs are a 422.
-5. The match itself: a 403 (such as a Club that did not grant the Organizer), a 422 (such as invalid scores), or a 409 (a duplicate).
+5. The match itself: a 403 (such as a Club that did not grant the Organizer), a 422 (such as invalid scores, or a `match_type` issue), or a 409 (a duplicate).
+
+Before step 1, the token is checked: a suspended application's token gets 401, and a token without `matches:write` gets 403 `insufficient_scope`.
 
 A 403 never says which rule refused the match. A 403 at step 3 comes before any player code is looked up, so it never tells you whether one exists.
 
@@ -183,7 +207,7 @@ A correction (`PATCH`) or a void (`DELETE`) is checked in this order:
 2. The match: a 404 when it is not a match your application may change (see "Who may change a match"), before anything in the body is looked up.
 3. A voided match, or a disputed match you cannot settle (see "Reasons"): a 409 with code `conflict`.
 4. For a correction, the players: unknown codes and unmapped platform player IDs are a 422.
-5. For a correction, the consent of each Club the match names: the same 404 as step 2 when one is missing.
+5. For a correction, the consent of each Club the match names: the same 404 as step 2 when one is missing. A match with no Event names no Club, so this step does not apply.
 6. The reason, then the match itself: a 422 on `body.reason`, a 422 (such as invalid scores), or a 409 (a duplicate).
 
 ## What OPEN never asks for
@@ -198,7 +222,7 @@ Partners who already send matches to a standard external rating system will find
 - **Teams are lists.** A typical payload has numbered player slots. A list makes singles and doubles the same shape, with no empty second slot.
 - **Each player reference says what kind it is.** A reference is either an OPEN Code or your platform ID, never a bare value OPEN has to guess about. This keeps an OPEN Code from being read as a platform ID, or the reverse.
 - **No player names.** Names are not unique and never identify a player in OPEN. A name cannot find or create a player.
-- **An Event is required.** OPEN trusts a match because a verified Organizer stands behind it, and the Event says which Organizer. A match with a Club and no Event is refused.
+- **An Event is required, with one exception.** OPEN trusts a match because a verified Organizer stands behind it, and the Event says which Organizer. A match with a Club and no Event is refused. An application approved to submit directly may send a match with no Event and a `match_type` (see "Matches with no Event").
 - **Scoring type and game target are fields with defaults.** They are not implied by the event or a separate setting. The game target is one value for the whole match.
 - **Best-of is optional.** OPEN infers it from the games when you leave it out, with one documented rule.
 - **Your match ID is unique per application.** Sending the same `external_id` again is a 409 that names the earlier match, not a second copy. This makes a retry safe. One exception: when your submission confirmed a match the players reported themselves (see Responses), that match does not carry your `external_id`. Sending the same match again as a single submission then returns that same match again, as confirmed, with nothing new stored. Sending it again in a bulk request fails that item as a duplicate match (code `duplicate_match`, the 409 body) with no `existing_code`, since your application did not submit that match. Either way it is never counted twice.
@@ -270,7 +294,8 @@ A CSV row has no `external_id`, no `club`, and no `bracket_label`.
 - Each score is a whole number made of the digits 0 to 9, such as `11` or `9`, with at most 9 digits. A longer one fails with `invalid_score`. No plus signs, decimals, spaces inside, or other characters: these fail with `invalid_score`, as does `-0`. A minus sign before another number is read, and the row then fails with `negative_score`.
 - Enter games in order from game 1. Leave the cells of games not played empty. Empty cells at the end of a row may also be left out entirely.
 - Both teams' cells of a played game must be filled.
-- A game is won at the game target by 2 or more points, or past the target by exactly 2 points (for example 11-9, 11-4, or 13-11 with a target of 11).
+- A game is won at the game target by the win-by margin or more, or past the target by exactly the margin (for example 11-9, 11-4, or 13-11 with a target of 11 and win by 2). With a score cap, a game that reaches the cap ends there, won by 1 up to the margin (for example 15-14 or 15-13 with a target of 11 and a cap of 15). A score above the cap fails with `above_score_cap`, and a capped game the loser could not have reached (such as 15-12) fails with `capped_score_unreachable`.
+- With win by 1, a game past the target ends when one team leads by 1 (for example 11-10 or 12-11 with a target of 11). 13-11 fails with `played_past_target`.
 
 ### Values set once per upload
 
@@ -279,6 +304,10 @@ The file does not carry these. The upload sets them for the whole file.
 - **Event.** The organizer picks the Event for the upload. The Event sets the Match Type. The `event` column is stored only as the event label.
 - **Location.** Optional, a place's name such as a court or park.
 - **Game target.** 11, 15, or 21 points. The default is 11.
+- **Win by.** 1 or 2 points. The default is 2. OPEN's upload form does not offer this choice yet, so a file uploaded there is checked as win by 2.
+- **Score cap.** Optional, a score above the game target where a game ends whatever the margin, such as 15 for games to 11. The default is no cap. OPEN's upload form does not offer this choice yet.
+
+The upload is refused with 409 `change_window_closed`, and nothing is stored, when the Event ended more than 30 days ago, by the UTC date.
 
 ### Values OPEN works out
 

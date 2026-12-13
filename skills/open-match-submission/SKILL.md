@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.1.0"
-  api-release: "v0.1.2"
+  version: "0.2.0"
+  api-release: "v0.1.3"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.1.0, checked against OPEN API release v0.1.2.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.2.0, checked against OPEN API release v0.1.3.
 
 No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
 
@@ -20,7 +20,7 @@ Build and test against the local sandbox first (section 8). It needs no approval
 1. **Show reliability next to every rating.** Wherever the platform shows an OPEN rating, show its `reliability` (or `reliability_level`) next to it. Section 3 lists what each rating field means.
 2. **Never resend a failed `external_id` unchanged.** A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
     - Its payload changed, such as a fixed score.
-    - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player under 18.
+    - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player whose account is not active. Players aged 13 to 17 are shared like adults.
     - It failed with code `forbidden`, and its cause is fixed: the Event's Organizer now owns or granted your application and is verified (`GET /api/v1/partner/organizers` lists it with `verified: true`), and the match's Club, if it names one, allows that Organizer. Ask the Organizer when you cannot tell.
     - A bulk request refused it as a possible match the players reported themselves (section 5).
 3. **A check result is advisory.** `POST /api/v1/partner/matches/bulk/check` records nothing. Only the bulk request's own answer says what OPEN recorded.
@@ -268,7 +268,7 @@ The sandbox is the OPEN backend on your own machine, with made-up data and an ap
 - The base URL is `http://localhost:8000`. Every path in this skill is relative to it.
 - The `client_id` is `open-sandbox-client`. Setup prints its client secret, a published sandbox value. Read both from the environment, never from code.
 - Setup prints the Organizer's and the Event's OPEN Codes. They change after each reset: never hard-code them. The codes in this skill's examples are made up.
-- `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so a match that names it fails with the field code `unmapped_player`. A ratings lookup answers `found: false` for `sandbox-player-9`, who is under 18, and `sandbox-player-10`, whose ratings are not shared with partners.
+- `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so a match that names it fails with the field code `unmapped_player`. A ratings lookup answers `found: false` for it. `sandbox-player-9` is 15, and is shared like an adult.
 - `played_on` must not be in the future and must fall within the Event's dates. In the sandbox, use today's date.
 - To see a 429 or an expired token sooner, start the sandbox with `API_PARTNER_THROTTLE_PER_MINUTE=4` or `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`.
 - The seed's own matches have external IDs that start with `sandbox-seed-`. Never give your matches that prefix.
