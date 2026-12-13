@@ -6,11 +6,11 @@
 # of docs/csv-format.md at that commit. When site.toml lists API releases, the tag must be the latest.
 
 [release]
-tag = "v0.1.2"
-commit = "df70478b166acaa0da5beb487603436fb349650c"
-image = "ghcr.io/openpickleball/backend:df70478b166acaa0da5beb487603436fb349650c@sha256:49c99cd30156507fe5ff2f54998983ab8431ea2d309f9fed54cd3e6924722e14"
+tag = "v0.1.3"
+commit = "900b4e42dac80ddef51970463d56b07ecb76a9d1"
+image = "ghcr.io/openpickleball/backend:900b4e42dac80ddef51970463d56b07ecb76a9d1@sha256:1f2ac0e8c88b01272190cf9163c57000080316b0303cad906f276923f17039cc"
 compose_sha256 = "420c2d8b8c60bc16976ca3dc36441098e198dfafdb18e0a274ad3591d10b572a"
 # docs/csv-format.md at that commit, the version pages/match-results-csv.md
 # was last reviewed against. Change it only after reading that file's changes
 # and updating the page.
-csv_format_sha256 = "d7071bf12ff02a52ef9f53d63256ec0cc701d13e1832979343bccf01c463cc14"
+csv_format_sha256 = "a56616782373cbc7116da113c4be08e4fb88cae5caf610c7ab658a94f5c87eda"

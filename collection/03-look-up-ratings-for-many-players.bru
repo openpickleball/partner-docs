@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{base_url}}/api/v1/partner/ratings?player={{player}}&organizer={{organizer}}&platform_player_id=sandbox-player-2&platform_player_id=sandbox-player-10
+  url: {{base_url}}/api/v1/partner/ratings?player={{player}}&organizer={{organizer}}&platform_player_id=sandbox-player-2&platform_player_id=sandbox-player-unlinked
   body: none
   auth: bearer
 }
@@ -14,7 +14,7 @@ params:query {
   player: {{player}}
   organizer: {{organizer}}
   platform_player_id: sandbox-player-2
-  platform_player_id: sandbox-player-10
+  platform_player_id: sandbox-player-unlinked
 }
 
 auth:bearer {
@@ -30,5 +30,5 @@ assert {
 }
 
 docs {
-  Step 4 of the integration guide. One result per value, in the order sent. `sandbox-player-10` does not share their ratings with partners, so it is `found: false`, like an unknown player.
+  Step 4 of the integration guide. One result per value, in the order sent. No player is linked to `sandbox-player-unlinked`, so it is `found: false`.
 }

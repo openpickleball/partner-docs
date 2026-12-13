@@ -7,10 +7,11 @@ How a typical platform's match data maps to OPEN's submission format, version 1:
 | Your platform's data | OPEN field | Required | Notes |
 | --- | --- | --- | --- |
 | Your match ID | `external_id` | yes | Unique per application, 1 to 128 characters. It makes a resend safe. Never reuse it for a different match. |
-| Event or league ID | `event` | yes | The OPEN Code of an Event of a verified Organizer that owns or granted your application. |
+| Event or league ID | `event` | no | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Always send it, unless OPEN approved your application to submit matches directly: without that approval, a match with no Event gets 403 `forbidden`. |
+| Kind of play, for a match with no Event | `match_type` | no | `tournament`, `league`, or `rec_verified`. Send it only for a match with no `event`, where it is needed. With an `event` it is refused. |
 | Club or venue ID | `club` | no | A Club's OPEN Code. The Club must have granted the Event's Organizer. |
 | Venue or court name | `location` | no | A place's name, never a street address. |
-| Match date | `played_on` | yes | `YYYY-MM-DD`, with no time. Not in the future, and within the Event's dates. |
+| Match date | `played_on` | yes | `YYYY-MM-DD`, with no time. Not in the future, and within the Event's dates when there is an Event. |
 | Singles or doubles | `format` | yes | `singles` or `doubles`. |
 | Players of the first team | `team_a` | yes | A list: one player for singles, two for doubles. |
 | Players of the second team | `team_b` | yes | The same, for the other team. |
@@ -22,6 +23,8 @@ How a typical platform's match data maps to OPEN's submission format, version 1:
 | Second team's points in a game | `games[].team_b` | yes | A whole number. |
 | Scoring type | `scoring_type` | no | `side_out` (the default) or `rally`. |
 | Points to win a game | `game_target` | no | 11 (the default), 15, or 21, one for the whole match. |
+| Margin to win a game | `win_by` | no | 2 (the default) or 1, one for the whole match. |
+| Score a game stops at | `score_cap` | no | A score above `game_target` where a game ends whatever the margin, such as 15 for games to 11. No cap when left out. |
 | Best-of | `best_of` | no | 1, 3, or 5. OPEN works it out from the games when left out. |
 | Round or division name | `event_label` | no | Free text, at most 200 characters. |
 | Bracket name | `bracket_label` | no | Free text, at most 200 characters. |

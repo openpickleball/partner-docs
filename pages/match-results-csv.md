@@ -77,7 +77,7 @@ A standard external rating system's export uses the same 22 columns, so you can 
 - Enter whole numbers, using digits only.
 - Enter games in the order they were played, starting with game 1. Leave the cells for games not played empty.
 - Enter both teams' points for every game played.
-- A game is won by 2 or more points at the game target, or by exactly 2 points past it. With a target of 11, 11-4, 11-9, and 13-11 are valid. 11-10 and 15-10 are not.
+- A game is won by 2 or more points at the game target, or by exactly 2 points past it. With a target of 11, 11-4, 11-9, and 13-11 are valid. 11-10 and 15-10 are not. The upload form has no choice yet for games won by 1 point or games with a score cap.
 - Enter the whole match. The winner must have won 1, 2, or 3 games, more than the other team, and must have won the last game. OPEN works out from the games whether the match was best of 1, 3, or 5.
 
 ### The file
@@ -95,9 +95,12 @@ These apply to every match in the file:
 - **Event**: the OPEN Event the matches belong to. The `event` column is only a label and does not choose it.
 - **Location**: optional, such as a court or park.
 - **Game target**: the points a game is played to: 11, 15, or 21. It is 11 unless you change it. If your matches used different targets, upload one file for each target.
-- **Age confirmation**: you confirm that every player in the file is 13 or older. OPEN refuses the upload without it.
 
 OPEN may also ask you to confirm your two-factor sign-in again before it takes the file.
+
+Upload your results within 30 days of the Event's end date. After that, OPEN refuses the file. The days are counted in UTC.
+
+You can upload matches you played in yourself.
 
 ## What the report says
 
@@ -167,7 +170,10 @@ Change only the rows that failed. An upload never corrects a match that is alrea
 | OPEN could not finish the file within three days. | Upload it again. | `expired` |
 | A moderator voided the upload or your matches. | Find out why before you upload the file again. | `voided` |
 
-OPEN refuses a file larger than 1 MiB when you send it. Split it into smaller files.
+OPEN refuses a file when you send it, and records nothing, in two more cases:
+
+- The file is larger than 1 MiB. Split it into smaller files.
+- The Event ended more than 30 days ago (`change_window_closed`).
 
 With the first five codes, no row was recorded. With `expired`, the rows handled before it stopped stay recorded, and show as duplicates when you upload the file again. With `voided`, the report can still show rows as recorded although their matches were voided.
 
@@ -177,4 +183,4 @@ The [submission format](submission-format.md#csv-columns) maps each column to it
 
 !!! note "License and source"
 
-    This page and the template are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. The page is adapted from the backend's [CSV results format](https://github.com/openpickleball/backend/blob/v0.1.2/docs/csv-format.md), and the template is copied from the same release.
+    This page and the template are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. The page is adapted from the backend's [CSV results format](https://github.com/openpickleball/backend/blob/v0.1.3/docs/csv-format.md), and the template is copied from the same release.
