@@ -9,7 +9,7 @@ dependencies = [
     "markdown==3.11.4",
     "pymdown-extensions==13.1.2",
     "pyyaml==6.0.4",
-    "zensical==0.1.5",
+    "zensical==0.1.6",
 ]
 
 [tool.uv]
@@ -19,7 +19,7 @@ package = false
 dev = [
     "jsonschema==4.26.0",
     "pytest==9.2.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 
 [tool.pytest.ini_options]
