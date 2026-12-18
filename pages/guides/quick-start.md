@@ -174,7 +174,7 @@ Open `http://localhost:8081` in a browser. You see the card:
 
 ![The OPEN rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Demonstration.](images/rating-card.png){ width="500" }
 
-The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3). Stop the server with Ctrl+C.
+The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3). To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. Then stop the server with Ctrl+C.
 
 On your real page, load the script from OPEN's address and use your player's OPEN Code:
 
@@ -412,11 +412,11 @@ With Docker Engine on Linux, the request comes in from Docker's network, so the 
 docker compose exec worker getent ahostsv4 host.docker.internal
 ```
 
-Then start the receiver on that address:
+Then start the receiver on the address it printed:
 
 ```bash
 cd ~/open-quick-start
-WEBHOOK_SECRET='<secret>' python3 receiver.py 172.17.0.1
+WEBHOOK_SECRET='<secret>' python3 receiver.py '<address>'
 ```
 
 **Ask for a test event,** in your first terminal:
@@ -463,11 +463,11 @@ Within a few seconds the receiver prints `Verified: rating.updated` with the sam
 
 The values are made up, and the OPEN Codes belong to no record. A real event has the same fields without `test`.
 
-If it prints `Refused`, read the reason. "No signature matches." means the secret is wrong. "The timestamp is too far from now." means your computer's clock and Docker's differ. Fix it and start the receiver again, and OPEN sends the event again.
+If it prints `Refused`, read the reason. "The timestamp is too far from now." means your computer's clock and Docker's differ. Any other reason means the secret is wrong or was not copied whole. Fix it and start the receiver again, and OPEN sends the event again in a minute or two.
 
 If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/main/docs/partners/sandbox.md#receive-webhooks).
 
-After a failed try, OPEN sends nothing to that endpoint for a minute, and for longer after each failure in a row, up to 30 minutes. To go on at once, turn the endpoint off and on, then ask for a new test event:
+After a failed try, OPEN sends nothing to that endpoint for a minute or two, and for longer after each failure in a row, up to 30 minutes. To go on at once, turn the endpoint off and on, then ask for a new test event:
 
 ```bash
 curl -s -X PATCH -H "Authorization: Bearer $WEBHOOK_TOKEN" \
@@ -500,7 +500,7 @@ The rating card needs none of this.
 
 ## Clean up
 
-In your first terminal, stop the sandbox and delete its data:
+Stop the receiver with Ctrl+C. In your first terminal, stop the sandbox and delete its data:
 
 ```bash
 docker compose down -v
