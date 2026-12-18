@@ -4,7 +4,7 @@ description: Take a platform, club system, or tournament tool from the sandbox t
 
 # Integration guide
 
-This guide takes your platform from its first token to production. Follow the steps in order. Steps 1 to 8 run against the [partner sandbox](sandbox.md) on your own machine, so you can try every request before you ask OPEN for anything.
+This guide takes your platform from its first token to production. Follow the steps in order. Steps 1 to 8 run against the [partner sandbox](sandbox.md) on your own machine, so you can try every request before you ask OPEN for anything. To see a rating, the rating card, account linking, and a webhook work first, follow the [quick start](quick-start.md), which takes about 15 minutes.
 
 !!! warning "Demonstration ratings only"
 
