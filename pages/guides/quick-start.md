@@ -44,7 +44,7 @@ Steps 2, 3, and 4 do not depend on each other. Do the ones your app needs.
 Make a folder, and download the sandbox's one file into it:
 
 ```bash
-mkdir ~/open-quick-start && cd ~/open-quick-start
+mkdir -p ~/open-quick-start && cd ~/open-quick-start
 export OPEN_COMMIT=900b4e42dac80ddef51970463d56b07ecb76a9d1
 curl -fsS -o compose.yaml "https://raw.githubusercontent.com/openpickleball/backend/$OPEN_COMMIT/sandbox/compose.yaml"
 ```
@@ -94,6 +94,10 @@ export TOKEN='<access token>'
 
 - Reuse the token until it expires, after one hour. Then get a new one the same way. There is no refresh token.
 - Call the token endpoint from your server only. Never put the client secret in a browser or a mobile app.
+
+!!! tip "Try it in your request tool"
+
+    The [request collection](https://github.com/openpickleball/partner-docs/tree/main/collection) has the token, rating, and match requests ready for the sandbox, as a Bruno collection. Its README says which values to fill in.
 
 ## Step 1: read a rating
 
@@ -152,7 +156,7 @@ OPEN hosts a card with a player's current rating and its reliability. You put it
 In the sandbox, `sandbox-player-1` has the card on. In your first terminal, make a page with that player's card:
 
 ```bash
-mkdir card
+mkdir -p card
 cat > card/index.html <<EOF
 <!doctype html>
 <script src="http://localhost:8000/embed/v1/card.js" async></script>
@@ -170,7 +174,7 @@ Open `http://localhost:8081` in a browser. You see the card:
 
 ![The OPEN rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Demonstration.](images/rating-card.png){ width="500" }
 
-The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. Then stop the server with Ctrl+C.
+The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3). Stop the server with Ctrl+C.
 
 On your real page, load the script from OPEN's address and use your player's OPEN Code:
 
@@ -198,6 +202,8 @@ If you cannot add a script, use an iframe. `theme` and `size` go in its address,
   loading="lazy"
 ></iframe>
 ```
+
+This height fits `compact`. With `size=full`, use a height of 520 at this width.
 
 If your page has a Content Security Policy, add `https://api.openpb.org` to `script-src` and `frame-src`. The [rating card documentation](https://github.com/openpickleball/backend/blob/main/docs/partners/rating-card.md) has the widths and heights, the limits, and what to check when the card does not show.
 
@@ -257,7 +263,7 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
 {"access_token": "<player access token>", "expires_in": 3600, "token_type": "Bearer", "scope": "profile:read ratings:read", "refresh_token": "<refresh token>"}
 ```
 
-If you get `invalid_grant`, the 60 seconds were over. Open the same address again: OPEN remembers that the player allowed your app, and gives you a new code at once.
+If you get [`invalid_grant`](../error-codes.md#token-endpoint-errors), the 60 seconds were over or the code was already used. Open the same address again: OPEN remembers that the player allowed your app, and gives you a new code at once. If you ran the code verifier commands again, open the newly printed address instead.
 
 **Read who linked,** with the player's access token:
 
@@ -457,7 +463,22 @@ Within a few seconds the receiver prints `Verified: rating.updated` with the sam
 
 The values are made up, and the OPEN Codes belong to no record. A real event has the same fields without `test`.
 
-If it prints `Refused`, the secret is wrong. Start the receiver again with the right one, and OPEN sends the event again in a minute or two. If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/main/docs/partners/sandbox.md#receive-webhooks).
+If it prints `Refused`, read the reason. "No signature matches." means the secret is wrong. "The timestamp is too far from now." means your computer's clock and Docker's differ. Fix it and start the receiver again, and OPEN sends the event again.
+
+If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/main/docs/partners/sandbox.md#receive-webhooks).
+
+After a failed try, OPEN sends nothing to that endpoint for a minute, and for longer after each failure in a row, up to 30 minutes. To go on at once, turn the endpoint off and on, then ask for a new test event:
+
+```bash
+curl -s -X PATCH -H "Authorization: Bearer $WEBHOOK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"active": false}' \
+  "$OPEN_BASE_URL/api/v1/partner/webhooks/$WEBHOOK_CODE"
+curl -s -X PATCH -H "Authorization: Bearer $WEBHOOK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"active": true}' \
+  "$OPEN_BASE_URL/api/v1/partner/webhooks/$WEBHOOK_CODE"
+```
 
 In your real receiver:
 
