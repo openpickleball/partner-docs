@@ -147,15 +147,13 @@ To read up to 100 players in one request, see [Look up ratings for many players]
 
 ## Step 2: show the rating card
 
-OPEN hosts a card with a player's current rating and its reliability. You put it on your page with one script and one tag. It needs no token and no account.
+OPEN hosts a card with a player's current rating and its reliability. You put it on a page with one script and one tag. It needs no token and no account.
 
-**The player must turn the card on.** It is off for everyone at first. A player who is 18 or older can turn on the public rating card in their OPEN privacy settings. For anyone else, and for a wrong code, the card says "Rating not available" and does not say why. So ask your players to turn it on.
+!!! warning "Use the card in the sandbox only for now"
 
-!!! note "The switch is coming to the OPEN app"
+    OPEN is changing how the card works. A player's card will work only on a site or app that the player has connected to OPEN, and connecting is how the player agrees to it. The way you add the card to a page can change too, so do not put today's card on your real site. To show a rating in your own screens, read it with the request in [step 1](#step-1-read-a-rating) and show its reliability next to it.
 
-    The OPEN app does not have this setting yet ([openpickleball/frontend#754](https://github.com/openpickleball/frontend/issues/754)). Until it does, expect a real player's card to say "Rating not available". You can build and test with the sandbox's player now.
-
-**Put it on the player's profile page in your app,** next to the name you already show. The card shows the player's OPEN Code and never a name.
+The card shows the player's OPEN Code and never a name.
 
 In the sandbox, `sandbox-player-1` has the card on. In your first terminal, make a page with that player's card:
 
@@ -180,44 +178,12 @@ Open `http://localhost:8081` in a browser. You see the card:
 
 The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3). To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. Then stop the server with Ctrl+C.
 
-On your real page, load the script from OPEN's address and use your player's OPEN Code:
-
-```html
-<script src="https://api.openpb.org/embed/v1/card.js" async></script>
-<open-rating-card open-id="P-7K3M-QX9H"></open-rating-card>
-```
-
-Add the script once per page, and one tag for each player. Write the closing tag: without it, the rest of your page does not show.
+The tag takes two attributes:
 
 | Attribute | Values | Default |
 | --- | --- | --- |
 | `theme` | `auto` (the visitor's light or dark setting), `light`, or `dark` | `auto` |
 | `size` | `compact`, or `full`, which dates each rating and adds two lines of explanation | `compact` |
-
-If you cannot add a script, use an iframe. `theme` and `size` go in its address, such as `/card?theme=dark&size=full`:
-
-```html
-<iframe
-  src="https://api.openpb.org/embed/v1/players/P-7K3M-QX9H/card"
-  title="OPEN rating for P-7K3M-QX9H"
-  width="500"
-  height="390"
-  style="border: 0"
-  loading="lazy"
-  sandbox="allow-popups allow-popups-to-escape-sandbox"
-></iframe>
-```
-
-The `sandbox` line is optional. Its two permissions let the card's profile link open in a new tab. These heights fit each size:
-
-| Width | `compact` | `full` |
-| --- | --- | --- |
-| 500 | 390 | 520 |
-| 320, such as on a phone | 560 | 720 |
-
-Do not make the iframe narrower than 320 with these heights. If a player's device uses larger text, the card needs more height, and the iframe scrolls.
-
-If your page has a Content Security Policy, add `https://api.openpb.org` to `script-src` and `frame-src`. The [rating card documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/rating-card.md) has the widths and heights, the limits, and what to check when the card does not show.
 
 ## Step 3: link a player's account
 
@@ -508,7 +474,7 @@ In production, the URL must be https on port 443, and you get `rating.updated` o
 2. [Ask for production access](integration.md#10-ask-for-production-access). A new application gets no token until OPEN approves it.
 3. For step 3, also ask for the [Log in with OPEN approval](account-linking.md#before-you-start).
 
-The rating card needs none of this.
+The rating card is for the sandbox only for now, as [step 2](#step-2-show-the-rating-card) says.
 
 ## Clean up
 
