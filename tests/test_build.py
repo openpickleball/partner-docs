@@ -12,7 +12,7 @@ from urllib.parse import urljoin
 
 import pytest
 
-from builder import config
+from builder import config, releases
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -33,6 +33,16 @@ def test_build_publishes_the_listed_releases_and_follows_the_switch() -> None:
     assert "Page not found" in (site / "404.html").read_text()
     assert (site / "guides").exists() is cfg.publish_guides
     assert "https://partner.openpb.org/api/" in (site / "llms.txt").read_text()
+
+
+def test_build_keeps_the_verifier_for_the_next_build() -> None:
+    """Zensical empties .cache/ on a clean build, so cosign must not be there."""
+    cfg = config.load(ROOT / "site.toml")
+    if not cfg.releases:
+        pytest.skip("The build needs no cosign with no release listed.")
+    subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
+    binary = releases.VERIFIER_CACHE / cfg.verifier.version / f"cosign-{releases.platform_name()}"
+    assert binary.exists()
 
 
 def test_build_publishes_the_submission_format_outside_the_guides() -> None:
@@ -77,6 +87,10 @@ def build_copy(tmp_path: Path, *, publish: bool) -> Path:
         toml, count = re.subn(r"^releases = \[.*\]$", "releases = []", toml, flags=re.M)
         assert count == 1
     (tmp_path / "site.toml").write_text(toml)
+    # Share cosign, so each copy does not download it again. The build still
+    # checks its sha256.
+    releases.VERIFIER_CACHE.mkdir(exist_ok=True)
+    (tmp_path / releases.VERIFIER_CACHE.name).symlink_to(releases.VERIFIER_CACHE)
     subprocess.run([sys.executable, "-m", "builder"], cwd=tmp_path, check=True)
     return tmp_path / "site"
 

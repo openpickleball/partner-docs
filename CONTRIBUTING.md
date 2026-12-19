@@ -116,7 +116,7 @@ An ADR can be amended later or differ from the code. The code at the tag wins. S
 
 Each backend release carries `openapi.json` and its attestation bundle, `openapi.sigstore.json` (the backend's ADR 0120). A release from before ADR 0120 has no bundle and cannot be listed. To publish a release's reference, add its tag to `api.releases` in `site.toml`, such as `releases = ["v0.2.0"]`, in a pull request. CI builds it, which downloads and checks the document. The highest version is shown as the latest.
 
-The build pins cosign by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `cosign_checksums.txt` in the same change.
+The build pins cosign by version and sha256 in `site.toml`. To update it, take every checksum from the new release's `cosign_checksums.txt` in the same change. The build keeps the binary in `.cosign/`, so it downloads it once for each checkout, and checks its sha256 on every use.
 
 ## The request collection
 

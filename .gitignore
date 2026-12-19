@@ -2,6 +2,7 @@ site/
 build/
 .venv/
 .cache/
+.cosign/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
