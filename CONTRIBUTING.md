@@ -186,4 +186,6 @@ Every commit needs a [DCO](https://developercertificate.org/) sign-off: `git com
 
 ## Deploys
 
-The site will be served by DigitalOcean App Platform as a static site (openpickleball/backend#304). It builds `main` with `uv run python -m builder` and serves `site/`, with `404.html` as the error page. The build needs no secret. It reaches github.com, and Sigstore through cosign, only when `api.releases` lists a release.
+DigitalOcean App Platform serves the site at [partner.openpb.org](https://partner.openpb.org). It is one of the static sites in the `open-sites` app, whose spec is `.do/sites.yaml` in the backend repository. App Platform builds `main` with `uv run --locked python -m builder` and serves `site/`, with `404.html` as the error page. The build needs no secret. It reaches github.com, and Sigstore through cosign, only when `api.releases` lists a release.
+
+A merge to `main` does not deploy the site. A change goes live when someone deploys `open-sites`. Each deploy builds the head of `main` of every repository in the app, so if `main` here fails its build, the deploy fails for the other sites too. The backend README's [Sites app](https://github.com/openpickleball/backend/blob/main/README.md#sites-app) section says more about the app.
