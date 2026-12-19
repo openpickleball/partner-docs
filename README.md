@@ -1,6 +1,6 @@
 # openpickleball/partner-docs
 
-The partner docs site for OPEN, the Open Pickleball Evaluation Network, to be served at [partner.openpb.org](https://partner.openpb.org). It explains how a platform, club system, or tournament tool integrates with OPEN, and publishes the API reference for each backend release.
+The partner docs site for OPEN, the Open Pickleball Evaluation Network, served at [partner.openpb.org](https://partner.openpb.org). It explains how a platform, club system, or tournament tool integrates with OPEN, and publishes the API reference for each backend release.
 
 > **Project status:** OPEN is in early development, and no OPEN rating is live. Any rating the API serves is a demonstration rating.
 
