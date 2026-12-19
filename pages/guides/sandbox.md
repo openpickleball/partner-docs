@@ -61,7 +61,7 @@ Save this as `index.html` in an empty folder, with the OPEN Code of `sandbox-pla
 <open-rating-card open-id="P-XXXX-XXXX"></open-rating-card>
 ```
 
-Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. The script shows cards from the server it came from, so on your real page use OPEN's address and a real OPEN Code. With the code of any other seeded player, or a wrong code, the card says "Rating not available". The card's profile link opens the OPEN app, so it works only while you run the app locally (see [Log in with OPEN](#log-in-with-open)).
+Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. Use the card in the sandbox only for now: the [quick start](quick-start.md#step-2-show-the-rating-card) says why. With the code of any other seeded player, or a wrong code, the card says "Rating not available". The card's profile link opens the OPEN app, so it works only while you run the app locally (see [Log in with OPEN](#log-in-with-open)).
 
 ## Get a token and make a request
 
