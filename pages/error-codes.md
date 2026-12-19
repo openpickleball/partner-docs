@@ -68,8 +68,8 @@ The top-level `code` of an error from a partner operation, by status.
 
 | Code | Meaning | Retry? | What to do |
 | --- | --- | --- | --- |
-| `forbidden` | Your application may not do this, for example submit a match for this Event, or a match with no Event without approval to submit matches directly. A match with no Event may not name a Club. It never says which rule refused it. | Only after something changes in OPEN. | Check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer. For a match with no Event, check that your application is approved to submit matches directly and leave out `club`. Do not retry until that changes. |
-| `insufficient_scope` | The access token is valid but does not hold a scope this operation needs. The `WWW-Authenticate` header names the operation's scopes. | Yes, with a new access token. | Ask for a token with the scope. If your application's Scope Set does not hold it, ask OPEN for production access with a wider set. |
+| `forbidden` | Your application may not do this, for example submit a match for this Event, or a match with no Event without approval to submit matches directly or with a Club that has not granted your application. It never says which rule refused it. | Only after something changes in OPEN. | Check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer. For a match with no Event, check that your application is approved to submit matches directly, and that the Club it names grants your application, or leave out `club`. Do not retry until that changes. |
+| `insufficient_scope` | The access token is valid but does not hold a scope this operation needs. The `WWW-Authenticate` header names the operation's scopes. | Yes, with a new access token. | Ask for a token with the scope. If your application's Scope Set does not hold it, ask OPEN for production access with a wider set. For a player's token, send the player through Log in with OPEN again with the scope: a refresh never adds one. |
 | `player_token_required` | The operation needs a player's token from Log in with OPEN, and this token has none (a client credentials token), or the player is not shared with partners. It never says which. | No. | Use the access token from the player's Log in with OPEN sign-in. |
 
 ### 404 Not Found
@@ -82,9 +82,12 @@ The top-level `code` of an error from a partner operation, by status.
 
 | Code | Meaning | Retry? | What to do |
 | --- | --- | --- | --- |
-| `conflict` | The match's status does not allow this change. It never says which status. | No. | Read the match to see its current status before you change it. |
+| `conflict` | The match does not allow this change now. Its status can be the cause. So can a trial period: an application in one changes no match it sent with no Event. An application's vouch also gets it for a match its players decide. It never says which cause applied. | No. | Read the match to see its current status before you change it. If your application is in its trial period, or the match waits for its players, leave it to them: they confirm, dispute, or vouch for it. |
 | `duplicate_match` | The match repeats one already recorded, or its external ID does. | No. | The match is already recorded: do not send it again. When the error item has `existing_code`, that is the earlier match's OPEN Code. A repeated `external_id` after a timeout means your first request was recorded. |
 | `platform_link_taken` | The player already links another platform player ID for your application, or another player links this one. | No. | Check which player this platform player ID belongs to on your platform. Do not retry. |
+| `webhook_endpoint_limit` | Your application already has as many webhook endpoints as it may keep. | Only after something changes in OPEN. | Delete an endpoint you no longer use, or change one instead of creating another. One that is turned off counts too. |
+| `webhook_endpoint_off` | The webhook endpoint is off, so it gets no event. | Only after something changes in OPEN. | Turn the endpoint on with `active` true, then ask for the test event again. |
+| `webhook_event_not_chosen` | The webhook endpoint did not ask for this type of event. | Only after something changes in OPEN. | Add the type to the endpoint's `events`, or ask for one it already has. |
 
 ### 413 Content Too Large
 
@@ -102,7 +105,7 @@ The top-level `code` of an error from a partner operation, by status.
 
 | Code | Meaning | Retry? | What to do |
 | --- | --- | --- | --- |
-| `throttled` | Your application sent more requests than its limit for a minute or a day. Every token of the application shares one budget. | Yes, after the `Retry-After` wait. | Wait the number of seconds in the `Retry-After` header, then send the request again. Slow down or batch your requests. |
+| `throttled` | Your application sent more requests than its limit for a minute or a day. Every token of the application shares one budget. Webhook URL checks have a lower limit of their own. | Yes, after the `Retry-After` wait. | Wait the number of seconds in the `Retry-After` header, then send the request again. Slow down or batch your requests. |
 
 ## Field codes
 
@@ -113,13 +116,13 @@ The `code` of an item in `errors`. A 422 `validation_error` carries one item per
 | `duplicate_match` | 409 | On field `match`: the same teams, date, and scores were already recorded. | No. | Do not send the match again. Use `existing_code` when the item has it. |
 | `duplicate_external_id` | 409 | On field `external_id`: your application already used this `external_id`. | No. | The earlier match is recorded. Use a new `external_id` only for a different match. |
 | `missing` | 422 | A required value is missing. | Only after you fix the request. | Send the value. |
-| `invalid` | 422 | The value is not valid: the wrong type or shape, a character not allowed (such as a control character), or an Organizer that does not act for your application. | Only after you fix the request. | Fix the value the item's `field` names. |
+| `invalid` | 422 | The value is not valid: the wrong type or shape, a webhook event named twice, a character not allowed (such as a control character), or an Organizer that does not act for your application. | Only after you fix the request. | Fix the value the item's `field` names. |
 | `blank` | 422 | The value is empty or only spaces. | Only after you fix the request. | Send a value, or leave the field out where it is optional. |
 | `whitespace` | 422 | The value starts or ends with a space. | Only after you fix the request. | Trim the value. |
 | `too_long` | 422 | The value or list is over its limit. | Only after you fix the request. | Shorten the value, or split the list over several requests. |
 | `too_short` | 422 | The list has no values. | Only after you fix the request. | Send at least one value. |
 | `match_count` | 422 | A bulk request has no matches or more than 100. | Only after you fix the request. | Send from 1 to 100 matches per request. |
-| `invalid_choice` | 422 | The value is not one of the allowed choices, such as a `format`, `scoring_type`, `game_target`, `win_by`, or `best_of`. | Only after you fix the request. | Send one of the values the API reference lists. |
+| `invalid_choice` | 422 | The value is not one of the allowed choices, such as a `format`, `scoring_type`, `game_target`, `win_by`, `best_of`, or `match_type` (`self_reported` is not a choice there), a webhook endpoint's `events`, a webhook test event's `type`, or a `status` filter. | Only after you fix the request. | Send one of the values the API reference lists. |
 | `player_reference` | 422 | A player reference must have exactly one of `code` and `platform_player_id`. | Only after you fix the request. | Send either the player's OPEN Code or your platform player ID. |
 | `unknown_player` | 422 | No player has this OPEN Code, or the player's account is not active. | Only after you fix the request. | Check the code. Do not retry with the same code. |
 | `unmapped_player` | 422 | No confirmed link maps this platform player ID to a player for the Event's Organizer, or the linked player's account is not active. On a match with no Event, only the player's own Log in with OPEN link counts, never an Organizer's. Not checked while the Event is unknown. | Only after something changes in OPEN. | If the player has no link, ask the Organizer to link and confirm the player, or have the player link through Log in with OPEN, then send the match again. For a match with no Event, the player must link through Log in with OPEN, or send the player's OPEN Code. A player whose account is not active cannot be named. |
@@ -142,11 +145,13 @@ The `code` of an item in `errors`. A 422 `validation_error` carries one item per
 | `game_after_decided` | 422 | A game comes after the match was already decided. | Only after you fix the request. | Send only the games played, or fix `best_of`. |
 | `cannot_infer` | 422 | The games do not decide a best of 1, 3, or 5 match, so OPEN cannot work out `best_of`. | Only after you fix the request. | Send `best_of`. |
 | `future_date` | 422 | The date played is in the future. | Only after you fix the request. | Send the date the match was played. |
+| `too_old` | 422 | The match was played more than 30 days before OPEN received it, counted in UTC days. For a correction that changes the date, the days count from when the first match in its chain of corrections was recorded. | Only after you fix the request. | Check the date. If you sent this match before, list your matches by `external_id` first: the earlier request may have recorded it. The list leaves out a match the players reported themselves that your submission confirmed. If the match was never sent and the date is right, OPEN cannot take it. A correction may always keep the stored date. |
 | `outside_event_dates` | 422 | The date played is outside the Event's dates. | Only after you fix the request. | Check the date, or the Event. |
-| `match_type_required` | 422 | A match with no Event needs a `match_type`. | Only after you fix the request. | Send `match_type`: `tournament`, `league`, or `rec_verified`. |
+| `match_type_required` | 422 | A match with no Event needs a `match_type`. | Only after you fix the request. | Send `event` if the match belongs to an Event. If it has no Event, send `match_type`: `tournament`, `league`, or `rec_verified`. |
 | `match_type_with_event` | 422 | A match with an Event takes its match type from the Event. | Only after you fix the request. | Leave out `match_type` when you send an `event`. |
 | `reason_required` | 422 | A disputed match is corrected or voided only with a `reason`. | Only after you fix the request. | Send a `reason` in the JSON body. Never name a player in it. |
 | `reason_refused` | 422 | A `reason` was sent for a match that is not disputed. | Only after you fix the request. | Leave `reason` out. |
+| `webhook_url` | 422 | The webhook URL may not be used. It must be https on port 443, at most 2048 characters, with no user name, password, `#fragment`, space, or backslash, and with everything in the path and query but plain ASCII percent-encoded. Use a host name that resolves to public addresses only. An IP address is accepted if it is public. Only the partner sandbox also takes `http://host.docker.internal:<port>`, with a port from 1024 to 65535. The answer never says which rule refused it. | Only after you fix the request. | Check each of these rules. If the name is new, check that public DNS answers it, then send the request again. |
 
 ## Token endpoint errors
 
@@ -156,7 +161,7 @@ The `error` of an answer from `/oauth/token/`, and the `code` of its 413 and 429
 | --- | --- | --- | --- | --- |
 | `invalid_request` | 400 | A parameter is missing, repeated, or not valid, such as a missing PKCE `code_verifier` or a changed `redirect_uri`. | Only after you fix the request. | Fix the request's parameters. |
 | `invalid_client` | 401 | The client could not be authenticated: an unknown `client_id`, a wrong or rotated-out client secret, or an application that lost its approval while the request ran. Every request must authenticate with the client secret. | Only after you fix the request. | Check the `client_id` and secret. After a secret rotation, use the new secret. |
-| `invalid_grant` | 400 | The authorization code or refresh token is not valid: expired, used, revoked, issued to another application, or its player's account is no longer active. The password grant always gets it. | No. | Start Log in with OPEN again to get a new code. |
+| `invalid_grant` | 400 | The authorization code or refresh token is not valid: expired, revoked, issued to another application, used, or used by another request at the same moment, or its player's account is no longer active. The password grant always gets it. | No. | If another request of yours refreshed the same token at the same moment, use the refresh token it stored. If that one is refused too, or no other request refreshed it, start Log in with OPEN again to get a new code. |
 | `unauthorized_client` | 400 | Your application may not get a token now: it is not approved, or it is suspended or revoked, it lacks the Log in with OPEN approval for this grant, or OPEN does not issue the grant (such as the device code grant). | Only after something changes in OPEN. | Wait for OPEN to approve the application. Do not retry in a loop. |
 | `unsupported_grant_type` | 400 | The token endpoint does not know this grant type, such as `implicit`. OPEN issues `client_credentials`, `authorization_code`, and `refresh_token`. | Only after you fix the request. | Use one of the grant types OPEN issues. |
 | `invalid_scope` | 400 | No scope was named, a scope was named twice, or a scope is outside your application's Scope Set (or outside the linking scopes for a player's grant). A refresh whose scopes the application no longer holds gets it too. | Only after you fix the request. | Name each scope you need once, from your Scope Set. |

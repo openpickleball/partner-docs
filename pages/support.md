@@ -33,6 +33,6 @@ Use made-up values in an example, such as `P-7K3M-QX9H`. If you posted a client 
 
 [status.openpb.org](https://status.openpb.org) shows whether the API is up, and any incident or planned maintenance. It runs apart from OPEN, so it stays up when OPEN is down.
 
-`GET /api/v1/status/ratings` says whether ratings are keeping up with confirmed matches. It needs no token. Its `status` is `ok` or `delayed`, and `engine_version` and `spec_version` name the rating engine and the rating specification in use.
+`GET /api/v1/status/ratings` says whether ratings are keeping up with confirmed matches. It needs no token. Its `status` is `ok` or `delayed`, and `engine_version` and `spec_version` name the rating engine and the rating specification in use. `GET /api/v1/status/webhooks` and `GET /api/v1/status/email` say the same for webhook events and for OPEN's emails.
 
 Public statistics about the network, such as how many matches it holds, are planned and do not exist yet (openpickleball/backend#580).

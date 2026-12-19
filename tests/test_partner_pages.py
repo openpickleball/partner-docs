@@ -20,7 +20,6 @@ SCOPES = """# Scopes
 | --- | --- |
 | `matches:read` | Read your matches. |
 | `matches:write` | Send matches. |
-| `webhooks:manage` | Nothing yet. |
 
 | Operation | Scope | What it does | Returns |
 | --- | --- | --- | --- |
@@ -300,13 +299,13 @@ def test_an_object_partners_never_get_fails(document: dict[str, Any]) -> None:
 
 
 def test_an_unknown_scope_fails(document: dict[str, Any]) -> None:
-    row = "| `webhooks:manage` | Nothing yet. |"
+    row = "| `matches:write` | Send matches. |"
     assert scopes(document, row, f"{row}\n| `players:read` | Read players. |") == [
         "no partner operation uses the scope `players:read`"
     ]
 
 
-@pytest.mark.parametrize("scope", ["matches:read", "webhooks:manage"])
+@pytest.mark.parametrize("scope", ["matches:read", "matches:write"])
 def test_a_missing_scope_fails(document: dict[str, Any], scope: str) -> None:
     row = next(line for line in SCOPES.splitlines() if line.startswith(f"| `{scope}` |"))
     assert scopes(document, f"{row}\n") == [f"the scopes page lacks the scope `{scope}`"]

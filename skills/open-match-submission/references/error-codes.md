@@ -13,7 +13,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | 403 | `insufficient_scope` | Yes, with a new access token. | Ask for a token that names the scope. |
 | 404 | `not_found` | No. | The match code is unknown, or not a match your application may see or change. |
 | 409 | `duplicate_match` | No. | The match is already recorded. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send it again, except as the field code `duplicate_match` row below says. |
-| 409 | `conflict` | No. | The match's status does not allow this change, such as a voided match. Read the match first. |
+| 409 | `conflict` | No. | The match does not allow this change now, such as a voided match. Read the match first. |
 | 413 | `too_large` | Only after you fix the request. | Send fewer matches per request. |
 | 422 | `validation_error` | Only after you fix the request. | Fix each item in `errors`, by its `field` and `code`. |
 | 429 | `throttled` | Yes, after the `Retry-After` wait. | Wait `Retry-After` seconds, then send the request once more. Never loop. |
@@ -25,6 +25,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | field | `player_reference` | Only after you fix the request. | Send exactly one of `code` and `platform_player_id` per player. |
 | field | `team_size` | Only after you fix the request. | One player per team for singles, two for doubles. |
 | field | `future_date` | Only after you fix the request. | Send the date the match was played. |
+| field | `too_old` | Only after you fix the request. | The match was played more than 30 days ago, in UTC days. Check the date. List your matches by `external_id`: an earlier request may have recorded it. If not, and the date is right, OPEN cannot take it. |
 | field | `outside_event_dates` | Only after you fix the request. | The date is outside the Event's dates. Check the date or the Event. |
 | field | `target_not_reached` | Only after you fix the request. | Fix the score or the `game_target`. |
 | field | `cannot_infer` | Only after you fix the request. | Send `best_of`. |

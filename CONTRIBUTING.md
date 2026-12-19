@@ -90,7 +90,7 @@ uv run python -m collection_check pages
 It downloads and verifies the release's OpenAPI document like the collection check, and downloads the backend's `config/settings.py` at the commit in `collection.toml`, which it reads and never runs. It fails when:
 
 - the scopes page's "Operation" table differs from the operations that accept a partner token, their scopes, or the objects they return,
-- its "Object" table differs from the objects and fields those operations return, or its "Scope" table differs from the scopes they use (and `webhooks:manage`, which none uses yet),
+- its "Object" table differs from the objects and fields those operations return, or its "Scope" table differs from the scopes they use,
 - a default in the limits page's "Limit" table differs from the backend setting the row names, or one of the settings in `SETTINGS` in `collection_check/partner_pages.py` is missing,
 - the requests a minute and a day in the limits page's intro differ from their settings,
 - a size in its "Request" table differs from the document,

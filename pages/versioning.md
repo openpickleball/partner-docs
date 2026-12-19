@@ -6,7 +6,7 @@ description: What OPEN promises not to break in the partner API, how much notice
 
 OPEN gives partners at least six months' notice before it removes something they use. The promise starts when OPEN approves the first partner application for production. Until then, a breaking change needs only a changelog entry.
 
-No partner operation or field is deprecated in the release [v0.1.3](api/index.md).
+No partner operation or field is deprecated in the release [v0.2.0](api/index.md).
 
 ## What the promise covers
 
@@ -56,20 +56,20 @@ Nothing is deprecated today, so no answer carries these headers yet. Log them if
 
 ## The changelog
 
-Each release is on the backend's [releases page](https://github.com/openpickleball/backend/releases). From v0.1.3 on, it has release notes in plain language and a generated file, `changelog.md`, with every change to the partner operations since the release before.
+Each release is on the backend's [releases page](https://github.com/openpickleball/backend/releases). From v0.1.3 on, it has release notes in plain language and a generated file, `changelog.md`, with every change to the partner operations since the release before. Read the notes too: some changes to a rule do not show in the generated file. In v0.2.0 those are the 30 day limit on a match's age, and the field code `invalid_choice` in place of `enum`.
 
-Compare versions by the release tag, such as `v0.1.3`. Do not use `info.version` in the OpenAPI document: it does not change from release to release.
+Compare versions by the release tag, such as `v0.2.0`. Do not use `info.version` in the OpenAPI document: it does not change from release to release.
 
 ### Check that the changelog is genuine
 
 OPEN's release workflow signs `changelog.md` and `openapi.json`. To check a changelog, download `changelog.md` and `openapi.sigstore.json` from the release, install [cosign](https://github.com/sigstore/cosign), and run:
 
 ```bash
-cosign verify-blob-attestation --bundle openapi.sigstore.json --type slsaprovenance1 --certificate-identity https://github.com/openpickleball/backend/.github/workflows/release.yml@refs/tags/v0.1.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com changelog.md
+cosign verify-blob-attestation --bundle openapi.sigstore.json --type slsaprovenance1 --certificate-identity https://github.com/openpickleball/backend/.github/workflows/release.yml@refs/tags/v0.2.0 --certificate-oidc-issuer https://token.actions.githubusercontent.com changelog.md
 ```
 
 Put the release's own tag after `refs/tags/`. The command fails if the file is not the one the workflow signed. To check the OpenAPI document, name `openapi.json` at the end instead. This site runs the same check before it publishes a release in its [API reference](api/index.md).
 
 ## The full policy
 
-The policy and its reasons are in the backend's [decision record 0121](https://github.com/openpickleball/backend/blob/v0.1.3/docs/adr/0121-partner-api-versioning-and-deprecation.md).
+The policy and its reasons are in the backend's [decision record 0121](https://github.com/openpickleball/backend/blob/v0.2.0/docs/adr/0121-partner-api-versioning-and-deprecation.md).

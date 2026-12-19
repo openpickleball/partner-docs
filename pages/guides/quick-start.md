@@ -45,7 +45,7 @@ Make a folder, and download the sandbox's one file into it:
 
 ```bash
 mkdir -p ~/open-quick-start && cd ~/open-quick-start
-export OPEN_COMMIT=900b4e42dac80ddef51970463d56b07ecb76a9d1
+export OPEN_COMMIT=dc1670b9a0327cf0dbfb50b48cbe5aff02116d7b
 curl -fsS -o compose.yaml "https://raw.githubusercontent.com/openpickleball/backend/$OPEN_COMMIT/sandbox/compose.yaml"
 ```
 
@@ -151,6 +151,10 @@ OPEN hosts a card with a player's current rating and its reliability. You put it
 
 **The player must turn the card on.** It is off for everyone at first. A player who is 18 or older can turn on the public rating card in their OPEN privacy settings. For anyone else, and for a wrong code, the card says "Rating not available" and does not say why. So ask your players to turn it on.
 
+!!! note "The switch is coming to the OPEN app"
+
+    The OPEN app does not have this setting yet ([openpickleball/frontend#754](https://github.com/openpickleball/frontend/issues/754)). Until it does, expect a real player's card to say "Rating not available". You can build and test with the sandbox's player now.
+
 **Put it on the player's profile page in your app,** next to the name you already show. The card shows the player's OPEN Code and never a name.
 
 In the sandbox, `sandbox-player-1` has the card on. In your first terminal, make a page with that player's card:
@@ -200,10 +204,11 @@ If you cannot add a script, use an iframe. `theme` and `size` go in its address,
   height="390"
   style="border: 0"
   loading="lazy"
+  sandbox="allow-popups allow-popups-to-escape-sandbox"
 ></iframe>
 ```
 
-These heights fit each size:
+The `sandbox` line is optional. Its two permissions let the card's profile link open in a new tab. These heights fit each size:
 
 | Width | `compact` | `full` |
 | --- | --- | --- |
@@ -212,7 +217,7 @@ These heights fit each size:
 
 Do not make the iframe narrower than 320 with these heights. If a player's device uses larger text, the card needs more height, and the iframe scrolls.
 
-If your page has a Content Security Policy, add `https://api.openpb.org` to `script-src` and `frame-src`. The [rating card documentation](https://github.com/openpickleball/backend/blob/main/docs/partners/rating-card.md) has the widths and heights, the limits, and what to check when the card does not show.
+If your page has a Content Security Policy, add `https://api.openpb.org` to `script-src` and `frame-src`. The [rating card documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/rating-card.md) has the widths and heights, the limits, and what to check when the card does not show.
 
 ## Step 3: link a player's account
 
@@ -472,7 +477,7 @@ The values are made up, and the OPEN Codes belong to no record. A real event has
 
 If it prints `Refused`, read the reason. "The timestamp is too far from now." means your computer's clock and Docker's differ. Any other reason means the secret is wrong or was not copied whole. Fix it and start the receiver again, and OPEN sends the event again: one to two minutes after the first failed try, and later after each one that follows.
 
-If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/main/docs/partners/sandbox.md#receive-webhooks).
+If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/sandbox.md#receive-webhooks).
 
 After a failed try, OPEN sends nothing to that endpoint for a minute or two, and for longer after each failure in a row, up to 30 minutes. To go on at once, turn the endpoint off and on, then ask for a new test event:
 
@@ -495,7 +500,7 @@ In your real receiver:
 - **Do not rely on the order.** Events can arrive late or out of order. Compare `updated_at` with what you stored, or read the rating again.
 - **Show the new reliability with the new rating.** When `rating` is null, the player no longer has that rating, so stop showing it.
 
-In production, the URL must be https on port 443, and you get `rating.updated` only for players linked to your app. Test events exist only in the sandbox. The [webhook documentation](https://github.com/openpickleball/backend/blob/main/docs/partners/webhooks.md) has the match events, the retries, and how to change the secret.
+In production, the URL must be https on port 443, and you get `rating.updated` only for players linked to your app. Test events exist only in the sandbox. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md) has the match events, the retries, and how to change the secret.
 
 ## Go to production
 
