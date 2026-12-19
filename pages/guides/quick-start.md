@@ -203,7 +203,14 @@ If you cannot add a script, use an iframe. `theme` and `size` go in its address,
 ></iframe>
 ```
 
-This height fits `compact`. With `size=full`, use a height of 520 at this width.
+These heights fit each size:
+
+| Width | `compact` | `full` |
+| --- | --- | --- |
+| 500 | 390 | 520 |
+| 320, such as on a phone | 560 | 720 |
+
+Do not make the iframe narrower than 320 with these heights. If a player's device uses larger text, the card needs more height, and the iframe scrolls.
 
 If your page has a Content Security Policy, add `https://api.openpb.org` to `script-src` and `frame-src`. The [rating card documentation](https://github.com/openpickleball/backend/blob/main/docs/partners/rating-card.md) has the widths and heights, the limits, and what to check when the card does not show.
 
@@ -463,7 +470,7 @@ Within a few seconds the receiver prints `Verified: rating.updated` with the sam
 
 The values are made up, and the OPEN Codes belong to no record. A real event has the same fields without `test`.
 
-If it prints `Refused`, read the reason. "The timestamp is too far from now." means your computer's clock and Docker's differ. Any other reason means the secret is wrong or was not copied whole. Fix it and start the receiver again, and OPEN sends the event again in a minute or two.
+If it prints `Refused`, read the reason. "The timestamp is too far from now." means your computer's clock and Docker's differ. Any other reason means the secret is wrong or was not copied whole. Fix it and start the receiver again, and OPEN sends the event again: one to two minutes after the first failed try, and later after each one that follows.
 
 If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/main/docs/partners/sandbox.md#receive-webhooks).
 
