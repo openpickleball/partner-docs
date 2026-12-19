@@ -35,7 +35,7 @@ def api_pages(cfg: config.SiteConfig, docs: Path) -> None:
     if not cfg.releases:
         shutil.copyfile(TEMPLATES / "no-release.md", api / "index.md")
         return
-    binary = releases.verifier(cfg.verifier, ROOT / ".cache" / "cosign")
+    binary = releases.verifier(cfg.verifier, releases.VERIFIER_CACHE)
     for tag in cfg.releases:
         document = releases.fetch(tag, BUILD / "releases", binary)
         folder = api / tag

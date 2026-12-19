@@ -34,6 +34,9 @@ MAX_BYTES = 32 * 1024 * 1024
 # release document. The sha256 pin still decides what runs.
 VERIFIER_MAX_BYTES = 256 * 1024 * 1024
 TIMEOUT_SECONDS = 60
+# Not under .cache/: Zensical uses that folder too, and a clean build empties
+# it, so each build would download cosign again.
+VERIFIER_CACHE = Path(__file__).resolve().parent.parent / ".cosign"
 
 
 class ReleaseError(Exception):

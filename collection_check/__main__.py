@@ -82,7 +82,7 @@ REFERENCES = ("references/error-codes.md", "references/field-mapping.md")
 
 def check_openapi(pin: config.ReleasePin) -> int:
     site = site_config.load(ROOT / "site.toml")
-    binary = releases.verifier(site.verifier, ROOT / ".cache" / "cosign")
+    binary = releases.verifier(site.verifier, releases.VERIFIER_CACHE)
     document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
     requests = bru.collection(COLLECTION)
     problems = openapi.check(requests, document, openapi.environment_names(ENVIRONMENT))
@@ -133,7 +133,7 @@ def skill_problems(pin: config.ReleasePin, document: dict[str, Any] | None) -> l
 
 def check_skill(pin: config.ReleasePin) -> int:
     site = site_config.load(ROOT / "site.toml")
-    binary = releases.verifier(site.verifier, ROOT / ".cache" / "cosign")
+    binary = releases.verifier(site.verifier, releases.VERIFIER_CACHE)
     document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
     problems = skill_problems(pin, document)
     for problem in problems:
@@ -183,7 +183,7 @@ def check_pages(pin: config.ReleasePin) -> int:
     if missing:
         return 1
     site = site_config.load(ROOT / "site.toml")
-    binary = releases.verifier(site.verifier, ROOT / ".cache" / "cosign")
+    binary = releases.verifier(site.verifier, releases.VERIFIER_CACHE)
     document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
     downloaded = WORKDIR / "pages" / "settings.py"
     releases.download(pin.settings_url, downloaded)
