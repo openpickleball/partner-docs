@@ -18,6 +18,8 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 - [Match results CSV](match-results-csv.md): for organizers, how to fill in and upload a file of match results, with a template to download and how to fix a row that fails.
 - [Error codes](error-codes.md): every error code the partner operations and the token endpoint return, with whether a retry can succeed and what to do.
 - [API reference](api/index.md): every operation and schema of the OPEN API, one page per backend release, rendered from that release's OpenAPI document. The build checks each document's provenance before it publishes it.
+- [Interactive API docs](https://api.openpb.org/api/v1/docs): the reference the production API serves. Try it out sends only GET requests there. To try every operation, use the sandbox.
+- [OPEN for developers](https://dev.openpb.org/): how OPEN works inside, from its architecture to how a match becomes a rating.
 
 ## Working with OPEN
 
