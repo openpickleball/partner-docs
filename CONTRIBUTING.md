@@ -14,7 +14,7 @@ uv run pytest
 uv run python -m builder
 ```
 
-The last command builds the site into `site/`. It is also the command the host runs. Preview the result with `python -m http.server -d site`.
+The last command builds the site into `site/`. The host runs the same command with `--locked`: `uv run --locked python -m builder`. Preview the result with `python -m http.server -d site`.
 
 ## How the build works
 
