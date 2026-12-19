@@ -29,18 +29,18 @@ Voided is final. A voided match never comes back.
 
 - **A match for a verified Organizer's Event** is confirmed when OPEN records it. The Organizer stands behind the result.
 - **A match for an Organizer in its trial period** starts as `pending`. It counts once at least one player on each team confirms it, or an OPEN moderator releases it. Neither the Organizer nor your application can confirm it.
-- **A match with no Event** always starts as `pending`, and counts once at least one player on each team confirms it. Only applications approved to [submit matches directly](submission-format.md#matches-with-no-event) can send one.
+- **A match with no Event** starts as `pending` while your application is in its own trial period, and counts once at least one player on each team confirms it, or an OPEN moderator releases it. After the trial, most are confirmed when OPEN records them. The submission format says [which ones still wait for the players](submission-format.md#after-the-trial-period). Only applications approved to [submit matches directly](submission-format.md#matches-with-no-event) can send one.
 
-Every newly verified Organizer has a trial period. It is the same step for everyone and not a penalty.
+Every newly verified Organizer has a trial period, and so does every application newly approved to submit matches directly. It is the same step for everyone and not a penalty.
 
-If nobody confirms a pending match, OPEN can void it.
+If nobody confirms a pending match within 30 days of when OPEN recorded it, OPEN voids it. By then it is usually too old to send again: OPEN takes a match only [within 30 days](submission-format.md#how-old-a-match-may-be) of the day it was played.
 
 ## Duplicates
 
 The same match can reach OPEN from a player, an Organizer, and a platform. OPEN counts it once.
 
-- **An exact duplicate** has the same teams, date, and scores as a match OPEN already has. It is refused with 409 [`duplicate_match`](error-codes.md#409-conflict). There is one exception: if the players reported the match themselves and it is still pending, a single submission for an established Organizer's Event [confirms their match](submission-format.md#responses) instead.
-- **A near duplicate** has the same teams and date but other scores. It is recorded, and both matches are held: neither counts for now. The hold ends when the people behind both matches vouch for them, or when one of the two is voided. If nobody acts, OPEN can void the newer one.
+- **An exact duplicate** has the same teams, date, and scores as a match OPEN already has. It is refused with 409 [`duplicate_match`](error-codes.md#409-conflict). There is one exception: if the players reported the match themselves and it is still pending, a single submission for an established Organizer's Event, or with no Event after your application's trial, [confirms their match](submission-format.md#responses) instead.
+- **A near duplicate** has the same teams and date but other scores. It is recorded, and both matches are held: neither counts for now. The hold ends when the people behind both matches vouch for them, or when one of the two is voided. After your application's trial, you can [vouch for your match with no Event](submission-format.md#vouching-for-a-held-match). If nobody acts, OPEN can void the newer one.
 
 ## Disputes
 
@@ -48,9 +48,10 @@ Any player in a match can dispute it while it is pending or confirmed. It stops 
 
 - The player withdraws it.
 - For an established Organizer's Event, the Organizer settles it, unless the match was recorded during its trial period. Your application can also correct or void a match it submitted, and must give a [reason](submission-format.md#reasons).
-- Nobody settles it, and OPEN voids the match.
+- For a match with no Event, after your application's trial, you can void or correct it with a reason. You can never confirm it yourself.
+- Nobody settles it within 30 days, and OPEN voids the match.
 
-For an Organizer in its trial period, for a match recorded during it, and for a match with no Event, only the players can settle a dispute. Your correction or void gets 409 [`conflict`](error-codes.md#409-conflict).
+For an Organizer in its trial period, for a match recorded during it, and for a match with no Event while your application is in its trial, only the players can settle a dispute. Your correction or void gets 409 [`conflict`](error-codes.md#409-conflict).
 
 OPEN's moderators do not rule on single disputes. The people closest to the match do.
 
@@ -61,7 +62,7 @@ OPEN never edits or deletes a match.
 - **A correction** voids the old match and records a new one with its own OPEN Code. When your application made the correction, the old match's `correction` field names the new one.
 - **A void** keeps the match on record, and it no longer counts.
 
-You can correct or void only matches your application submitted, and only while it may still [act for that match](submission-format.md#who-may-change-a-match).
+You can correct or void only matches your application submitted, and only while it may still [act for that match](submission-format.md#who-may-change-a-match). During your application's trial, you cannot correct or void a match with no Event.
 
 ## What happens to ratings
 

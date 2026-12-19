@@ -18,7 +18,7 @@ Build and test first. You do not need approval, or an OPEN account, to run the s
 6. **Wait for the review.** OPEN emails the account that owns the application when it is approved.
 7. **Get access to Organizers**, if you submit matches. An Organizer's admin grants your application, using your `client_id`.
 
-The OPEN app has no screen for registration or for the production request yet. Until it does, you make both requests through the API.
+The OPEN app has no screen for registration or for the production request. You make both requests through the API.
 
 <!-- guides:start -->
 The integration guide has the requests for each step: [registering](guides/integration.md#9-register-your-application), [asking for production access](guides/integration.md#10-ask-for-production-access), and [getting access to Organizers](guides/integration.md#11-get-access-to-organizers-and-their-players).
@@ -33,7 +33,7 @@ The sandbox runs only on your own machine. Its credentials never work in product
 - A name for the application.
 - The Organizer that owns it, if one does. It must already be verified when you register, and you must be one of its admins. This decides [who approves](#who-approves) your application. Leave it out for a platform.
 - Its purpose: what it does with OPEN data or which matches it sends. Moderators read this.
-- The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `submitter` to send matches.
+- The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `results_only` to send matches and nothing more, or `submitter` for both.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
 - Redirect URIs, if you will use Log in with OPEN. Each must use https.
 - Your agreement to the [sharing rules](scopes.md#what-open-never-shares).
@@ -65,16 +65,19 @@ OPEN does not promise how long a review takes. The reviewers are volunteers.
 
 Production approval does not include these. Each needs production approval first.
 
-- **Log in with OPEN**, so players can link their account. One moderator approves it for an application an Organizer owns, and two for a platform. The OPEN app does not have the page where a player agrees yet (openpickleball/frontend#520), so no player can finish linking until it does, even after you are approved.
-- **Submitting matches with no Event.** Two different moderators approve it for every application. The [submission format](submission-format.md#matches-with-no-event) says what it allows.
+- **Log in with OPEN**, so players can link their account. One moderator approves it for an application an Organizer owns, and two for a platform.
+- **Submitting matches with no Event.** Two different moderators approve it for every application. Your application then starts in a trial period, when its matches wait for the players. The [submission format](submission-format.md#matches-with-no-event) says what it allows and how the trial ends.
 
-The API has no operation to ask for either one yet. Ask in [GitHub Discussions](https://github.com/openpickleball/.github/discussions), and give your `client_id`. Never post your client secret.
+The API has no operation to ask for either one yet. Give your `client_id` when you ask, and never post your client secret:
+
+- For Log in with OPEN, ask in [GitHub Discussions](https://github.com/openpickleball/.github/discussions).
+- To submit matches with no Event, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues). Say what your application does and which kinds of matches it would send.
 
 ## After the decision
 
 - **Approved.** You get an email, and your application can get tokens at once.
 - **Not approved.** The moderator records a reason. OPEN does not email you about it yet, and the API does not show the reason. Read your application with `GET /api/v1/me/partner-applications/{client_id}`: if `approved` is false and `production_requested_at` is null again, the request was closed. Ask about the reason in GitHub Discussions. You can fix the problem and ask for production access again.
-- **A wider Scope Set later.** Moving from `read_only` to `submitter` goes back to review. Your application keeps its current Scope Set while you wait.
+- **A wider Scope Set later.** Moving from `read_only` or `results_only` to `submitter` goes back to review. You cannot move between `read_only` and `results_only` directly: ask for `submitter`, and moderators can narrow it after they approve it. Your application keeps its current Scope Set while you wait.
 
 ## Suspension and revocation
 
@@ -83,4 +86,4 @@ A moderator can stop an application that is misused, or whose secret leaked.
 - **Suspension** can be undone.
 - **Revocation** is permanent. You would have to register a new application.
 
-Both end every token of the application at once, players' tokens included, and block new ones. Matches already recorded stay in OPEN.
+Both end every token of the application at once, players' tokens included, and block new ones. Confirmed matches stay in OPEN. A revocation also voids your matches with no Event that still wait for the players.

@@ -4,7 +4,7 @@ description: Take a platform, club system, or tournament tool from the sandbox t
 
 # Integration guide
 
-This guide takes your platform from its first token to production. Follow the steps in order. Steps 1 to 8 run against the [partner sandbox](sandbox.md) on your own machine, so you can try every request before you ask OPEN for anything.
+This guide takes your platform from its first token to production. Follow the steps in order. Steps 1 to 8 run against the [partner sandbox](sandbox.md) on your own machine, so you can try every request before you ask OPEN for anything. To see a rating, the rating card, account linking, and a webhook work first, follow the [quick start](quick-start.md), which takes about 15 minutes.
 
 !!! warning "Demonstration ratings only"
 
@@ -91,15 +91,17 @@ export TOKEN='<access token>'
 | Scope | What it allows | Operations |
 | --- | --- | --- |
 | `ratings:read` | Read OPEN ratings. | `GET /api/v1/partner/players/{code}/ratings`, `GET /api/v1/partner/players/{code}/rating-history`, `GET /api/v1/partner/ratings`, `POST /api/v1/partner/ratings/lookup` |
-| `matches:write` | Submit and change matches. | `POST /api/v1/partner/matches`, `PATCH` and `DELETE /api/v1/partner/matches/{code}`, `POST /api/v1/partner/matches/bulk`, `POST /api/v1/partner/matches/bulk/check`, `GET /api/v1/partner/organizers` |
-| `matches:read` | Read the matches your application submitted. | `GET /api/v1/partner/matches`, `GET /api/v1/partner/matches/{code}`, `GET /api/v1/partner/organizers` |
+| `matches:write` | Submit and change matches. | `POST /api/v1/partner/matches`, `PATCH` and `DELETE /api/v1/partner/matches/{code}`, `POST /api/v1/partner/matches/bulk`, `POST /api/v1/partner/matches/bulk/check`, `POST /api/v1/partner/matches/{code}/vouch`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
+| `matches:read` | Read the matches your application submitted. | `GET /api/v1/partner/matches`, `GET /api/v1/partner/matches/{code}`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
 | `profile:read` | Read the OPEN Code and profile link of a player who linked their account. Useful only in a player's token from Log in with OPEN: a client credentials token can hold it, but these operations answer it with 403 [`player_token_required`](../error-codes.md#403-forbidden). | `GET /api/v1/me`, `PUT /api/v1/me/platform-link` |
-| `webhooks:manage` | Set up and change webhooks. No operation uses it yet (see [Webhooks](#webhooks)). | None yet |
+| `eligibility:read` | Read the age and gender division of a player who linked their account and allowed it. Useful only in a player's token, like `profile:read`. | `GET /api/v1/me/eligibility` |
+| `webhooks:manage` | Set up and change webhooks (see [Webhooks](#webhooks)). | `GET` and `POST /api/v1/partner/webhooks`, `GET`, `PATCH`, and `DELETE /api/v1/partner/webhooks/{code}`, `POST /api/v1/partner/webhooks/{code}/rotate-secret`, `POST /api/v1/partner/webhooks/{code}/test` |
 
 An approved application holds one Scope Set:
 
 - `read_only`: `ratings:read` and `webhooks:manage`.
-- `submitter`: every scope.
+- `results_only`: `matches:write` and `matches:read`, to send results and nothing more. It gets no webhook events.
+- `submitter`: all six scopes above.
 
 There are no default scopes. A token request must name at least one scope, each once, and each in your application's Scope Set, or it gets [`invalid_scope`](../error-codes.md#token-endpoint-errors). A token never holds a scope your application has lost: if a moderator narrows the Scope Set, a request that needs the lost scope gets 403 [`insufficient_scope`](../error-codes.md#403-forbidden) at once, even with a token issued before.
 
@@ -174,7 +176,7 @@ A GET request line must fit in 8190 bytes. For long platform player IDs, send th
 
 ## 5. Submit one match
 
-Write the match in the [submission format](../submission-format.md). This doubles match names its players by platform player ID, through the sandbox Organizer's confirmed links. `played_on` must not be in the future and must fall within the Event's dates.
+Write the match in the [submission format](../submission-format.md). This doubles match names its players by platform player ID, through the sandbox Organizer's confirmed links. `played_on` must not be in the future, must fall within the Event's dates, and must be at most 30 days ago, counted in UTC days. So send matches as they are played, not when a long Event ends.
 
 ```bash
 cat > match.json <<EOF
@@ -205,6 +207,7 @@ A new match answers 201 with the stored match and its OPEN Code:
   "scoring_type": "side_out",
   "best_of": 3,
   "game_target": 11,
+  "match_type": "league",
   "team_a": [{"code": "P-7K3M-QX9H", "platform_player_id": "sandbox-player-1"}, {"code": "P-4N8D-2VQB", "platform_player_id": "sandbox-player-2"}],
   "...": "..."
 }
@@ -279,7 +282,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 }
 ```
 
-A check result is advisory. Between the check and the submission, another match can be recorded, the Organizer can be unverified or remove its grant, a link can be removed, or a player can delete their account. The bulk request's own answer is the one that counts.
+A check result is advisory. Between the check and the submission, another match can be recorded, the Organizer can be unverified or remove its grant, a link can be removed, a match can become too old, or a player can delete their account. The bulk request's own answer is the one that counts.
 
 ### Submit the batch
 
@@ -299,7 +302,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 - Each match is checked and recorded on its own. One failure never stops the others.
 - A match in `failed` is not stored by OPEN. Fix it and send it again.
-- If the answer is lost (a timeout or a server error), send the same batch again. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. No match is counted twice.
+- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. No match is counted twice.
 - A bulk request never confirms a match the players reported themselves: that item fails as `duplicate_match`. Send it on its own to confirm it.
 
 ### Read the statuses again
@@ -327,7 +330,7 @@ It answers 200. The token then gets 401 [`unauthorized`](../error-codes.md#401-u
 
 Steps 9 to 12 are for production. They need an OPEN account, and an OPEN moderator approves each application by hand.
 
-The OPEN app has no screen for registration yet: where registration happens is still to be decided (openpickleball/frontend#427). Until then, you register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints (documented at `/_allauth/openapi.html` on the API host) and send the session token they return in the `X-Session-Token` header.
+The OPEN app has no screen for registration. You register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints (documented at `/_allauth/openapi.html` on the API host) and send the session token they return in the `X-Session-Token` header.
 
 `POST /api/v1/me/partner-applications`, from an account whose login address is verified:
 
@@ -342,11 +345,11 @@ The OPEN app has no screen for registration yet: where registration happens is s
 }
 ```
 
-- `requested_scope_set`: `read_only` or `submitter` (see [Scopes](#scopes)).
+- `requested_scope_set`: `read_only`, `results_only`, or `submitter` (see [Scopes](#scopes)).
 - `security_contact_email`: where OPEN writes about a security problem with your application.
 - `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
-- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, gender division, or picture, and never shares a player whose data was removed or whose account is inactive.
+- `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, or picture, and never shares a player whose data was removed or whose account is inactive. It shares a player's age and gender division only when that player allowed it through Log in with OPEN.
 
 The 201 answer holds your `client_id` and your client secret. It is shown once: OPEN keeps only its hash. Store it now. An account may own 5 applications that are not revoked, by default.
 
@@ -354,7 +357,7 @@ A new application is unapproved (its `is_sandbox` is true): it gets no token any
 
 ## 10. Ask for production access
 
-`POST /api/v1/me/partner-applications/{client_id}/production-request` opens a request that OPEN moderators review. It needs two-factor authentication on your account. The body is optional: send `{"requested_scope_set": "submitter"}` to raise a `read_only` request.
+`POST /api/v1/me/partner-applications/{client_id}/production-request` opens a request that OPEN moderators review. It needs two-factor authentication on your account. The body is optional: send `{"requested_scope_set": "submitter"}` to raise a `read_only` or `results_only` request. You cannot move between those two directly: ask for `submitter`, and moderators can narrow it after they approve it.
 
 Moderators approve the requested Scope Set or a narrower one, and OPEN emails you when the application is approved. For approval, the application needs a purpose, a security contact, the sharing rules accepted, https redirect URIs only, an owner account that is active with two-factor authentication, and, if an Organizer owns it, an Organizer that is verified and that you still administer. A platform, owned by no Organizer, needs two different moderators to approve it.
 
@@ -364,7 +367,7 @@ The [sandbox check](sandbox.md#check-your-integration) report is advisory. You m
 
 ## 11. Get access to Organizers and their players
 
-Your application submits matches only for the Events of a verified Organizer that owns it or granted it access. To get a grant, give the Organizer's admin your `client_id`. The admin grants your application from the Organizer's side (`POST /api/v1/organizer/organizers/{code}/application-grants`), and can remove the grant at any time. Only an approved production application can be granted. The OPEN app has no screen for grants yet (openpickleball/frontend#519).
+Your application submits matches only for the Events of a verified Organizer that owns it or granted it access. To get a grant, give the Organizer's admin your `client_id`. The admin enters it in the OPEN app, on the Organizer's platforms page, and can remove the grant at any time. Only an approved production application can be granted.
 
 `GET /api/v1/partner/organizers` lists the Organizers your application acts for, by OPEN Code, with `relation` (`owner` or `grant`) and `verified`.
 
@@ -392,7 +395,7 @@ Every API error has one body, `ErrorResponse`, with `code`, `message`, and `erro
 | 403 `insufficient_scope` | The token lacks a scope this operation needs. | [403 Forbidden](../error-codes.md#403-forbidden) |
 | 403 `forbidden` | Your application may not submit for this Event. | [403 Forbidden](../error-codes.md#403-forbidden) |
 | 409 `duplicate_match` | The match, or its `external_id`, is already recorded. | [409 Conflict](../error-codes.md#409-conflict) |
-| 409 `conflict` | The match's status does not allow this change, such as a voided match. | [409 Conflict](../error-codes.md#409-conflict) |
+| 409 `conflict` | The match does not allow this change now, such as a voided match, or a match with no Event during your application's trial period. | [409 Conflict](../error-codes.md#409-conflict) |
 | 422 `validation_error` | The input is not valid. Each item in `errors` has a field code. | [Field codes](../error-codes.md#field-codes) |
 | 429 `throttled` | Too many requests. | [429 Too Many Requests](../error-codes.md#429-too-many-requests) |
 | `invalid_client`, `invalid_scope`, `unauthorized_client` | The token endpoint refused the request, in OAuth's error format. | [Token endpoint errors](../error-codes.md#token-endpoint-errors) |
@@ -411,7 +414,7 @@ A bulk request or check answers 200 and reports each refused match in `failed`, 
 OPEN has no idempotency header. Your `external_id` does the job:
 
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
-- So after a timeout or a server error, send the same request again. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded.
+- So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
 - Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
@@ -429,7 +432,7 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 
 ## Read-only integration
 
-A platform that only shows ratings asks for the `read_only` Scope Set: `ratings:read` (and `webhooks:manage`, for webhooks once they exist). It uses steps 2, 3, and 4, and the production steps 9 to 12.
+A platform that only shows ratings asks for the `read_only` Scope Set: `ratings:read` and `webhooks:manage`. It uses steps 2, 3, and 4, and the production steps 9 to 12.
 
 - It can read any player OPEN shares with partners by OPEN Code.
 - To look players up by platform player ID, it always names an Organizer that owns or granted it (`organizer`). That Organizer's confirmed links apply (step 11), and a player's own link from Log in with OPEN wins when there is one.
@@ -444,9 +447,9 @@ If your platform already sends matches to a standard external rating system, you
 | --- | --- | --- |
 | Your match ID | `external_id` | Unique per application. It makes retries safe. |
 | Event or league ID | `event` | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Required, unless OPEN approved your application to [submit matches directly](../submission-format.md#matches-with-no-event). |
-| Club or venue ID | `club` | Optional. A Club's OPEN Code, and the Club must have granted the Event's Organizer. |
+| Club or venue ID | `club` | Optional. A Club's OPEN Code, and the Club must have granted the Event's Organizer. On a match with no Event, the Club must have granted your application. |
 | Venue or court name | `location` | Optional. A place's name, never a street address. |
-| Match date | `played_on` | `YYYY-MM-DD`, with no time. |
+| Match date | `played_on` | `YYYY-MM-DD`, with no time. At most 30 days ago, so you cannot send older results. |
 | Singles or doubles | `format` | `singles` or `doubles`. |
 | Numbered player slots per team | `team_a`, `team_b` | A list per team: one player for singles, two for doubles. |
 | A player's ID on your platform | `{"platform_player_id": "..."}` | Counts only through a confirmed link (step 11). |
@@ -482,9 +485,18 @@ You can keep sending matches to your current system and send each one to OPEN as
 
 ## Webhooks
 
-Webhooks are not available yet. OPEN cannot notify your platform of an event today, and the `webhooks:manage` scope has no operation yet. They are tracked in openpickleball/backend#84 (registration), #85 (events), #86 (signed delivery), and #88 (test events in the sandbox). This section will describe registration, events, and signature verification once they exist.
+OPEN can tell your server about a change, so you do not have to keep asking. It sends a signed `POST` to a URL you register, and tries again for about a day if your server does not answer. You need a token with the `webhooks:manage` scope, which `read_only` and `submitter` hold.
 
-Until then, read your matches' status again with `GET /api/v1/partner/matches` (see [Read the statuses again](#read-the-statuses-again)).
+| Event | What it tells you | What else you need |
+| --- | --- | --- |
+| `rating.updated` | A linked player's singles or doubles rating changed. | `ratings:read`, and a confirmed link to the player: their own through Log in with OPEN, or one from an Organizer that owns or granted your application. |
+| `match.confirmed` | A match you submitted is confirmed. | `matches:read` |
+| `match.updated` | A match you submitted was corrected. | `matches:read` |
+| `match.deleted` | A match you submitted was voided. | `matches:read` |
+
+The [quick start](quick-start.md#step-4-receive-a-webhook) registers a URL, checks a signature, and gets a test event from the sandbox, with a receiver you can copy. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md) has the rules for the URL, every field of each event, the retries, and how to change the secret.
+
+Treat an event as a hint, not as your only source. Events can be lost if your server is down for long, and OPEN does not tell you when a match is disputed or held. So still read your matches' status again with `GET /api/v1/partner/matches` (see [Read the statuses again](#read-the-statuses-again)).
 
 ## Where to go next
 

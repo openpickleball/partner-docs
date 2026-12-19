@@ -18,6 +18,8 @@ Organizers can send match results to OPEN in one CSV file, with one row for each
 
 OPEN records the rows that pass, even when other rows fail. Fix the failed rows and upload the same file again: the rows already recorded show as duplicates and are not recorded twice.
 
+Upload each match within 30 days of the day it was played. OPEN cannot take it after that.
+
 ## Example
 
 This is the header, one doubles match, and one singles match from the template:
@@ -71,6 +73,7 @@ A standard external rating system's export uses the same 22 columns, so you can 
 
 - Enter dates as `2026-04-11`. `04/11/2026` fails. A spreadsheet program may change how your dates look when you open or save a CSV file, so check them before you upload.
 - The date cannot be in the future, and must fall within the Event's start and end dates.
+- The date cannot be more than 30 days before the day you upload the file, counted in UTC. This holds even when the Event is longer, so upload a long Event's results as it goes. The dates in the template and on this page are examples only.
 
 ### Scores
 
@@ -98,7 +101,7 @@ These apply to every match in the file:
 
 OPEN may also ask you to confirm your two-factor sign-in again before it takes the file.
 
-Upload your results within 30 days of the Event's end date. After that, OPEN refuses the file. The days are counted in UTC.
+Upload your results within 30 days of the day each match was played. OPEN fails an older row, and refuses the whole file when the Event ended more than 30 days ago. The days are counted in UTC.
 
 You can upload matches you played in yourself.
 
@@ -107,7 +110,7 @@ You can upload matches you played in yourself.
 Each match row gets one result:
 
 - **Recorded**: the match is in OPEN. The report gives its OPEN Code.
-- **Duplicate**: the same match is already in OPEN, or is waiting for players to confirm it. Nothing new is recorded.
+- **Duplicate**: the same match is already in OPEN, or is waiting for players to confirm it. Nothing new is recorded. A match played more than 30 days before the upload shows as failed instead (`too_old`), even when OPEN already has it.
 - **Failed**: the match was not recorded. The report gives the reasons and names the columns to look at.
 
 A recorded row can still have a warning:
@@ -131,6 +134,7 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | The same player is on both teams. | Correct the ID on the wrong team. | `player_on_both_teams` |
 | The date is not a real date in the form `YYYY-MM-DD`. | Enter it like `2026-04-11`. | `invalid_date` |
 | The date is in the future. | Enter the date the match was played. | `future_date` |
+| The match was played more than 30 days before you uploaded the file. | Check the date. If it is right, OPEN cannot take the match, unless an earlier upload already recorded it. | `too_old` |
 | The date is before the Event starts or after it ends. | Correct the date, or upload the match to the right Event. | `outside_event_dates` |
 | A score is not a whole number, such as `abc`, `+9`, or `9.5`. | Enter digits only. | `invalid_score` |
 | A score is below zero. | Enter the points the team scored. | `negative_score` |
@@ -183,4 +187,4 @@ The [submission format](submission-format.md#csv-columns) maps each column to it
 
 !!! note "License and source"
 
-    This page and the template are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. The page is adapted from the backend's [CSV results format](https://github.com/openpickleball/backend/blob/v0.1.3/docs/csv-format.md), and the template is copied from the same release.
+    This page and the template are licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. The page is adapted from the backend's [CSV results format](https://github.com/openpickleball/backend/blob/v0.2.0/docs/csv-format.md), and the template is copied from the same release.

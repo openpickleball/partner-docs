@@ -23,6 +23,12 @@ Report a vulnerability privately: email `security@openpb.org`. Never post it in 
 - Store each new refresh token before you use the access token that came with it. Never send an old refresh token again: OPEN treats that as theft and ends every token from that sign-in.
 - When a player unlinks on your platform, revoke their tokens. When OPEN refuses a player's refresh token, treat the player as unlinked and stop using their tokens.
 
+### Webhooks
+
+- Keep each endpoint's signing secret on your server, like the client secret. OPEN shows it only once.
+- Check the signature of every event, over the raw bytes you received, and refuse an old timestamp.
+- If a signing secret leaks, rotate it twice and use the second one. The first rotation alone keeps the old secret valid for a time.
+
 ### People
 
 - Keep your security contact working. It is where OPEN writes when something is wrong.
@@ -54,7 +60,7 @@ Then tell OPEN at `security@openpb.org`.
 - **Short-lived tokens.** An access token lasts one hour by default. A refresh token works once, and each refresh gives you a new one.
 - **An audit log.** Approvals, suspensions, changes to matches and ratings, and each time staff reveal a player's encrypted details are recorded. The database refuses to change or delete an entry.
 - **Signed releases.** From v0.1.2 on, each release's OpenAPI document is signed, and you can [check the signature](versioning.md#check-that-the-changelog-is-genuine).
-- **Little data shared.** Partners never get a player's name, email, age, gender division, or home city. [Scopes and data shared](scopes.md) lists every field you can get.
+- **Little data shared.** Partners never get a player's name, email, or home city. They get a player's age and gender division only when that player allows it. [Scopes and data shared](scopes.md) lists every field you can get.
 
 ## Report a vulnerability
 

@@ -31,8 +31,6 @@ from collection_check import skill
 
 JSON_TYPE = "application/json"
 PARTNER_AUTH = "PartnerAuth"
-# A scope an application can hold that no operation uses yet.
-UNUSED_SCOPES = frozenset({"webhooks:manage"})
 NOTHING = "Nothing"
 SETTINGS_FILE = "config/settings.py"
 # The settings the limits page must show.
@@ -231,12 +229,11 @@ def _check_scope_names(page: str, operations: dict[str, dict[str, Any]]) -> list
         for option in operation["security"]
         for scope in option.get(PARTNER_AUTH, [])
     }
-    expected = used | UNUSED_SCOPES
     problems += [
-        f"the scopes page lacks the scope `{scope}`" for scope in sorted(expected - set(found))
+        f"the scopes page lacks the scope `{scope}`" for scope in sorted(used - set(found))
     ]
     problems += [
-        f"no partner operation uses the scope `{scope}`" for scope in sorted(set(found) - expected)
+        f"no partner operation uses the scope `{scope}`" for scope in sorted(set(found) - used)
     ]
     return problems
 

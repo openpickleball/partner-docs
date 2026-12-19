@@ -32,6 +32,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 <!-- guides:start -->
 ## Guides
 
+- [Quick start](guides/quick-start.md): connect your app in about 15 minutes, on your own machine. Read a rating, show the rating card, link a player, and receive a webhook.
 - [Integration guide](guides/integration.md): go from the sandbox to production, with ratings reads, match submission, and the display rules.
 - [Account linking](guides/account-linking.md): let a player link their OPEN account to your platform with Log in with OPEN.
 - [Sandbox](guides/sandbox.md): run the OPEN backend on your own machine, with made-up data, to build and test.

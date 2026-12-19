@@ -9,9 +9,9 @@ How a typical platform's match data maps to OPEN's submission format, version 1:
 | Your match ID | `external_id` | yes | Unique per application, 1 to 128 characters. It makes a resend safe. Never reuse it for a different match. |
 | Event or league ID | `event` | no | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Always send it, unless OPEN approved your application to submit matches directly: without that approval, a match with no Event gets 403 `forbidden`. |
 | Kind of play, for a match with no Event | `match_type` | no | `tournament`, `league`, or `rec_verified`. Send it only for a match with no `event`, where it is needed. With an `event` it is refused. |
-| Club or venue ID | `club` | no | A Club's OPEN Code. The Club must have granted the Event's Organizer. |
+| Club or venue ID | `club` | no | A Club's OPEN Code. The Club must have granted the Event's Organizer or, for a match with no Event, your application. |
 | Venue or court name | `location` | no | A place's name, never a street address. |
-| Match date | `played_on` | yes | `YYYY-MM-DD`, with no time. Not in the future, and within the Event's dates when there is an Event. |
+| Match date | `played_on` | yes | `YYYY-MM-DD`, with no time. Not in the future, at most 30 days ago in UTC days, and within the Event's dates when there is an Event. |
 | Singles or doubles | `format` | yes | `singles` or `doubles`. |
 | Players of the first team | `team_a` | yes | A list: one player for singles, two for doubles. |
 | Players of the second team | `team_b` | yes | The same, for the other team. |

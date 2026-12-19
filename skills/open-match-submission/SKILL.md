@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.2.0"
-  api-release: "v0.1.3"
+  version: "0.3.0"
+  api-release: "v0.2.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.2.0, checked against OPEN API release v0.1.3.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.0, checked against OPEN API release v0.2.0.
 
 No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
 
@@ -30,6 +30,7 @@ Build and test against the local sandbox first (section 8). It needs no approval
 
 Also:
 
+- Send each match within 30 days of the day it was played, counted in UTC days. An older one fails with the field code `too_old`, with or without an Event, and also when OPEN already recorded it. So send a long Event's matches as they are played. The dates in this skill's examples are examples.
 - Branch on an error's `code`, never on its `message`. [Error codes](references/error-codes.md) lists the codes an integration meets, with whether a retry can succeed.
 - Keep the client secret on the server, read it from the environment or a secret store, and never log it or a token.
 - Use only made-up player data in tests and examples.
@@ -43,7 +44,7 @@ The [example league integration](https://github.com/openpickleball/partner-docs/
 Production needs an approved Partner Application: an OAuth2 confidential client with a `client_id` and a client secret.
 
 - An OPEN account with a verified login address registers the application with `POST /api/v1/me/partner-applications`. The answer shows the client secret once. Store it in a secret store.
-- Ask for the `submitter` Scope Set to submit matches. `read_only` reads ratings only.
+- Ask for the `results_only` Scope Set to submit matches and read them back, with `matches:write` and `matches:read`. Ask for `submitter` if the platform also reads ratings, looks up which IDs resolve (section 3), or uses webhooks. `read_only` cannot submit. An application cannot move between `read_only` and `results_only` directly: ask for `submitter`.
 - Ask for production access with `POST /api/v1/me/partner-applications/{client_id}/production-request`. OPEN moderators approve each application by hand. Until then, the application gets no token.
 - The application submits only for the Events of a verified Organizer that owns it or granted it access. `GET /api/v1/partner/organizers` lists them, with `relation` and `verified`.
 
@@ -51,7 +52,7 @@ These account steps are for a person, not for your platform's code. The sandbox'
 
 ## 2. Get an access token
 
-Use the client credentials grant at `/oauth/token/`, authenticated with HTTP Basic (`client_id:client_secret`). Name every scope you need. There is no default scope.
+Use the client credentials grant at `/oauth/token/`, authenticated with HTTP Basic (`client_id:client_secret`). Name every scope you need. There is no default scope. A `results_only` application leaves out `ratings:read`: asking for it fails with `invalid_scope`.
 
 ```http
 POST /oauth/token/ HTTP/1.1
@@ -86,7 +87,7 @@ A player in a match is an object with exactly one of `code`, the player's OPEN C
 - A member of the Event's verified Organizer links your ID to an OPEN player and confirms it. The link counts for that Organizer's Events only.
 - Or the player links their own OPEN account to your platform through Log in with OPEN.
 
-An ID with no confirmed link fails with the field code `unmapped_player`. To see which of your IDs resolve now, look them up with the Organizer's OPEN Code. It only reads, and takes up to 100 values:
+An ID with no confirmed link fails with the field code `unmapped_player`. To see which of your IDs resolve now, with a token that holds `ratings:read`, look them up with the Organizer's OPEN Code. It only reads, and takes up to 100 values:
 
 ```http
 POST /api/v1/partner/ratings/lookup HTTP/1.1
@@ -205,7 +206,7 @@ Content-Type: application/json
 - Store each `code` from `succeeded` with your match.
 - Keep each item in `failed` with its reasons (rule 4), and do not send it again unchanged (rule 2).
 - A bulk request never confirms a match the players reported themselves: that item fails with code `duplicate_match`, and its `errors` item is on field `match` with no `existing_code`. Send that match once on its own to `POST /api/v1/partner/matches`, which confirms it when it is one (an answer of 200). If that also answers 409 `duplicate_match`, it is a real duplicate: keep it as failed.
-- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. No match is counted twice.
+- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. No match is counted twice.
 - A bulk request counts once against the rate limit, however many matches it holds.
 
 ## 6. Read the statuses again
@@ -224,7 +225,7 @@ HTTP/1.1 200 OK
 The answer has `items`, a page of `SubmittedMatchOut`, newest first, and `count`, the number of matches that pass the filters. Each item has:
 
 - `code` and `external_id`.
-- `status`: `confirmed` for a match from a verified Organizer, `pending` while that Organizer is in its trial period, then `disputed` or `voided` when that happens.
+- `status`: `confirmed` for a match from a verified Organizer, `pending` while that Organizer is in its trial period, then `disputed` or `voided` when that happens. OPEN voids a match that stays `pending` for 30 days.
 - `held`: true while a possible duplicate holds the match from counting. Show it as not counting yet. Do not resend it.
 - `correction`: the OPEN Code of the match that corrected it, else null.
 
@@ -232,7 +233,7 @@ A voided match and its correction share an `external_id`, so 100 IDs can list mo
 
 ## 7. Correct or void a match
 
-OPEN never edits a match. A correction voids it and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players.
+OPEN never edits a match. A correction voids it and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players. A correction may always keep the match's date, however old.
 
 ```http
 PATCH /api/v1/partner/matches/M-4F7K-9QX2-HB3D HTTP/1.1
@@ -259,7 +260,7 @@ HTTP/1.1 204 No Content
 
 - A disputed match needs a `reason` in the body to be corrected or voided. Never name a player in it: it is kept in an audit log that cannot be erased. While the Event's Organizer is in its trial period, or for a match recorded during it, a disputed match gets 409 `conflict` instead: its players settle it.
 - A correction or a void is not repeatable. A retry gets 409 `conflict`: read the match to see its `status` and `correction`.
-- To move a match to another Event, void it and submit a new match with a new `external_id`.
+- To move a match to another Event, void it and submit a new match with a new `external_id`. The new one is refused when the match was played more than 30 days ago.
 
 ## 8. Build against the sandbox
 
@@ -269,7 +270,7 @@ The sandbox is the OPEN backend on your own machine, with made-up data and an ap
 - The `client_id` is `open-sandbox-client`. Setup prints its client secret, a published sandbox value. Read both from the environment, never from code.
 - Setup prints the Organizer's and the Event's OPEN Codes. They change after each reset: never hard-code them. The codes in this skill's examples are made up.
 - `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so a match that names it fails with the field code `unmapped_player`. A ratings lookup answers `found: false` for it. `sandbox-player-9` is 15, and is shared like an adult.
-- `played_on` must not be in the future and must fall within the Event's dates. In the sandbox, use today's date.
+- `played_on` must not be in the future, must fall within the Event's dates, and must be at most 30 days ago. In the sandbox, use today's date.
 - To see a 429 or an expired token sooner, start the sandbox with `API_PARTNER_THROTTLE_PER_MINUTE=4` or `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`.
 - The seed's own matches have external IDs that start with `sandbox-seed-`. Never give your matches that prefix.
 - `docker compose exec web python manage.py sandbox_check --client-id open-sandbox-client` reports whether your integration submitted its own matches, got a 409 `duplicate_match`, handled a 429, and renewed an expired token. Only a 409 from `POST /api/v1/partner/matches` or a correction counts, not a duplicate inside a bulk answer: submit one match twice to see it. The report is advisory.

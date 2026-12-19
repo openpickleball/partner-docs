@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -174,6 +175,7 @@ def test_every_guide_is_under_guides() -> None:
     nav = yaml.safe_load((ROOT / "mkdocs.yml").read_text())["nav"]
     held = set(pages.nav_paths(nav)) - set(pages.nav_paths(pages.drop_guides(nav)))
     assert held == {
+        "guides/quick-start.md",
         "guides/integration.md",
         "guides/account-linking.md",
         "guides/sandbox.md",
@@ -227,3 +229,10 @@ def test_the_guide_names_every_variable_the_example_reads() -> None:
     tip = guide[guide.index('!!! tip "See a whole integration run"') :]
     tip = tip[: tip.index("\n## ")]
     assert [name for name in sorted(names) if name not in tip] == []
+
+
+def test_the_quick_start_pins_the_release_the_site_is_checked_against() -> None:
+    """The page's commands use one commit, which must move with collection.toml."""
+    release = tomllib.loads((ROOT / "collection.toml").read_text())["release"]
+    page = (ROOT / "pages" / "guides" / "quick-start.md").read_text()
+    assert set(re.findall(r"\b[0-9a-f]{40}\b", page)) == {release["commit"]}

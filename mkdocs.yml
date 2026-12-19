@@ -45,6 +45,7 @@ nav:
       - How OPEN treats submitted matches: submitted-matches.md
       - Support and status: support.md
   - Guides:
+      - Quick start: guides/quick-start.md
       - Integration guide: guides/integration.md
       - Account linking: guides/account-linking.md
       - Sandbox: guides/sandbox.md

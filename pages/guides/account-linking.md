@@ -14,26 +14,20 @@ This guide covers the authorization request, PKCE, consent, the token exchange, 
 
 ## What linking gives you
 
-- **The player's OPEN Code**, from `GET /api/v1/me`, and the link to their public profile. Nothing else personal.
+- **The player's OPEN Code**, from `GET /api/v1/me`, and the link to their public profile.
+- **Their age and gender division, if you ask for them.** `GET /api/v1/me/eligibility` gives both to a platform that checks who may enter an event. The player must allow the `eligibility:read` scope.
 - **Your own player ID, linked by the player.** You record it once with `PUT /api/v1/me/platform-link`. Then matches and rating lookups that name the player by your `platform_player_id` find them for every Organizer your application acts for. The player's own link wins over an Organizer's link for the same ID.
-- **A token for that player.** It holds only `profile:read`, `ratings:read`, or both. It can never submit matches.
+- **A token for that player.** It holds only the scopes the player allowed: `profile:read`, `ratings:read`, and `eligibility:read`. It can never submit matches.
 
-## Status
+## Try it first
 
-!!! note "Not ready to try end to end yet"
-
-    The API side of Log in with OPEN is in place. Two pieces are missing:
-
-    - **The consent page.** The OPEN app does not have the page where a player agrees yet (openpickleball/frontend#520). Until it ships, a player cannot finish step 2 below.
-    - **The sandbox.** The [sandbox](sandbox.md) cannot run Log in with OPEN: its application has no linking approval and no redirect URI, and its made-up players cannot sign in.
-
-    This guide describes the flow as the API runs it today, so you can build against it now.
+You can run the whole flow on your own machine, with a made-up player. The [quick start](quick-start.md#step-3-link-a-players-account) has every command, and the [sandbox guide](sandbox.md#log-in-with-open) has the details.
 
 ## Before you start
 
 Your application needs all of these:
 
-1. **Production approval** ([integration guide, step 10](integration.md#10-ask-for-production-access)). Either Scope Set works. A `read_only` platform can link players too.
+1. **Production approval** ([integration guide, step 10](integration.md#10-ask-for-production-access)). Any Scope Set works. A `read_only` or `results_only` platform can link players too.
 2. **A confidential client.** Every application you register is one. Your server keeps the client secret, and every token request authenticates with it.
 3. **Exact https redirect URIs.** Register them in `redirect_uris` when you [register your application](integration.md#9-register-your-application). OPEN compares the `redirect_uri` you send with each registered one character for character. No pattern, no wildcard, no extra path or query. There is no API operation to change them later, so register every one you need.
 4. **The Log in with OPEN approval.** It is separate from production approval. OPEN moderators review it with the same bar: two different moderators for a platform, one for an application an Organizer owns. The owner account must be active with two-factor authentication, and an owning Organizer must be verified, with the owner still one of its admins. There is no API operation to ask for it yet. Until there is, ask as the [home page](../index.md#help-and-security) says.
@@ -84,7 +78,7 @@ https://app.openpb.org/oauth/authorize/?response_type=code&client_id=<client_id>
 | `response_type` | `code`. The only response type. |
 | `client_id` | Your application's `client_id`. |
 | `redirect_uri` | One of your registered redirect URIs, exactly as registered. Send it once. |
-| `scope` | `profile:read`, `ratings:read`, or both, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). No other scope is allowed. |
+| `scope` | One or more of `profile:read`, `ratings:read`, and `eligibility:read`, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). Ask for `eligibility:read` only if you check who may enter an event. No other scope is allowed. |
 | `state` | The state from step 1. |
 | `code_challenge` | The code challenge from step 1. |
 | `code_challenge_method` | `S256`. |
@@ -131,7 +125,7 @@ Some errors come back to your redirect URI with `error`, the `state` when you se
 | --- | --- |
 | `access_denied` | The player denied. OPEN never says more, and sends no description. |
 | `invalid_request` | A parameter is missing, repeated, or not valid: no PKCE challenge, a method other than `S256`, a challenge of the wrong shape, a state too long or with a control character, or a `grant_type` parameter. |
-| `invalid_scope` | No scope, a scope sent twice, or a scope other than `profile:read` and `ratings:read`. |
+| `invalid_scope` | No scope, a scope sent twice, or a scope other than `profile:read`, `ratings:read`, and `eligibility:read`. |
 | `unsupported_response_type` or `unauthorized_client` | A `response_type` other than `code`. |
 
 Other errors never reach your redirect URI. OPEN shows the player a page that says the link request is not valid, with status 400. This happens when:
@@ -163,7 +157,7 @@ Store both tokens on your server with the player's record. They are the player's
 
 The [token endpoint errors](../error-codes.md#token-endpoint-errors) you can get here:
 
-- `invalid_grant`: the code is expired, already used, issued to another application, or the verifier does not match, or the player's account is no longer active. Send the player through step 2 again.
+- `invalid_grant`: the code is expired, already used (a second exchange gets this even when the first one worked), issued to another application, or the verifier does not match, or the player's account is no longer active. Send the player through step 2 again.
 - `invalid_request`: a parameter is missing or not valid, such as no `code_verifier` or a different `redirect_uri`.
 - `invalid_client`: the client authentication failed.
 - `unauthorized_client`: your application may not get this token now, such as after the Log in with OPEN approval was withdrawn.
@@ -186,7 +180,9 @@ It needs `profile:read`. Keep the OPEN Code with the player's record on your pla
 - 403 [`insufficient_scope`](../error-codes.md#403-forbidden): the token does not hold `profile:read`, or your application no longer holds it, such as a player token from a sign-in that asked only for `ratings:read`, or a client credentials token of a `read_only` application.
 - 403 [`player_token_required`](../error-codes.md#403-forbidden): the token has no player (a client credentials token that holds `profile:read`), or OPEN no longer shares this player with partners. It never says which.
 
-With `ratings:read`, the player's token also reads ratings through the partner rating operations, as in [steps 3 and 4](integration.md#3-read-one-players-ratings) of the integration guide. Requests with player tokens count against your application's one API budget, like every other token of your application.
+With `ratings:read`, the player's token also reads ratings through the partner rating operations, as in [steps 3 and 4](integration.md#3-read-one-players-ratings) of the integration guide. With `eligibility:read`, `GET /api/v1/me/eligibility` answers the player's OPEN Code, their `age` in whole years, and their `gender_division` (`mens`, `womens`, or null when it is not known). The player's consent decides this, not their privacy settings in OPEN, and it covers players aged 13 to 17. A refresh never adds the scope: a player who linked before you asked for it must go through step 2 again. [Scopes and data shared](../scopes.md#age-and-gender-division) has the rules.
+
+Requests with player tokens count against your application's one API budget, like every other token of your application.
 
 ## 6. Record your own player ID
 
@@ -226,10 +222,12 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
 The answer has the same shape as in step 4, with a new access token and a new refresh token.
 
 - **Refresh tokens rotate.** Each refresh ends the old refresh token. Store the new one before you use the new access token.
-- **Never reuse a refresh token.** If an old refresh token comes back, OPEN treats it as stolen: it ends every token from that sign-in, and the refresh gets `invalid_grant`. The player must link again. If two of your servers may refresh the same player at once, let only one do it.
-- **Lifetime.** By default, a refresh token lasts 30 days after its access token expires. After that, send the player through step 2 again.
+- **Never reuse a refresh token.** If an old refresh token comes back, OPEN treats it as stolen: it ends every token from that sign-in, and the refresh gets `invalid_grant`. The player must link again. There is no grace period.
+- **Refresh one player from one place at a time.** Use a lock, or one worker for each player. Do not send a refresh again blindly after a network error: check the token you stored first.
+- **When two refreshes overlap.** If two of your requests send the same refresh token at the same moment, one gets new tokens and the other gets `invalid_grant`. Before you treat the player as unlinked, check whether another worker stored a newer refresh token, and use that one. If that one is refused too, your second request came after the first had finished. That counts as reuse and ended the sign-in, so send the player through step 2 again.
+- **Lifetime.** By default, a refresh token lasts 30 days after its access token expires. Each refresh gives a new token with a new 30 days, and there is no limit on the total. A player you have not refreshed for that long is signed out: send the player through step 2 again.
 - **Scopes.** A refresh keeps the scopes of the original sign-in, never more.
-- **Errors.** `invalid_grant` means the refresh token is expired, used, or revoked, issued to another application, or the player's account is no longer active. `unauthorized_client` means your application lost the Log in with OPEN approval, or is suspended or revoked. `invalid_scope` means the refresh named a scope twice, or your application no longer holds any of the original scopes. In each case, stop using this player's tokens.
+- **Errors.** [`invalid_grant`](../error-codes.md#token-endpoint-errors) means the refresh token is expired, used, or revoked, used by another request at the same moment, issued to another application, or the player's account is no longer active. `unauthorized_client` means your application lost the Log in with OPEN approval, or is suspended or revoked. `invalid_scope` means the refresh named a scope twice, or your application no longer holds any of the original scopes. Unless another worker stored a newer token, stop using this player's tokens.
 
 ## 8. Revoke the tokens
 
@@ -247,7 +245,7 @@ Revoking ends the tokens only. The player's link to your player ID and their rem
 
 ### When a player removes your application
 
-A player can remove your application from their linked apps in OPEN. Then, at once:
+A player can see and remove linked apps in the OPEN app, under Connected apps in their settings. Then, at once:
 
 - every access token of that player for your application gets 401 [`unauthorized`](../error-codes.md#401-unauthorized);
 - every refresh token of that player gets `invalid_grant`, and so does a code not yet exchanged;
@@ -268,5 +266,5 @@ Treat a 401 that a refresh cannot fix as an unlinked player. Offer Log in with O
 
 - [Integration guide](integration.md): client credentials, matches, rating reads, and production access.
 - [Error codes](../error-codes.md): every error, with whether to retry.
-- [API reference](../api/index.md): `GET /api/v1/me` and `PUT /api/v1/me/platform-link`, under "log in with open".
+- [API reference](../api/index.md): `GET /api/v1/me`, `GET /api/v1/me/eligibility`, and `PUT /api/v1/me/platform-link`, under "log in with open".
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a league program that names its players by platform player ID. It uses the client credentials grant only, but each ID it sends resolves through a player's own link from this guide just as through an Organizer's.
