@@ -36,6 +36,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 - [Integration guide](guides/integration.md): go from the sandbox to production, with ratings reads, match submission, and the display rules.
 - [Account linking](guides/account-linking.md): let a player link their OPEN account to your platform with Log in with OPEN.
 - [Sandbox](guides/sandbox.md): run the OPEN backend on your own machine, with made-up data, to build and test.
+- [Client libraries](guides/client-libraries.md): install a Python or TypeScript client that handles tokens, waiting, and errors for you.
 - [Agent skill](guides/agent-skill.md): install a skill that teaches an AI coding assistant to build match submission.
 
 <!-- guides:end -->
