@@ -179,6 +179,7 @@ def test_every_guide_is_under_guides() -> None:
         "guides/integration.md",
         "guides/account-linking.md",
         "guides/sandbox.md",
+        "guides/client-libraries.md",
         "guides/agent-skill.md",
     }
 

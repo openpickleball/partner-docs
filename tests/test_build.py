@@ -115,7 +115,8 @@ def test_build_with_the_guides_published(tmp_path: Path) -> None:
 
 
 GUIDE_LINKS = [
-    f"guides/{name}/" for name in ("integration", "account-linking", "sandbox", "agent-skill")
+    f"guides/{name}/"
+    for name in ("integration", "account-linking", "sandbox", "client-libraries", "agent-skill")
 ]
 
 
