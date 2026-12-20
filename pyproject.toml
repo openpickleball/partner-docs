@@ -8,8 +8,8 @@ requires-python = ">=3.13"
 dependencies = [
     "markdown==3.11.4",
     "pymdown-extensions==13.1.2",
-    "pyyaml==6.0.4",
-    "zensical==0.1.6",
+    "pyyaml==6.0.5",
+    "zensical==0.1.7",
 ]
 
 [tool.uv]
@@ -19,7 +19,7 @@ package = false
 dev = [
     "jsonschema==4.26.0",
     "pytest==9.2.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 
 [tool.pytest.ini_options]
