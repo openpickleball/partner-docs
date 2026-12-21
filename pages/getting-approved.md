@@ -4,7 +4,7 @@ description: How an application goes from the local sandbox to production, what 
 
 # Getting approved
 
-OPEN's moderators approve every application by hand before it can use the production API. Approval is free. This page says what they check and what happens after.
+OPEN's moderators approve every application by hand before it can use the production API. Approval is free. This page says what they check and what happens after. For what you, your players, and your organizers get, read [Why partner with OPEN](index.md#why-partner-with-open).
 
 Build and test first. You do not need approval, or an OPEN account, to run the sandbox on your own machine.
 

@@ -1,5 +1,5 @@
 ---
-description: What this site is for, the state of OPEN, and where to find the API reference.
+description: What this site is for, the state of OPEN, why to partner with it, and where to find the API reference.
 ---
 
 # OPEN for partners
@@ -11,6 +11,30 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 !!! warning "No OPEN rating is live"
 
     OPEN is in early development and publishes no ratings yet. Any rating the API serves is a demonstration rating. Do not show it to players as an OPEN rating.
+
+## Why partner with OPEN
+
+**For your platform**
+
+- **It is free.** Reading ratings and sending matches cost nothing, and the [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md) rules out paid tiers.
+- **You can check how it works.** The code is open source and the rating spec is published. No company owns OPEN.
+- **You can try it before you ask for anything.** The sandbox runs on your own machine, with no OPEN account and no approval.
+- **Changes come with notice.** Once OPEN approves the first partner application for production, the [versioning policy](versioning.md) promises at least six months before OPEN removes something you use. Security and privacy fixes are the exception.
+
+**For your players**
+
+- **Their matches count in one place.** Results from every platform that sends matches to OPEN go toward the same singles and doubles ratings.
+- **They can link their account.** With Log in with OPEN, which needs [its own approval](getting-approved.md#approvals-you-ask-for-separately), your app knows which OPEN player it is talking to and never matches people by name.
+- **Their personal details stay private.** OPEN never gives you a player's name, email, or city. You get their age and gender division only if they allow it. See [what OPEN never shares](scopes.md#what-open-never-shares).
+
+**For the organizers you serve**
+
+- **Less work after an event.** Your application can send an Organizer's results once the Organizer grants it access.
+- **The same match counts once.** OPEN [checks for duplicates](submitted-matches.md#duplicates) when a match also arrives from a player or another platform.
+
+No OPEN rating is live yet. Today you can build and test your integration, but you cannot show players a real OPEN rating.
+
+To start, read [Getting approved](getting-approved.md).
 
 ## What is here
 
