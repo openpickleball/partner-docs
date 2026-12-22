@@ -7,7 +7,7 @@ license = "CC-BY-4.0 AND Apache-2.0"
 requires-python = ">=3.13"
 dependencies = [
     "markdown==3.11.4",
-    "pymdown-extensions==13.1.2",
+    "pymdown-extensions==14.0",
     "pyyaml==6.0.5",
     "zensical==0.1.7",
 ]
