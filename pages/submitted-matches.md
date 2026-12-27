@@ -39,8 +39,12 @@ If nobody confirms a pending match within 30 days of when OPEN recorded it, OPEN
 
 The same match can reach OPEN from a player, an Organizer, and a platform. OPEN counts it once.
 
-- **An exact duplicate** has the same teams, date, and scores as a match OPEN already has. It is refused with 409 [`duplicate_match`](error-codes.md#409-conflict). There is one exception: if the players reported the match themselves and it is still pending, a single submission for an established Organizer's Event, or with no Event after your application's trial, [confirms their match](submission-format.md#responses) instead.
-- **A near duplicate** has the same teams and date but other scores. It is recorded, and both matches are held: neither counts for now. The hold ends when the people behind both matches vouch for them, or when one of the two is voided. After your application's trial, you can [vouch for your match with no Event](submission-format.md#vouching-for-a-held-match). If nobody acts, OPEN can void the newer one.
+- **Your own matches.** Your `external_id` says which match it is. Two matches with different IDs are two matches, and both count, even with the same teams, date, and scores. So always retry with the same `external_id`: a new one counts the match twice. The one exception is a disputed match: while it is disputed, no ID tells another match apart from it.
+- **Another sender sent the same match.** When an Organizer or another application already sent a match with the same teams, date, and scores, yours is refused with 409 [`duplicate_match`](error-codes.md#409-conflict).
+- **Another sender sent other scores.** With the same teams and date but other scores, your match is recorded, and both matches are held: neither counts for now. The hold ends when the people behind both matches vouch for them, when one sender has sent both matches, or when one of the two is voided. After your application's trial, you can [vouch for your match with no Event](submission-format.md#vouching-for-a-held-match). If nobody acts, OPEN can void the newer one.
+- **The players reported it too.** A player's report that the other team has not confirmed does not stop your match: yours is recorded beside it and counts. If the other team then confirms a report with the same scores, the two are one match, and only yours counts. If they confirm one with other scores, both are held. While your match would still wait for its players, in the Organizer's trial period or your application's, a report with the same scores makes it a 409 instead.
+
+The submission format has [every case](submission-format.md#two-matches-on-one-day), such as a report the players confirmed before you sent the match.
 
 ## Disputes
 

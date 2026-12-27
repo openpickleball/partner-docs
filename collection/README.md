@@ -23,11 +23,11 @@ It is a [Bruno](https://www.usebruno.com) collection, stored as plain `.bru` fil
 | 11 | Check a bulk batch | 7 |
 | 12 | Submit a bulk batch | 7 |
 | 13 | Read the batch statuses again | 7 |
-| 14 | Void the batch match (clean-up, so the collection can run again) | none |
+| 14 | Void the batch match (clean-up) | none |
 | 15 | Revoke the token | 8 |
 | 16 | Use the revoked token (401 `unauthorized`) | 8 |
 
-The token request keeps the token for every later request, and each request after it keeps the OPEN Codes the next ones need. Run them in order. Each request asserts the answer it expects, so a run also tells you whether the sandbox behaves as the guide says. Every external ID ends with a new suffix on each run, and request 14 voids the batch match, so you can run the whole collection again without a reset. A run that stopped part way can leave a match that makes the next run's match a duplicate: reset the sandbox then.
+The token request keeps the token for every later request, and each request after it keeps the OPEN Codes the next ones need. Run them in order. Each request asserts the answer it expects, so a run also tells you whether the sandbox behaves as the guide says. Every external ID ends with a new suffix on each run, so you can run the whole collection again without a reset. Request 14 voids the batch match, so a run does not leave it counting.
 
 ## Run it
 

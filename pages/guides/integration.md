@@ -273,6 +273,8 @@ A new match answers 201 with the stored match and its OPEN Code:
 
 `external_id` is your own ID for the match, unique per application. Send the same request again and it answers 409 [`duplicate_match`](../error-codes.md#409-conflict), with the earlier match's OPEN Code in `existing_code`. That is what makes a retry safe (see [Idempotency](#idempotency)).
 
+Give each match one `external_id`, store it before you send, and use it for every retry. Two matches with different IDs are two matches, and both count, even with the same teams, date, and scores. So a retry with a new ID counts the match twice.
+
 ## 6. Read, correct, and void your matches
 
 Set `MATCH` to the `code` from step 5.
@@ -360,8 +362,8 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 - Each match is checked and recorded on its own. One failure never stops the others.
 - A match in `failed` is not stored by OPEN. Fix it and send it again.
-- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. No match is counted twice.
-- A bulk request never confirms a match the players reported themselves: that item fails as `duplicate_match`. Send it on its own to confirm it.
+- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Keep each match's `external_id` as it was: with the same IDs, no match is counted twice.
+- A match the players also reported themselves is recorded beside their report, and yours counts. If yours would still wait for its players, because the Organizer is in its trial period, it fails as `duplicate_match` instead. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ### Read the statuses again
 
@@ -454,7 +456,7 @@ Every API error has one body, `ErrorResponse`, with `code`, `message`, and `erro
 | 401 `unauthorized` | The token is missing, expired, or revoked, or the application is not approved now. | [401 Unauthorized](../error-codes.md#401-unauthorized) |
 | 403 `insufficient_scope` | The token lacks a scope this operation needs. | [403 Forbidden](../error-codes.md#403-forbidden) |
 | 403 `forbidden` | Your application may not submit for this Event. | [403 Forbidden](../error-codes.md#403-forbidden) |
-| 409 `duplicate_match` | The match, or its `external_id`, is already recorded. | [409 Conflict](../error-codes.md#409-conflict) |
+| 409 `duplicate_match` | The `external_id` is already recorded, or another sender already sent the match. | [409 Conflict](../error-codes.md#409-conflict) |
 | 409 `conflict` | The match does not allow this change now, such as a voided match, or a match with no Event during your application's trial period. | [409 Conflict](../error-codes.md#409-conflict) |
 | 422 `validation_error` | The input is not valid. Each item in `errors` has a field code. | [Field codes](../error-codes.md#field-codes) |
 | 429 `throttled` | Too many requests. | [429 Too Many Requests](../error-codes.md#429-too-many-requests) |
@@ -475,6 +477,7 @@ OPEN has no idempotency header. Your `external_id` does the job:
 
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
 - So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
+- **A retry must use the same `external_id`.** OPEN reads a new one as another match and counts both, even with the same teams, date, and scores. That is how two real matches on one day both count. To fix a score, send a correction, never a new match.
 - Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
@@ -554,9 +557,9 @@ The submission format has no rating field: OPEN rates players from their matches
 
 You can keep sending matches to your current system and send each one to OPEN as well. Build OPEN's payload from the same match, with the map above.
 
-- Use the same match ID as your `external_id`, so a retry to OPEN is safe whatever happened on the other side.
+- Use the same match ID as your `external_id`, and never make a new one for a retry. Then a retry to OPEN is safe whatever happened on the other side.
 - Treat each system's answer on its own. A match OPEN refuses does not change what the other system did, and the reverse.
-- A match in OPEN's `failed` list is not stored. Keep it, fix the cause (often an unlinked player), and send it again. A resend never makes a copy of a match already saved.
+- A match in OPEN's `failed` list is not stored. Keep it, fix the cause (often an unlinked player), and send it again with the same `external_id`. Then a resend never makes a copy of a match already saved.
 - To send many matches at once, use the bulk check and the bulk request (step 7), up to 100 matches each.
 
 ## Webhooks

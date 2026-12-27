@@ -6,7 +6,7 @@ How a typical platform's match data maps to OPEN's submission format, version 1:
 
 | Your platform's data | OPEN field | Required | Notes |
 | --- | --- | --- | --- |
-| Your match ID | `external_id` | yes | Unique per application, 1 to 128 characters. It makes a resend safe. Never reuse it for a different match. |
+| Your match ID | `external_id` | yes | Unique per application, 1 to 128 characters. It makes a resend safe: use the same one for every retry, because a new one is another match and both count. Never reuse it for a different match. |
 | Event or league ID | `event` | no | The OPEN Code of an Event of a verified Organizer that owns or granted your application. Always send it, unless OPEN approved your application to submit matches directly: without that approval, a match with no Event gets 403 `forbidden`. |
 | Kind of play, for a match with no Event | `match_type` | no | `tournament`, `league`, or `rec_verified`. Send it only for a match with no `event`, where it is needed. With an `event` it is refused. |
 | Club or venue ID | `club` | no | A Club's OPEN Code. The Club must have granted the Event's Organizer or, for a match with no Event, your application. |

@@ -18,11 +18,11 @@ Build and test against the local sandbox first (section 8). It needs no approval
 ## Rules you must never break
 
 1. **Show reliability next to every rating.** Wherever the platform shows an OPEN rating, show its `reliability` (or `reliability_level`) next to it. Section 3 lists what each rating field means.
-2. **Never resend a failed `external_id` unchanged.** A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
+2. **Give each match one `external_id`, and never resend a failed one unchanged.** Store the ID before you send, and use it for every retry. Two IDs are two matches, and both count, even with the same teams, date, and scores: a retry with a new ID counts the match twice. A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
     - Its payload changed, such as a fixed score.
     - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player whose account is not active. Players aged 13 to 17 are shared like adults.
     - It failed with code `forbidden`, and its cause is fixed: the Event's Organizer now owns or granted your application and is verified (`GET /api/v1/partner/organizers` lists it with `verified: true`), and the match's Club, if it names one, allows that Organizer. Ask the Organizer when you cannot tell.
-    - A bulk request refused it as a possible match the players reported themselves (section 5).
+    - The players had confirmed their own report of it before you sent it, and another match of yours, with the same teams on the same day, is held. Once that other match is recorded, send the refused one once more. OPEN refuses it again, and that ends the hold.
 3. **A check result is advisory.** `POST /api/v1/partner/matches/bulk/check` records nothing. Only the bulk request's own answer says what OPEN recorded.
 4. **OPEN does not store a failed match.** Keep each failed match on the platform side with its `code`, `message`, and every item in `errors`, so an organizer can see why and fix it.
 5. **Honor `Retry-After` and never retry in a loop.** On a 429, wait the number of seconds in the `Retry-After` header, then send the same request once more. One wait per request in total, also across a resend after a 401: a second 429 stops the work and reports it. A missing or unreadable `Retry-After` stops without waiting. This holds for the token endpoint too.
@@ -183,7 +183,8 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 ```
 
-- 200 instead of 201 means the match was already in OPEN as a pending match the players reported themselves, with the same players, date, and scores, and your submission confirmed it. The answer is that match as OPEN stored it, with an empty `external_id`. Store its `code`: the reads by `external_id` never list it.
+- 200 instead of 201 is only for a repeat of an old submission, from a release before v0.3.0, that confirmed a match the players reported themselves. The answer is the players' match, with an empty `external_id`. Store its `code`: the reads by `external_id` never list it.
+- A match the players also reported themselves is recorded beside their report, and yours counts. While yours would still wait for its players, because the Organizer or your application is in its trial period, a report with the same scores makes it a 409 `duplicate_match` instead.
 - A refused match answers 422 `validation_error`, with one item per problem in `errors`, or 409 `duplicate_match`, with one item. A 403 `forbidden` has an empty `errors` and never says which rule refused the match: check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer.
 
 ### Many matches
@@ -212,8 +213,8 @@ Content-Type: application/json
 - Each match is checked and recorded on its own. One failure never stops the others.
 - Store each `code` from `succeeded` with your match.
 - Keep each item in `failed` with its reasons (rule 4), and do not send it again unchanged (rule 2).
-- A bulk request never confirms a match the players reported themselves: that item fails with code `duplicate_match`, and its `errors` item is on field `match` with no `existing_code`. Send that match once on its own to `POST /api/v1/partner/matches`, which confirms it when it is one (an answer of 200). If that also answers 409 `duplicate_match`, it is a real duplicate: keep it as failed.
-- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. No match is counted twice.
+- An item that fails with code `duplicate_match` and the field code `duplicate_match` repeats a match another sender already sent, or a match that is or was disputed. Keep it as failed (rule 2 has the one exception).
+- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. With the same IDs, no match is counted twice.
 - A bulk request counts once against the rate limit, however many matches it holds.
 
 ## 6. Read the statuses again
@@ -240,7 +241,7 @@ A voided match and its correction share an `external_id`, so 100 IDs can list mo
 
 ## 7. Correct or void a match
 
-OPEN never edits a match. A correction voids it and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players. A correction may always keep the match's date, however old.
+OPEN never edits a match. Fix a wrong score with a correction, never with a new match: both would count. A correction voids the match and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players. A correction may always keep the match's date, however old.
 
 ```http
 PATCH /api/v1/partner/matches/M-4F7K-9QX2-HB3D HTTP/1.1
