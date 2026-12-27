@@ -494,7 +494,7 @@ OPEN can tell your server about a change, so you do not have to keep asking. It 
 | `match.updated` | A match you submitted was corrected. | `matches:read` |
 | `match.deleted` | A match you submitted was voided. | `matches:read` |
 
-The [quick start](quick-start.md#step-4-receive-a-webhook) registers a URL, checks a signature, and gets a test event from the sandbox, with a receiver you can copy. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md) has the rules for the URL, every field of each event, the retries, and how to change the secret.
+The [quick start](quick-start.md#step-4-receive-a-webhook) registers a URL, checks a signature, and gets a test event from the sandbox, with a receiver you can copy. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/webhooks.md) has the rules for the URL, every field of each event, the retries, and how to change the secret.
 
 Treat an event as a hint, not as your only source. Events can be lost if your server is down for long, and OPEN does not tell you when a match is disputed or held. So still read your matches' status again with `GET /api/v1/partner/matches` (see [Read the statuses again](#read-the-statuses-again)).
 

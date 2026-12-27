@@ -408,7 +408,7 @@ Partners who already send matches to a standard external rating system will find
 
 An organizer's CSV upload fills the same fields. Each row becomes one match submission and goes through the same checks as an API submission. The CSV is a column layout for this format, not a second format. [Match results CSV](match-results-csv.md) explains the file for organizers, with a template to download.
 
-OPEN reads the 22 column layout that a standard external rating system's export uses. An organizer can upload the same file to both systems with no edits, as long as the player ID columns hold OPEN player IDs.
+OPEN reads the 22 column layout that a standard external rating system's export uses. An organizer can upload the same file to both systems with no edits, as long as the player ID columns hold OPEN player IDs. OPEN adds one optional column at the end, `matchNumber`. Leave it out of a file for another system.
 
 ### The columns
 
@@ -433,6 +433,7 @@ Every file has a header row and then one row per match. The columns come in this
 | 17, 18 | `teamAGame3`, `teamBGame3` | `games[2]` | No | Game 3. |
 | 19, 20 | `teamAGame4`, `teamBGame4` | `games[3]` | No | Game 4. |
 | 21, 22 | `teamAGame5`, `teamBGame5` | `games[4]` | No | Game 5. |
+| 23 | `matchNumber` | none: the Organizer's own number, which tells two matches on one day apart. An application uses `external_id` for that | No | A whole number from 1 to 999999. The whole column may be left out (see "Match numbers"). |
 
 `matchType` and `scoreType` are compared without regard to case or spaces around them, and must use only ASCII characters.
 
@@ -442,7 +443,7 @@ A CSV row has no `external_id`, no `club`, and no `bracket_label`. The file alwa
 
 ### The header
 
-- The header must be the first row that is not blank, with the 22 columns in the order above. Blank rows before it are skipped.
+- The header must be the first row that is not blank, with the 22 columns in the order above, and `matchNumber` after them if you use it. Blank rows before it are skipped.
 - Header names are compared without regard to case or spaces around them. They must use only ASCII characters.
 - Each player ID column header may have any letters, digits, or underscores between the slot and `Id`. For example `playerA1Id`, `playerA1ExternalId`, and `playerA1RatingId` are all accepted in column 6. So the header from another system's export works unchanged.
 - Empty cells after the last header column are ignored.
@@ -471,6 +472,25 @@ A CSV row has no `external_id`, no `club`, and no `bracket_label`. The file alwa
 - Both teams' cells of a played game must be filled.
 - A game is won at the game target by the win-by margin or more, or past the target by exactly the margin (for example 11-9, 11-4, or 13-11 with a target of 11 and win by 2). With a score cap, a game that reaches the cap ends there, won by 1 up to the margin (for example 15-14 or 15-13 with a target of 11 and a cap of 15). A score above the cap fails with `above_score_cap`, and a capped game the loser could not have reached (such as 15-12) fails with `capped_score_unreachable`.
 - With win by 1, a game past the target ends when one team leads by 1 (for example 11-10 or 12-11 with a target of 11). 13-11 fails with `played_past_target`.
+
+### Match numbers
+
+Two rows with the same teams, date, and scores are one match sent twice, and the second is reported as `duplicate`, unless each has its own `matchNumber`. Two rows of one file with different scores are two matches, with or without numbers.
+
+- A number belongs to one match of the same two teams on the same day. A row that takes a number already used there for other scores is a `duplicate` with the code `match_number_used`, and it is not added.
+- A row with a new number for scores that are already recorded is a `duplicate` when the file does not list the other match too.
+- Digits 0 to 9 only, from 1 to 999999. Leading zeros are dropped. Anything else, such as `1.0`, fails with `invalid_match_number`.
+- While a match is disputed, a number does not tell another row apart from it.
+
+[Match results CSV](match-results-csv.md#two-matches-on-one-day) has the rules for organizers.
+
+### Checking, listing, and voiding a file
+
+These operations are for a signed-in member of the Event's Organizer. A partner application's token cannot call them.
+
+- `POST /api/v1/organizer/events/{code}/results-files/preview` answers the report an upload would give now, and records nothing.
+- `GET /api/v1/organizer/events/{code}/results-files` lists the Event's files, newest first, with each file's status and counts.
+- `POST /api/v1/organizer/results-files/{code}/void` voids every match the file recorded. It needs a reason, works until 30 days after the Event's end date, and runs in the background. A `GET` on the same path shows how far it is.
 
 ### Values set once per upload
 
@@ -527,4 +547,6 @@ Each example starts from a valid doubles row and changes one thing.
 | Wrong date form | `2026/04/11` or `2026-02-30` | `invalid_date` | `date` |
 | Wrong team size for `matchType` | `D` with one player a side, or `S` with two | `team_size` | the ID columns of that team that hold a player (both of the team's ID columns when it has none) |
 | Event label too long | More than 200 characters | `too_long` | `event` |
-| Cells past the last column | A note in column 23 | `extra_columns` | none (the whole row) |
+| Bad match number | `matchNumber` is `1.0`, `0`, or `A` | `invalid_match_number` | `matchNumber` |
+| Match number used twice | The same `matchNumber` for two matches of the same teams and date, with different scores | `match_number_used` (the row is a `duplicate`) | `matchNumber` |
+| Cells past the last column | A note in a column with no header | `extra_columns` | none (the whole row) |

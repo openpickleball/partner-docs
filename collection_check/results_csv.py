@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import re
 from itertools import zip_longest
 
 from collection_check import skill
@@ -33,6 +34,9 @@ BACKEND_TABLE = "Problem"
 # The page must explain them too. not_won_by_two: _game_issue in
 # apps/matches/services.py, for a game such as 11-10 with a target of 11.
 CODES_BACKEND_TABLE_OMITS = frozenset({"not_won_by_two"})
+# One code, and a note in parentheses or none: `match_number_used` (the row
+# is a `duplicate`).
+CODE_CELL = re.compile(rf"{skill.BACKTICKED.pattern}(?: \([^()]*\))?")
 
 
 def _quoted(name: str | None) -> str:
@@ -106,7 +110,7 @@ def _codes(rows: list[dict[str, str]], name: str) -> tuple[set[str], list[str]]:
     codes: set[str] = set()
     problems: list[str] = []
     for number, row in enumerate(rows, start=1):
-        code = skill.BACKTICKED.fullmatch(row["Code"])
+        code = CODE_CELL.fullmatch(row["Code"])
         if code is None:
             problems.append(f"row {number} of {name} does not hold one code")
         else:

@@ -6,7 +6,7 @@ description: The request limits, page sizes, body size, and token lifetimes of t
 
 Each application can send 120 API requests a minute and 10,000 a day by default. Past a limit, OPEN answers 429 with a `Retry-After` header: wait that many seconds, then send the request again.
 
-The numbers on this page are the defaults of the backend release [v0.2.0](api/index.md). OPEN can change them without a new release, so build on `Retry-After` and the `expires_in` of each token, not on the numbers.
+The numbers on this page are the defaults of the backend release [v0.3.0](api/index.md). OPEN can change them without a new release, so build on `Retry-After` and the `expires_in` of each token, not on the numbers.
 
 ## Defaults
 

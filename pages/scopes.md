@@ -6,7 +6,7 @@ description: What each OAuth scope lets your application do, what every partner 
 
 A partner gets a player's OPEN Code, a link to their OPEN profile, their singles and doubles ratings, and the matches its own application submitted. It never gets a player's name, email, or home city. It gets a player's age and gender division only when that player allows it through Log in with OPEN.
 
-This page lists every operation a partner can call and every field it returns, for the backend release [v0.2.0](api/index.md).
+This page lists every operation a partner can call and every field it returns, for the backend release [v0.3.0](api/index.md).
 
 !!! warning "Demonstration ratings only"
 
@@ -16,7 +16,7 @@ This page lists every operation a partner can call and every field it returns, f
 
 | Scope | What it allows |
 | --- | --- |
-| `ratings:read` | Read the singles and doubles ratings, and the rating history, of any player OPEN shares with partners. |
+| `ratings:read` | Read the singles and doubles ratings, and the rating history, of any player OPEN shares with partners. Look up their peak ratings. Ask for rating cards for your registered websites. |
 | `matches:read` | Read the matches your application submitted, and list the Organizers it acts for and the Clubs that granted it. |
 | `matches:write` | Submit matches, check a batch before you submit it, correct and void your own matches, vouch for one held as a possible duplicate, and list the Organizers your application acts for and the Clubs that granted it. |
 | `profile:read` | Read the OPEN Code and profile link of a player who linked their account, and record your own ID for that player. It works only with a player's token from Log in with OPEN. |
@@ -43,7 +43,9 @@ When a player links their account with Log in with OPEN, your application gets a
 
 The player sees each scope you ask for and allows or refuses them together. A token never gains a scope later: to add one, send the player through Log in with OPEN again.
 
-With `ratings:read`, that token reads the ratings of any player OPEN shares with partners, as your own token does. It opens no extra data about the player who linked. Only `eligibility:read` does that: it adds their age and gender division.
+With `ratings:read`, that token reads the ratings of any player OPEN shares with partners, as your own token does. It opens no extra data about the player who linked. Only `eligibility:read` does that: it adds their age and gender division. It cannot ask for rating cards: `POST /api/v1/rating-cards` answers 403 [`forbidden`](error-codes.md#403-forbidden) to a player's token.
+
+A player who allows `ratings:read` also lets the websites you registered show their rating card. When they remove your application, their card stops showing a rating.
 
 <!-- guides:start -->
 The [integration guide](guides/integration.md#2-get-an-access-token) shows how to get a token, and the [account linking guide](guides/account-linking.md) covers Log in with OPEN.
@@ -57,8 +59,9 @@ Every operation here needs an access token. The "Returns" column names the objec
 | --- | --- | --- | --- |
 | `GET /api/v1/partner/players/{code}/ratings` | `ratings:read` | Reads one player's current ratings. | `PlayerRatingsOut` |
 | `GET /api/v1/partner/players/{code}/rating-history` | `ratings:read` | Lists the changes to one player's ratings, newest first. | `PagedPartnerRatingHistoryItemOut` |
-| `GET /api/v1/partner/ratings` | `ratings:read` | Looks up the ratings of many players. | `PartnerRatingsOut` |
+| `GET /api/v1/partner/ratings` | `ratings:read` | Looks up the ratings of many players, with their peak ratings if you ask. | `PartnerRatingsOut` |
 | `POST /api/v1/partner/ratings/lookup` | `ratings:read` | The same lookup, with the players in the body. It only reads. | `PartnerRatingsOut` |
+| `POST /api/v1/rating-cards` | `ratings:read` | Makes rating card addresses for many players, for your registered websites. A player's token cannot call it. | `RatingCardsOut` |
 | `GET /api/v1/partner/matches` | `matches:read` | Lists the matches your application submitted. | `PagedSubmittedMatchOut` |
 | `GET /api/v1/partner/matches/{code}` | `matches:read` | Reads one match your application submitted. | `SubmittedMatchOut` |
 | `POST /api/v1/partner/matches` | `matches:write` | Submits one match. | `SubmittedMatchOut` |
@@ -87,11 +90,19 @@ The [API reference](api/index.md) says what each field means. An error answer ha
 | Object | Fields |
 | --- | --- |
 | `PlayerRatingsOut` | `code`, `profile_url`, `demonstration`, `ratings` |
-| `RatingOut` | `rating`, `reliability`, `reliability_level`, `imported_reliability`, `provisional`, `established`, `official`, `demonstration`, `spec_version`, `updated_at`, `matches_played`, `last_played` |
+| `RatingOut` | `rating`, `reliability`, `reliability_level`, `reliability_path`, `provisional`, `established`, `official`, `demonstration`, `spec_version`, `updated_at`, `matches_played`, `last_played` |
+| `ReliabilityPathOut` | `assumed_match`, `connectivity_capped`, `engine_version`, `matches_needed_new_contacts`, `matches_needed_same_contacts`, `target`, `verified_matches_needed` |
+| `AssumedMatchOut` | `best_of`, `effective_weight`, `game_target`, `games_played`, `match_type`, `played_on` |
 | `PagedPartnerRatingHistoryItemOut` | `items`, `count` |
-| `PartnerRatingHistoryItemOut` | `rating_format`, `kind`, `rating`, `delta`, `reliability`, `reliability_level`, `imported_reliability`, `provisional`, `established`, `official`, `demonstration`, `spec_version`, `recorded_at` |
+| `PartnerRatingHistoryItemOut` | `rating_format`, `kind`, `rating`, `delta`, `reliability`, `reliability_level`, `provisional`, `established`, `official`, `demonstration`, `spec_version`, `recorded_at` |
 | `PartnerRatingsOut` | `demonstration`, `results` |
-| `PartnerRatingResultOut` | `player`, `platform_player_id`, `found`, `code`, `profile_url`, `ratings` |
+| `PartnerRatingResultOut` | `player`, `platform_player_id`, `found`, `code`, `profile_url`, `ratings`, `peak_ratings` |
+| `PartnerPeakRatingsOut` | `demonstration`, `minimum_reliability`, `peaks`, `replay`, `window_days`, `window_start` |
+| `PartnerFormatPeaksOut` | `lifetime_high`, `window_peak` |
+| `PartnerPeakRatingOut` | `demonstration`, `official`, `rating`, `reliability`, `spec_version` |
+| `ReplayProvenanceOut` | `as_of`, `config_fingerprint`, `config_version`, `engine_version`, `params_version`, `spec_version` |
+| `RatingCardsOut` | `cards`, `expires_at` |
+| `RatingCardOut` | `card`, `player`, `url` |
 | `PagedSubmittedMatchOut` | `items`, `count` |
 | `SubmittedMatchOut` | `code`, `external_id`, `status`, `held`, `event`, `club`, `played_on`, `location`, `format`, `scoring_type`, `best_of`, `game_target`, `win_by`, `score_cap`, `team_a`, `team_b`, `games`, `event_label`, `bracket_label`, `match_type`, `created_at`, `correction` |
 | `PlayerRefOut` | `code`, `platform_player_id` |
@@ -112,7 +123,7 @@ The [API reference](api/index.md) says what each field means. An error answer ha
 | `WebhookEndpointSecretOut` | `code`, `url`, `events`, `active`, `created_at`, `disabled_at`, `disabled_by_open`, `previous_secret_expires_at`, `secret` |
 | `WebhookTestEventOut` | `id`, `type`, `created_at` |
 
-A webhook event is not an answer to a request, so it is not in this table. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md#events) lists what each event holds. A rating event comes only for a player with a confirmed link to your application: their own through Log in with OPEN, or one from an Organizer that owns or granted it.
+A webhook event is not an answer to a request, so it is not in this table. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/webhooks.md#events) lists what each event holds. A rating event comes only for a player with a confirmed link to your application: their own through Log in with OPEN, or one from an Organizer that owns or granted it.
 
 ## Age and gender division
 

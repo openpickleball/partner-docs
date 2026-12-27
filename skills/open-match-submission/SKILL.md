@@ -4,12 +4,12 @@ description: Build an integration that submits pickleball match results to OPEN,
 license: Apache-2.0
 metadata:
   version: "0.3.1"
-  api-release: "v0.2.0"
+  api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.1, checked against OPEN API release v0.2.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.1, checked against OPEN API release v0.3.0.
 
 No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
 
@@ -105,22 +105,29 @@ Content-Type: application/json
  "results": [
   {"player": null, "platform_player_id": "sandbox-player-1", "found": true, "code": "P-7K3M-QX9H",
    "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H",
-   "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "reliability_level": "new", "imported_reliability": null,
+   "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "reliability_level": "new",
+                           "reliability_path": {"target": 60.0, "verified_matches_needed": 1, "matches_needed_new_contacts": 7,
+                                                "matches_needed_same_contacts": 10, "connectivity_capped": false,
+                                                "assumed_match": {"match_type": "league", "best_of": 3, "games_played": 3, "game_target": 11,
+                                                                  "effective_weight": 1.116, "played_on": "2026-01-15"},
+                                                "engine_version": "1.1.0"},
                            "provisional": false, "established": false, "spec_version": "1.0.0rc1", "demonstration": true,
-                           "official": true, "updated_at": "2026-01-15T18:00:00Z", "matches_played": 2, "last_played": "2026-01-15"}}},
-  {"player": null, "platform_player_id": "not-linked-player", "found": false, "code": null, "profile_url": null, "ratings": {}}]}
+                           "official": true, "updated_at": "2026-01-15T18:00:00Z", "matches_played": 2, "last_played": "2026-01-15"}},
+   "peak_ratings": null},
+  {"player": null, "platform_player_id": "not-linked-player", "found": false, "code": null, "profile_url": null, "ratings": {}, "peak_ratings": null}]}
 ```
 
 The results keep the request order. An ID that resolves comes back `found: true` with its OPEN Code and its ratings, `singles` and `doubles` only. `found: false` means no confirmed link, or a player OPEN does not share with partners. It never says which. [Field mapping](references/field-mapping.md) maps a typical platform's match data to the payload.
 
-The same lookup gives each player's ratings. Show each one with its reliability (rule 1):
+The same lookup gives each player's ratings, and their peak ratings when the body has `"include_peaks": true` (else `peak_ratings` is null). Show each one with its reliability (rule 1):
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
-- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
+- `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two official OPEN ratings. It does not make a rating live.
 - `demonstration`: true while OPEN publishes no ratings. Never show a demonstration rating to players as an OPEN rating.
+- `peak_ratings`: the player's highest singles and doubles ratings, each with its own `reliability`, which you show next to it too. `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
 
 Ratings update after a submission, not in it, so a lookup right after a submission can show the ratings from before it.
 

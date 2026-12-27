@@ -45,7 +45,7 @@ Make a folder, and download the sandbox's one file into it:
 
 ```bash
 mkdir -p ~/open-quick-start && cd ~/open-quick-start
-export OPEN_COMMIT=dc1670b9a0327cf0dbfb50b48cbe5aff02116d7b
+export OPEN_COMMIT=7e9f316fa469da9cfcbeab3807623c8663e985e9
 curl -fsS -o compose.yaml "https://raw.githubusercontent.com/openpickleball/backend/$OPEN_COMMIT/sandbox/compose.yaml"
 ```
 
@@ -443,7 +443,7 @@ The values are made up, and the OPEN Codes belong to no record. A real event has
 
 If it prints `Refused`, read the reason. "The timestamp is too far from now." means your computer's clock and Docker's differ. Any other reason means the secret is wrong or was not copied whole. Fix it and start the receiver again, and OPEN sends the event again: one to two minutes after the first failed try, and later after each one that follows.
 
-If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/sandbox.md#receive-webhooks).
+If nothing arrives, `docker compose logs worker` in your first terminal shows each try. On Linux, a `timeout` there often means that a firewall blocks port 9000 from Docker's networks. The sandbox documentation has [more to check](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/sandbox.md#receive-webhooks).
 
 After a failed try, OPEN sends nothing to that endpoint for a minute or two, and for longer after each failure in a row, up to 30 minutes. To go on at once, turn the endpoint off and on, then ask for a new test event:
 
@@ -466,7 +466,7 @@ In your real receiver:
 - **Do not rely on the order.** Events can arrive late or out of order. Compare `updated_at` with what you stored, or read the rating again.
 - **Show the new reliability with the new rating.** When `rating` is null, the player no longer has that rating, so stop showing it.
 
-In production, the URL must be https on port 443, and you get `rating.updated` only for players linked to your app. Test events exist only in the sandbox. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md) has the match events, the retries, and how to change the secret.
+In production, the URL must be https on port 443, and you get `rating.updated` only for players linked to your app. Test events exist only in the sandbox. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/webhooks.md) has the match events, the retries, and how to change the secret.
 
 ## Go to production
 

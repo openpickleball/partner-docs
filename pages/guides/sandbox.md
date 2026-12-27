@@ -9,7 +9,7 @@ The partner sandbox is the OPEN backend running on your own machine, with made-u
 ## What you need
 
 - Docker with Docker Compose v2.
-- The file [`sandbox/compose.yaml`](https://github.com/openpickleball/backend/blob/v0.2.0/sandbox/compose.yaml) from the OPEN backend repository. You do not need a clone of the repository or any Python tools: save that one file as `compose.yaml` in an empty folder.
+- The file [`sandbox/compose.yaml`](https://github.com/openpickleball/backend/blob/v0.3.0/sandbox/compose.yaml) from the OPEN backend repository. You do not need a clone of the repository or any Python tools: save that one file as `compose.yaml` in an empty folder.
 - For Log in with OPEN only: Node and pnpm, to run the OPEN app (see [Log in with OPEN](#log-in-with-open)). The app needs Node 26.
 - The name of a published backend image, `ghcr.io/openpickleball/backend:<commit>`. Images are tagged only with a full 40-character commit SHA, never a version. Use the commit of the latest release: on the backend repository's [Releases page](https://github.com/openpickleball/backend/releases), the latest `v*` release names the commit its tag points to. Without a browser, `git ls-remote --tags https://github.com/openpickleball/backend` lists each tag; use the SHA on the `v*` line ending in `^{}`, which is the commit itself. Use the full SHA, not the short one.
 
