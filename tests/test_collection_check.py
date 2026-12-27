@@ -559,13 +559,13 @@ WARNING example-league-4: failed, kept with its reasons: validation_error
 INFO OPEN answered 429: waiting 41 seconds as Retry-After asks.
 Ratings:
   sandbox-player-1 (P-7K3M-QX9H):
-    doubles 3.569 (provisional), reliability 13.8 (new) [demonstration rating]
+    doubles 3.569 (provisional), reliability 13.8 (new) [pilot rating]
 """
 RUN_2 = """INFO Got a new access token, valid for 60 seconds.
 WARNING example-league-4: not sent. It failed before and has not changed: validation_error
 Ratings:
   sandbox-player-1 (P-7K3M-QX9H):
-    doubles 3.569 (provisional), reliability 13.8 (new) [demonstration rating]
+    doubles 3.569 (provisional), reliability 13.8 (new) [pilot rating]
 """
 
 
@@ -650,6 +650,6 @@ def test_example_environment_holds_the_five_values() -> None:
 
 
 def test_example_any_rating_line_without_reliability_fails() -> None:
-    second = RUN_2 + "    singles 3.1 (provisional) [demonstration rating]\n"
+    second = RUN_2 + "    singles 3.1 (provisional) [pilot rating]\n"
     problems = example.check_runs(example_state(), RUN_1, second)
     assert problems == ["Run 2 printed a rating without its reliability: singles 3.1"]

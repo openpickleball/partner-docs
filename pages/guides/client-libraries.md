@@ -12,9 +12,9 @@ OPEN publishes a client for Python and one for TypeScript. Each gives your platf
 
 You do not need a client to use OPEN. Every step of the [integration guide](integration.md) works with any HTTP library.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
 !!! warning "The clients are behind the current release"
 
@@ -48,7 +48,7 @@ key, secret = os.environ["CLIENT_ID"], os.environ["CLIENT_SECRET"]
 client = OpenClient(client_id=key, client_secret=secret, scopes=["ratings:read"], base_url=url)
 player = get_partner_player_ratings.sync(os.environ["PLAYER"], client=client)
 for name, rating in player.ratings.additional_properties.items():
-    print(name, rating.rating, "reliability", rating.reliability, "(demonstration)")
+    print(name, rating.rating, "reliability", rating.reliability, "(pilot rating)")
 ```
 
 Each operation is a module with its operation ID as its name. The modules are in `openpickleball_client.api.partner`, and the three for a player's token (such as `get_linked_player`) are in `openpickleball_client.api.log_in_with_open`. `sync` returns the answer, and `asyncio` does the same for `await`.
@@ -85,7 +85,7 @@ const open = createOpenClient({ ...credentials, baseUrl: OPEN_BASE_URL });
 const params = { path: { code: PLAYER } };
 const { data } = await open.GET("/api/v1/partner/players/{code}/ratings", { params });
 for (const [format, rating] of Object.entries(data.ratings)) {
-  console.log(format, rating.rating, "reliability", rating.reliability, "(demonstration)");
+  console.log(format, rating.rating, "reliability", rating.reliability, "(pilot rating)");
 }
 ```
 

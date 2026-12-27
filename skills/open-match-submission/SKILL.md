@@ -11,7 +11,7 @@ metadata:
 
 This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.4.0, checked against OPEN API release v0.3.0.
 
-No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
+No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Never show one to players as an OPEN rating.
 
 Build and test against the local sandbox first (section 8). It needs no approval and no account.
 
@@ -126,7 +126,7 @@ The same lookup gives each player's ratings, and their peak ratings when the bod
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two official OPEN ratings. It does not make a rating live.
-- `demonstration`: true while OPEN publishes no ratings. Never show a demonstration rating to players as an OPEN rating.
+- `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Never show a pilot rating to players as an OPEN rating.
 - `peak_ratings`: the player's highest singles and doubles ratings, each with its own `reliability`, which you show next to it too. `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
 
 Ratings update after a submission, not in it, so a lookup right after a submission can show the ratings from before it.

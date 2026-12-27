@@ -8,9 +8,9 @@ Log in with OPEN lets a player link their OPEN account to your platform. The pla
 
 This guide covers the authorization request, PKCE, consent, the token exchange, confirming the player's OPEN Code, recording your own player ID, refresh, and revocation. Read the [integration guide](integration.md) first: it covers the client credentials grant, scopes, and errors, which this guide builds on.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
 ## What linking gives you
 

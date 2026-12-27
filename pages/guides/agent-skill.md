@@ -6,9 +6,9 @@ description: Install the OPEN match submission skill, so an AI coding assistant 
 
 Many platforms build their integration with an AI coding assistant. The OPEN match submission skill gives the assistant the [integration guide](integration.md)'s path in the right order, and the rules a platform must never break. It is a folder in the open [Agent Skills](https://agentskills.io/specification) format: `SKILL.md` and two reference files.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating. The skill tells the assistant never to show one to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change. The skill tells the assistant never to show one to players as an OPEN rating.
 
 ## What it covers
 

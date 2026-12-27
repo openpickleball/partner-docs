@@ -6,9 +6,9 @@ description: Connect your app to OPEN in about 15 minutes, on your own machine. 
 
 This quick start takes your app through its first four steps with OPEN. It runs against the [partner sandbox](sandbox.md), the OPEN backend on your own machine with made-up players, so you need nothing from OPEN to start. Every command you need is on this page. The links are for more detail only.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
 ## Show reliability next to every rating
 
@@ -212,7 +212,7 @@ cd ~/open-quick-start/card && python3 -m http.server 8081 --bind 127.0.0.1
 
 Open `http://localhost:8081` in a browser. Use exactly that address: on any other, `http://127.0.0.1:8081` included, the browser refuses to show the card. You see the card:
 
-![The OPEN rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Pilot rating.](images/rating-card.png){ width="500" }
+![The rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Pilot rating.](images/rating-card.png){ width="500" }
 
 The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3).
 

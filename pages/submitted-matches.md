@@ -8,9 +8,9 @@ A match from an established, verified Organizer counts as soon as OPEN records i
 
 The [submission format](submission-format.md) has the exact rules for each request.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. The ratings these matches produce today are demonstration ratings. Do not show them to players as OPEN ratings.
+    No OPEN rating is live. The ratings these matches produce today are pilot ratings: they are for testing and can change. Do not show them to players as OPEN ratings.
 
 ## Match statuses
 

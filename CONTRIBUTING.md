@@ -34,7 +34,7 @@ The last command builds the site into `site/`. The host runs the same command wi
 - Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".
 - Load nothing from another host: no web fonts, CDN scripts, or remote images. The site must load while every OPEN service is down.
 - Describe the pinned release: the backend release in `api.releases` and `collection.toml`. Never describe unreleased backend `main`. Check a rule against the code at that tag.
-- Keep the status notice: no OPEN rating is live, and any rating the API serves is a demonstration rating.
+- Keep the status notice: no OPEN rating is live, and any rating the API serves is a pilot rating: it is for testing and can change.
 
 ## Integration guides
 
