@@ -195,6 +195,12 @@ def test_an_error_row_without_one_code_fails() -> None:
     assert "row 2 of the page's row error table does not hold one code" in problems
 
 
+def test_a_backend_code_with_a_note_after_it_counts_as_that_code() -> None:
+    noted = FORMAT.replace("| `tie` |", "| `tie` (the row is a `duplicate`) |")
+    assert noted != FORMAT
+    assert online(backend_format=noted, reviewed=noted) == []
+
+
 def test_a_changed_format_document_fails() -> None:
     problems = online(backend_format=FORMAT + "\nA new rule.\n")
     assert len(problems) == 1
