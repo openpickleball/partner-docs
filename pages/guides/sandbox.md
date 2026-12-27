@@ -69,9 +69,9 @@ Save this as `index.html` in an empty folder, with the `card` value from the ans
 <open-rating-card card="<card value>"></open-rating-card>
 ```
 
-Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. The `card` value works for one hour. On your real website, your server asks for a new one each time it builds the page, and the access token never goes in the page: see the [quick start](quick-start.md#step-2-show-the-rating-card).
+Serve the folder with `python3 -m http.server 8081 --bind 127.0.0.1` and open `http://localhost:8081`. The `card` value works for one hour. On your real website, your server asks for a new one each time it builds the page, and the access token never goes in the page: see the [quick start](quick-start.md#step-2-show-the-rating-card).
 
-With the code of any other seeded player, the card says "Rating not available" until you link that player ([Log in with OPEN](#log-in-with-open)). On another address, `http://127.0.0.1:8081` included, the browser refuses to show the card. The card's profile link opens the OPEN app, so it works only while you run the app locally.
+With the code of any other seeded player, the card says "Rating not available" until you link that player with a sign-in that allows `ratings:read` ([Log in with OPEN](#log-in-with-open)). On another address, `http://127.0.0.1:8081` included, the browser refuses to show the card. The card's profile link opens the OPEN app, so it works only while you run the app locally.
 
 In production, every card says "Rating not available" until OPEN turns rating cards on.
 

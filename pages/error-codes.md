@@ -6,7 +6,7 @@ description: Every error code the OPEN API's partner operations and the token en
 
 !!! note "License and source"
 
-    This page is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. It is copied from the backend's [error code reference](https://github.com/openpickleball/backend/blob/main/docs/partners/error-codes.md). The backend generates that file from its code, and its CI fails when the file is out of date.
+    This page is part of the OPEN API specification and is licensed under [Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE), not the CC BY 4.0 of the site's other text. It is copied from the backend's [error code reference](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/error-codes.md). The backend generates that file from its code, and its CI fails when the file is out of date.
 
 Every error code a partner operation of the OPEN API and the token
 endpoint `/oauth/token/` can return, with what it means, whether sending

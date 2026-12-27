@@ -43,7 +43,7 @@ When a player links their account with Log in with OPEN, your application gets a
 
 The player sees each scope you ask for and allows or refuses them together. A token never gains a scope later: to add one, send the player through Log in with OPEN again.
 
-With `ratings:read`, that token reads the ratings of any player OPEN shares with partners, as your own token does. It opens no extra data about the player who linked. Only `eligibility:read` does that: it adds their age and gender division. It cannot ask for rating cards: `POST /api/v1/rating-cards` answers 403 [`forbidden`](error-codes.md#403-forbidden) to a player's token.
+With `ratings:read`, that token reads the ratings of any player OPEN shares with partners, as your own token does. It opens no extra data about the player who linked. Only `eligibility:read` does that: it adds their age and gender division. A player's token cannot ask for rating cards: `POST /api/v1/rating-cards` answers it with 403 [`forbidden`](error-codes.md#403-forbidden).
 
 A player who allows `ratings:read` also lets the websites you registered show their rating card. When they remove your application, their card stops showing a rating.
 

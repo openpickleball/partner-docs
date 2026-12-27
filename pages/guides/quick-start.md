@@ -223,6 +223,7 @@ On your real website:
 - **Ask for new cards each time you build the page.** A `card` value works for one hour. After that, the card says "Rating not available". One request takes up to 100 OPEN Codes.
 - **Ask from your server.** Never put your access token or client secret in a page. The `card` value is made to be seen there.
 - **Register your websites** as your application's `card_origins`, [when you register it or later](integration.md#9-register-your-application). Each must match the website's address exactly: `https://example.org` and `https://www.example.org` are two.
+- **You decide who can open the pages with a card.** A visitor needs no OPEN account to see it, and the card of a player aged 13 to 17 shows like an adult's. Tell players about the card in your own terms and privacy policy.
 - **Load the script from OPEN,** at `https://api.openpb.org/embed/v2/card.js`.
 
 The tag takes two more attributes:

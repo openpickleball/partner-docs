@@ -56,7 +56,13 @@ Nothing is deprecated today, so no answer carries these headers yet. Log them if
 
 ## The changelog
 
-Each release is on the backend's [releases page](https://github.com/openpickleball/backend/releases). From v0.1.3 on, it has release notes in plain language and a generated file, `changelog.md`, with every change to the partner operations since the release before. Read the notes too: some changes to a rule do not show in the generated file. In v0.3.0 those are two rules about [two matches on one day](submission-format.md#two-matches-on-one-day): two `external_id` values are two matches that both count, and a match is recorded beside a player's unconfirmed report instead of confirming it.
+Each release is on the backend's [releases page](https://github.com/openpickleball/backend/releases). From v0.1.3 on, it has release notes in plain language and a generated file, `changelog.md`, with every change to the partner operations since the release before. Read the notes too: some changes to a rule do not show in the generated file. In v0.3.0, these are among them:
+
+- Two `external_id` values are two matches, and both normally count, even with the same teams, date, and scores.
+- After the trial period, a match is normally recorded beside a player's unconfirmed report and counts, where it confirmed the report before. [Two matches on one day](submission-format.md#two-matches-on-one-day) has the full rules.
+- Webhook events are now version 2, without `imported_reliability`.
+- A page with the first rating card, `/embed/v1/card.js`, now always shows "Rating not available".
+- A player with only self-reported matches now stays below a reliability of 60.
 
 Compare versions by the release tag, such as `v0.3.0`. Do not use `info.version` in the OpenAPI document: it does not change from release to release.
 

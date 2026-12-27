@@ -4,7 +4,7 @@ description: Install OPEN's Python or TypeScript client, read a rating in the sa
 
 # Client libraries
 
-OPEN publishes a client for Python and one for TypeScript. Each gives your platform typed calls for every partner operation, and does three things you would otherwise write yourself:
+OPEN publishes a client for Python and one for TypeScript. Each gives your platform typed calls for every partner operation of the [API release it was built from](#versions), and does three things you would otherwise write yourself:
 
 - It gets an access token, uses it until shortly before it expires, and gets a new one once after a 401.
 - It waits `Retry-After` once after a 429.
@@ -16,9 +16,11 @@ You do not need a client to use OPEN. Every step of the [integration guide](inte
 
     No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
 
-!!! warning "The Python client cannot read ratings yet"
+!!! warning "The clients are behind the current release"
 
-    Version 0.2.0 of the Python client cannot read a rating from OPEN's current release, v0.3.0, in the sandbox or in production. The answer no longer has a field that this version expects, so each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." Until version 0.3.0 of the client is out, read ratings with any HTTP library, as in the [quick start](quick-start.md#step-1-read-a-rating). The TypeScript client can read them.
+    Neither client, at version 0.2.0, has `POST /api/v1/rating-cards` or the `include_peaks` option of release v0.3.0. Call those with any HTTP library.
+
+    Version 0.2.0 of the Python client also cannot read a rating from that release, in the sandbox or in production. The answer no longer has a field that this version expects, so each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." Until version 0.3.0 of the client is out, read ratings with any HTTP library, as in the [quick start](quick-start.md#step-1-read-a-rating). The TypeScript client can read them.
 
 ## Before you start
 

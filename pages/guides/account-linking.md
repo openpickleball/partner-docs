@@ -242,7 +242,10 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
 
 It answers 200. Revoking the refresh token also ends its access token. To end only an access token, send it with `token_type_hint=access_token`, as in [the integration guide's step 8](integration.md#8-revoke-a-token).
 
-Revoking ends the tokens only. The player's link to your player ID and their remembered consent stay. The player removes those in the OPEN app.
+Revoking ends the tokens only. The player's link to your player ID and their remembered consent stay, and so does their [rating card](quick-start.md#step-2-show-the-rating-card), which needs the consent and no token. So when a player unlinks on your platform, also:
+
+- stop asking for that player's card, and take it off your pages. A `card` value you already have works for up to an hour;
+- tell the player that removing your application in the OPEN app ends the consent, the link, and the card.
 
 ### When a player removes your application
 

@@ -18,7 +18,7 @@ Build and test against the local sandbox first (section 8). It needs no approval
 ## Rules you must never break
 
 1. **Show reliability next to every rating.** Wherever the platform shows an OPEN rating, show its `reliability` (or `reliability_level`) next to it. Section 3 lists what each rating field means.
-2. **Give each match one `external_id`, and never resend a failed one unchanged.** Store the ID before you send, and use it for every retry. Two IDs are two matches, and both count, even with the same teams, date, and scores: a retry with a new ID counts the match twice. A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
+2. **Give each match one `external_id`, and never resend a failed one unchanged.** Store the ID before you send, and use it for every retry. Two IDs are two matches, and both normally count, even with the same teams, date, and scores, so a retry with a new ID counts the match twice. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day). A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
     - Its payload changed, such as a fixed score.
     - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player whose account is not active. Players aged 13 to 17 are shared like adults.
     - It failed with code `forbidden`, and its cause is fixed: the Event's Organizer now owns or granted your application and is verified (`GET /api/v1/partner/organizers` lists it with `verified: true`), and the match's Club, if it names one, allows that Organizer. Ask the Organizer when you cannot tell.
@@ -119,7 +119,7 @@ Content-Type: application/json
 
 The results keep the request order. An ID that resolves comes back `found: true` with its OPEN Code and its ratings, `singles` and `doubles` only. `found: false` means no confirmed link, or a player OPEN does not share with partners. It never says which. [Field mapping](references/field-mapping.md) maps a typical platform's match data to the payload.
 
-The same lookup gives each player's ratings, and their peak ratings when the body has `"include_peaks": true` (else `peak_ratings` is null). Show each one with its reliability (rule 1):
+The same lookup gives each player's ratings, and their peak ratings when the body sets `include_peaks` to true (else `peak_ratings` is null). Show each one with its reliability (rule 1):
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
@@ -184,7 +184,7 @@ HTTP/1.1 201 Created
 ```
 
 - 200 instead of 201 is only for a repeat of an old submission, from a release before v0.3.0, that confirmed a match the players reported themselves. The answer is the players' match, with an empty `external_id`. Store its `code`: the reads by `external_id` never list it.
-- A match the players also reported themselves is recorded beside their report, and yours counts. While yours would still wait for its players, because the Organizer or your application is in its trial period, a report with the same scores makes it a 409 `duplicate_match` instead.
+- Read `status` and `held` in the answer to see whether the match counts now. After the trial period, a player's report that the other team has not confirmed normally does not stop your match: it is recorded beside the report and counts. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day) and [After the trial period](https://partner.openpb.org/submission-format/#after-the-trial-period).
 - A refused match answers 422 `validation_error`, with one item per problem in `errors`, or 409 `duplicate_match`, with one item. A 403 `forbidden` has an empty `errors` and never says which rule refused the match: check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer.
 
 ### Many matches
@@ -213,8 +213,9 @@ Content-Type: application/json
 - Each match is checked and recorded on its own. One failure never stops the others.
 - Store each `code` from `succeeded` with your match.
 - Keep each item in `failed` with its reasons (rule 4), and do not send it again unchanged (rule 2).
-- An item that fails with code `duplicate_match` and the field code `duplicate_match` repeats a match another sender already sent, or a match that is or was disputed. Keep it as failed (rule 2 has the one exception).
-- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. With the same IDs, no match is counted twice.
+- An item that fails with code `duplicate_match` and the field code `duplicate_match` repeats a match OPEN already has, such as one another sender sent ([full rules](https://partner.openpb.org/submission-format/#two-matches-on-one-day)). Keep it as failed, unless rule 2 says to send it once more.
+- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. With the same IDs, no match is recorded twice.
+- The answer has no `status` and no `held`. List the matches afterwards (section 6) to see whether each one counts.
 - A bulk request counts once against the rate limit, however many matches it holds.
 
 ## 6. Read the statuses again
@@ -233,7 +234,7 @@ HTTP/1.1 200 OK
 The answer has `items`, a page of `SubmittedMatchOut`, newest first, and `count`, the number of matches that pass the filters. Each item has:
 
 - `code` and `external_id`.
-- `status`: `confirmed` for a match from a verified Organizer, `pending` while that Organizer is in its trial period, then `disputed` or `voided` when that happens. OPEN voids a match that stays `pending` for 30 days.
+- `status`: `confirmed` for a match from a verified Organizer, `pending` while that Organizer is in its trial period (a match with no Event can be `pending` too), then `disputed` or `voided` when that happens. OPEN voids a match that stays `pending` for 30 days.
 - `held`: true while a possible duplicate holds the match from counting. Show it as not counting yet. Do not resend it.
 - `correction`: the OPEN Code of the match that corrected it, else null.
 
@@ -241,7 +242,7 @@ A voided match and its correction share an `external_id`, so 100 IDs can list mo
 
 ## 7. Correct or void a match
 
-OPEN never edits a match. Fix a wrong score with a correction, never with a new match: both would count. A correction voids the match and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players. A correction may always keep the match's date, however old.
+OPEN never edits a match. Fix a wrong score with a correction, never with a new match: both could count. A correction voids the match and records a new match with a new OPEN Code. The body is the match without `external_id`, `event`, and `club`. `played_on`, `format`, and `games` are required, and a team left out keeps its players. A correction may always keep the match's date, however old.
 
 ```http
 PATCH /api/v1/partner/matches/M-4F7K-9QX2-HB3D HTTP/1.1

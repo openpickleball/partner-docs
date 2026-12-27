@@ -230,7 +230,20 @@ Each player found then has `peak_ratings`. Without `include_peaks`, and for a pl
 - Show each peak with its own `reliability` next to it.
 - Peaks come from OPEN's full recalculation of every match (`replay`). A new match can take up to about a week to show in them.
 
-In the sandbox, `peaks` is empty for every seeded player, because they have too few matches. No OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
+When a player has no peak in singles or doubles, `replay` is null and `peaks` is empty. Every seeded player in the sandbox gets this answer, because they have too few matches:
+
+```json
+{
+  "demonstration": true,
+  "window_days": 365,
+  "window_start": "2025-12-08",
+  "minimum_reliability": 60.0,
+  "replay": null,
+  "peaks": {}
+}
+```
+
+No OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
 
 ## 5. Submit one match
 
@@ -273,7 +286,7 @@ A new match answers 201 with the stored match and its OPEN Code:
 
 `external_id` is your own ID for the match, unique per application. Send the same request again and it answers 409 [`duplicate_match`](../error-codes.md#409-conflict), with the earlier match's OPEN Code in `existing_code`. That is what makes a retry safe (see [Idempotency](#idempotency)).
 
-Give each match one `external_id`, store it before you send, and use it for every retry. Two matches with different IDs are two matches, and both count, even with the same teams, date, and scores. So a retry with a new ID counts the match twice.
+Give each match one `external_id`, store it before you send, and use it for every retry. Two IDs are two matches, and both normally count, even with the same teams, date, and scores. So a retry with a new ID counts the match twice. Read `status` and `held` in the answer to see whether a match counts now. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ## 6. Read, correct, and void your matches
 
@@ -362,8 +375,8 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 - Each match is checked and recorded on its own. One failure never stops the others.
 - A match in `failed` is not stored by OPEN. Fix it and send it again.
-- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Keep each match's `external_id` as it was: with the same IDs, no match is counted twice.
-- A match the players also reported themselves is recorded beside their report, and yours counts. If yours would still wait for its players, because the Organizer is in its trial period, it fails as `duplicate_match` instead. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
+- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Keep each match's `external_id` as it was, so that no match is recorded twice.
+- A player's report of the same match that the other team has not confirmed normally does not stop yours: it is recorded beside the report and counts. The answer to a bulk request has no `status` or `held`, so list the matches afterwards, as below. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ### Read the statuses again
 
@@ -477,7 +490,7 @@ OPEN has no idempotency header. Your `external_id` does the job:
 
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
 - So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
-- **A retry must use the same `external_id`.** OPEN reads a new one as another match and counts both, even with the same teams, date, and scores. That is how two real matches on one day both count. To fix a score, send a correction, never a new match.
+- **A retry must use the same `external_id`.** OPEN reads a new one as another match, and normally counts both, even with the same teams, date, and scores (see [Two matches on one day](../submission-format.md#two-matches-on-one-day)). To fix a score, send a correction, never a new match.
 - Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
