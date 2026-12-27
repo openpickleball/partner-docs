@@ -240,6 +240,32 @@ def test_the_quick_start_pins_the_release_the_site_is_checked_against() -> None:
     assert set(re.findall(r"\b[0-9a-f]{40}\b", page)) == {release["commit"]}
 
 
+# The old words for a pilot rating. The API field `demonstration` is allowed.
+OLD_WORDS = re.compile(r"demonstration\s+(?:rating|label)|[(\[]demonstration[)\]]", re.IGNORECASE)
+
+
+@pytest.mark.parametrize(
+    ("text", "old"),
+    [
+        ("Every rating is a demonstration rating.", True),
+        ("Demonstration ratings only", True),
+        ("a demonstration\nrating", True),
+        ("labeled with a demonstration label", True),
+        ("reliability 13.8 (demonstration)", True),
+        ("reliability 13.8 (new) [demonstration]", True),
+        ("reliability 13.8 (new) [demonstration rating]", True),
+        ("a pilot rating (`demonstration: true`)", False),
+        ("- `demonstration`: true for a pilot rating", False),
+        ("| `PartnerRatingsOut` | `demonstration`, `results` |", False),
+        ('{"demonstration": true, "ratings": {}}', False),
+        ("res.body.demonstration: eq true", False),
+        ("if rating.demonstration:", False),
+    ],
+)
+def test_the_old_words_are_told_from_the_api_field(text: str, old: bool) -> None:
+    assert bool(OLD_WORDS.search(text)) is old
+
+
 def test_a_rating_is_called_a_pilot_rating() -> None:
     """Readers see "pilot rating". Only the API field is named `demonstration`."""
     places = ["pages", "overrides", "skills", "collection", "examples/league-python"]
@@ -250,5 +276,4 @@ def test_a_rating_is_called_a_pilot_rating() -> None:
     ).stdout.decode()
     files = [name for name in listed.split("\0") if name]
     assert "pages/index.md" in files
-    old = re.compile(r"demonstration\s+rating|\(demonstration\)", re.IGNORECASE)
-    assert [n for n in files if old.search((ROOT / n).read_text(errors="ignore"))] == []
+    assert [n for n in files if OLD_WORDS.search((ROOT / n).read_text(errors="ignore"))] == []
