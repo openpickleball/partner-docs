@@ -112,7 +112,7 @@ The pages' sentences are not checked. Some numbers on the limits page are in sen
 
 An ADR can be amended later or differ from the code. The code at the tag wins. Some of these files hold thresholds that protect ratings, such as how long a trial period lasts or what marks a submission as unusual. Never copy one to a page.
 
-No check compares the guides' sentences or sample answers with the backend. The table above does not cover what a page says about a subject outside its row, such as the rating card. When a release changes a partner operation in `openapi.json` (its request, its answer, or its description), or a backend document that a page links or describes, search `pages/` and `skills/` for the subject, and update every place in the same pull request. Run a guide's changed steps against a sandbox of that release.
+No check compares the guides' sentences or sample answers with the backend. The table above does not cover what a page says about a subject outside its row, such as the rating card. When a release changes a partner operation in `openapi.json` (its request, its answer, or its description), or a backend document that a page links or describes, search `pages/`, `skills/`, `collection/`, and `examples/` for the subject, and update every place in the same pull request. Run a guide's changed steps against a sandbox of that release.
 
 ## Publishing an API release
 
