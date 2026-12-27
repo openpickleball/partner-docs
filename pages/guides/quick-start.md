@@ -20,7 +20,7 @@ OPEN's card does this for you. In your own screens, use what comes with every ra
 - `reliability_level`: the same in words, `new`, `building`, or `reliable`, if you want words instead of a number.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
-- `imported_reliability`: reliability carried from an external rating, when there is one. Show it apart from the OPEN-earned reliability.
+- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
 
 ## The steps
 

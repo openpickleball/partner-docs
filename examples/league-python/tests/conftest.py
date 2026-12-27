@@ -45,7 +45,6 @@ def rating(**changes: Any) -> dict[str, Any]:
         "rating": 3.569,
         "reliability": 13.8,
         "reliability_level": "new",
-        "imported_reliability": None,
         "provisional": False,
         "established": False,
         "demonstration": True,

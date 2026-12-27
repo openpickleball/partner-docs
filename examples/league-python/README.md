@@ -23,7 +23,7 @@ Each run:
 - **Failures are kept.** A match OPEN refuses is kept in the state file with OPEN's reasons: the code, the message, and each field error. The next run does not send it again while its payload is unchanged, and says so, unless it failed only for a missing link that is now confirmed.
 - **Idempotent recovery.** A match whose `external_id` OPEN already recorded (field code `duplicate_external_id`) is marked recorded, with the earlier match's OPEN Code from `existing_code`.
 - **At most 100.** Bulk bodies, lookups, and status reads send at most 100 values a request.
-- **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, labeled provisional when it is not established, with a note when it may change, with imported reliability apart, and with a demonstration label. A player OPEN does not find or share prints no rating.
+- **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, labeled provisional when it is not established, with a note when it may change, and with a demonstration label. A player OPEN does not find or share prints no rating.
 - **Credentials from the environment only.** Nothing is written to a file or a log except the outcome of each match.
 
 ## Run it

@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   api-release: "v0.2.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.0, checked against OPEN API release v0.2.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.1, checked against OPEN API release v0.2.0.
 
 No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
 
@@ -118,7 +118,7 @@ The same lookup gives each player's ratings. Show each one with its reliability 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
-- `imported_reliability`: reliability carried from an external rating, when there is one. Show it apart from the OPEN-earned reliability.
+- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
 - `official`: true for `singles` and `doubles`, the two official OPEN ratings. It does not make a rating live.
 - `demonstration`: true while OPEN publishes no ratings. Never show a demonstration rating to players as an OPEN rating.
 

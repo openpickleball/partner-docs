@@ -15,7 +15,6 @@ class Rating:
     established: bool
     provisional: bool
     demonstration: bool
-    imported_reliability: float | None = None
 
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Rating:
@@ -23,7 +22,6 @@ class Rating:
         for name in ("rating", "reliability", "reliability_level"):
             if data.get(name) is None:
                 raise ValueError(f"A rating without {name} cannot be shown.")
-        imported = data.get("imported_reliability")
         return cls(
             rating=float(data["rating"]),
             reliability=float(data["reliability"]),
@@ -31,5 +29,4 @@ class Rating:
             established=bool(data.get("established", False)),
             provisional=bool(data.get("provisional", True)),
             demonstration=bool(data.get("demonstration", True)),
-            imported_reliability=None if imported is None else float(imported),
         )
