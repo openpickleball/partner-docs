@@ -243,7 +243,7 @@ def test_the_quick_start_pins_the_release_the_site_is_checked_against() -> None:
 def test_a_rating_is_called_a_pilot_rating() -> None:
     """Readers see "pilot rating". Only the API field is named `demonstration`."""
     places = ["pages", "overrides", "skills", "collection", "examples/league-python"]
-    places += ["README.md", "CONTRIBUTING.md"]
+    places += ["README.md", "CONTRIBUTING.md", "CLAUDE.md"]
     # Only the files git tracks, so not a virtual environment.
     listed = subprocess.run(
         ["git", "ls-files", "-z", "--", *places], cwd=ROOT, check=True, capture_output=True

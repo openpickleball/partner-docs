@@ -37,7 +37,7 @@ cd examples/league-python && uv sync --locked && uv run ruff check . && uv run r
 2. **Do not name competing rating systems.** Say "standard external rating system".
 3. **Never publish an unverified API document.** The reference comes only from a backend release's `openapi.json`, checked with cosign against its attestation bundle, `openapi.sigstore.json`, signed by the backend's release workflow at that release's tag. Never copy the document from the backend's `main` branch.
 4. **The guides are published, with the owner's sign-off.** Changing `guides.publish` either way is a reviewed pull request with the owner's sign-off.
-5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a demonstration rating.
+5. **Keep the status notice.** No OPEN rating is live, and any rating the API serves is a pilot rating: it is for testing and can change.
 6. **Load nothing from another host.** The site must load while every OPEN service is down.
 7. **Charter limits.** Nothing that conflicts with the [mission charter](https://github.com/openpickleball/.github/blob/main/CHARTER.md).
 
