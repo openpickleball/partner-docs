@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.3.1, checked against OPEN API release v0.3.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.4.0, checked against OPEN API release v0.3.0.
 
 No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Never show one to players as an OPEN rating.
 

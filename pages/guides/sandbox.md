@@ -188,12 +188,13 @@ The sandbox sends webhook events, and it can send them to a receiver on your own
 
 ## Same behavior as production
 
-The sandbox runs the production code with the production defaults: the same throttles, token lifetime, error codes, and idempotency rules. Production's scheduled tasks run too, as long as the sandbox is on, and they can change matches, your own included. A match held as a possible duplicate of an earlier confirmed match is voided after 14 days, and a disputed match, such as the seeded one, after 30 days. A match that only waits for its players, such as each match your application sends here during its trial, is voided by the first daily run (03:00 UTC) after 30 days from when OPEN recorded it, and you get `match.deleted`. About once a week they also recalculate the ratings, which can send you `rating.updated` events. Four things differ:
+The sandbox runs the production code with the production defaults: the same throttles, token lifetime, error codes, and idempotency rules. Production's scheduled tasks run too, as long as the sandbox is on, and they can change matches, your own included. A match held as a possible duplicate of an earlier confirmed match is voided after 14 days, and a disputed match, such as the seeded one, after 30 days. A match that only waits for its players, such as each match your application sends here during its trial, is voided by the first daily run (03:00 UTC) after 30 days from when OPEN recorded it, and you get `match.deleted`. About once a week they also recalculate the ratings, which can send you `rating.updated` events. Five things differ:
 
 - the data;
 - the approval: the sandbox application is approved with every scope, to submit matches directly, and for Log in with OPEN, with no review;
 - the API reference pages, whose Try it out sends every method in the sandbox and only GET requests on production;
-- webhooks: only the sandbox sends test events, and only the sandbox takes `http://host.docker.internal:<port>` as a webhook URL.
+- webhooks: only the sandbox sends test events, and only the sandbox takes `http://host.docker.internal:<port>` as a webhook URL;
+- rating cards: they are on in the sandbox, and off in production until OPEN turns them on. Only the sandbox takes a card website that is not https, such as `http://localhost:8081`.
 
 Emails print to the worker's log (`docker compose logs worker`).
 
