@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -237,3 +238,17 @@ def test_the_quick_start_pins_the_release_the_site_is_checked_against() -> None:
     release = tomllib.loads((ROOT / "collection.toml").read_text())["release"]
     page = (ROOT / "pages" / "guides" / "quick-start.md").read_text()
     assert set(re.findall(r"\b[0-9a-f]{40}\b", page)) == {release["commit"]}
+
+
+def test_a_rating_is_called_a_pilot_rating() -> None:
+    """Readers see "pilot rating". Only the API field is named `demonstration`."""
+    places = ["pages", "overrides", "skills", "collection", "examples/league-python"]
+    places += ["README.md", "CONTRIBUTING.md"]
+    # Only the files git tracks, so not a virtual environment.
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--", *places], cwd=ROOT, check=True, capture_output=True
+    ).stdout.decode()
+    files = [name for name in listed.split("\0") if name]
+    assert "pages/index.md" in files
+    old = re.compile(r"demonstration\s+rating|\(demonstration\)", re.IGNORECASE)
+    assert [n for n in files if old.search((ROOT / n).read_text(errors="ignore"))] == []
