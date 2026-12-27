@@ -145,7 +145,7 @@ No partner operation returns any of these, with any scope:
 
 You accept these sharing rules when you register your application.
 
-OPEN also keeps doubles category stats (mixed, men's, and women's) out of partner answers. A category stat would reveal a player's gender division without their consent. You get `singles` and `doubles` only, which are the two official OPEN ratings.
+OPEN also keeps doubles category stats (mixed, men's, and women's) out of partner answers. A category stat would reveal a player's gender division without their consent. You get `singles` and `doubles` only, the two formats that OPEN's official ratings will use.
 
 ## Which players OPEN shares
 

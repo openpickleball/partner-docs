@@ -503,7 +503,7 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
 - `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
-- `official`: true for `singles` and `doubles`, the two official OPEN ratings. Partner reads return only these two.
+- `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live. Partner reads return only these two.
 - `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Do not show a pilot rating to players as an OPEN rating.
 
 OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) shows the reliability for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on.

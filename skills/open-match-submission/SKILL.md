@@ -125,7 +125,7 @@ The same lookup gives each player's ratings, and their peak ratings when the bod
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
-- `official`: true for `singles` and `doubles`, the two official OPEN ratings. It does not make a rating live.
+- `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live.
 - `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Never show a pilot rating to players as an OPEN rating.
 - `peak_ratings`: the player's highest singles and doubles ratings, each with its own `reliability`, which you show next to it too. `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
 
