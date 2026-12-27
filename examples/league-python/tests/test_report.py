@@ -31,12 +31,6 @@ def test_a_provisional_update_says_it_may_change() -> None:
     assert "may change" not in line(provisional=False)
 
 
-def test_imported_reliability_is_shown_apart() -> None:
-    text = line(imported_reliability=40.0)
-    assert "reliability 13.8 (new)" in text
-    assert "imported reliability 40.0, shown apart" in text
-
-
 def test_a_demonstration_rating_says_so() -> None:
     assert "demonstration rating" in line(demonstration=True)
     assert "demonstration" not in line(demonstration=False)

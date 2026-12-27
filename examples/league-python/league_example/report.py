@@ -31,8 +31,6 @@ def rating_line(format_name: str, rating: Rating) -> str:
     )
     if rating.provisional:
         text += ", may change at the next full replay"
-    if rating.imported_reliability is not None:
-        text += f"; imported reliability {rating.imported_reliability}, shown apart"
     if rating.demonstration:
         text += " [demonstration rating]"
     return text
