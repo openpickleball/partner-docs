@@ -162,43 +162,77 @@ To read up to 100 players in one request, see [Look up ratings for many players]
 
 ## Step 2: show the rating card
 
-OPEN hosts a card with a player's current rating and its reliability. You put it on a page with one script and one tag. It needs no token and no account.
+OPEN hosts a card with a player's current rating and its reliability. Your server asks OPEN for the card, and your page shows it with one script and one tag. The card shows the player's OPEN Code and never a name.
 
-!!! warning "Use the card in the sandbox only for now"
+A card shows a rating only for a player who linked your app with OPEN and allowed `ratings:read`, and only on the websites your app registered. In the sandbox, `sandbox-player-1` starts linked to your app, and the one registered website is `http://localhost:8081`.
 
-    OPEN is changing how the card works. A player's card will work only on a site or app that the player has connected to OPEN, and connecting is how the player agrees to it. The way you add the card to a page can change too, so do not put today's card on your real site. To show a rating in your own screens, read it with the request in [step 1](#step-1-read-a-rating) and show its reliability next to it.
+!!! note "Cards are off in production for now"
 
-The card shows the player's OPEN Code and never a name.
+    In production, every card says "Rating not available" until OPEN turns rating cards on. You can build and test yours in the sandbox now.
 
-In the sandbox, `sandbox-player-1` has the card on. In your first terminal, make a page with that player's card:
+**Ask for the card.** Your token from before step 1 holds the scope it needs, `ratings:read`. In your first terminal:
 
 ```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"players\": [\"$PLAYER\"]}" \
+  "$OPEN_BASE_URL/api/v1/rating-cards"
+```
+
+```json
+{
+  "expires_at": "2026-12-13T10:00:00Z",
+  "cards": [
+    {
+      "player": "P-7K3M-QX9H",
+      "card": "<card value>",
+      "url": "http://localhost:8000/embed/v2/cards/<card value>"
+    }
+  ]
+}
+```
+
+**Make a page** with the `card` value:
+
+```bash
+CARD='<card value>'
 mkdir -p card
 cat > card/index.html <<EOF
 <!doctype html>
-<script src="http://localhost:8000/embed/v1/card.js" async></script>
-<open-rating-card open-id="$PLAYER"></open-rating-card>
+<script src="http://localhost:8000/embed/v2/card.js" async></script>
+<open-rating-card card="$CARD"></open-rating-card>
 EOF
 ```
 
-In a second terminal, serve it:
+**Serve it** in a second terminal:
 
 ```bash
 cd ~/open-quick-start/card && python3 -m http.server 8081 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8081` in a browser. You see the card:
+Open `http://localhost:8081` in a browser. Use exactly that address: on any other, `http://127.0.0.1:8081` included, the browser refuses to show the card. You see the card:
 
-![The OPEN rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Demonstration.](images/rating-card.png){ width="500" }
+![The OPEN rating card of a made-up player: their OPEN Code, a Doubles and a Singles rating, the reliability of each, and the label Pilot rating.](images/rating-card.png){ width="500" }
 
-The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3). To see "Rating not available", put the OPEN Code of `sandbox-player-2` in `card/index.html` and load the page again. Then stop the server with Ctrl+C.
+The card always has a place for Doubles, rated or not. Singles shows only when the player has a Singles rating. The card's profile link opens the OPEN app, so in the sandbox it works only while that app runs (step 3).
 
-The tag takes two attributes:
+To see "Rating not available", ask for the card of `sandbox-player-2`, who has not linked your app, and put that `card` value in `card/index.html`. OPEN's answer looks the same for every OPEN Code, so it never tells you who linked your app. Then stop the server with Ctrl+C.
+
+On your real website:
+
+- **Ask for new cards each time you build the page.** A `card` value works for one hour. After that, the card says "Rating not available". One request takes up to 100 OPEN Codes.
+- **Ask from your server.** Never put your access token or client secret in a page. The `card` value is made to be seen there.
+- **Register your websites** as your application's `card_origins`, [when you register it or later](integration.md#9-register-your-application). Each must match the website's address exactly: `https://example.org` and `https://www.example.org` are two.
+- **Load the script from OPEN,** at `https://api.openpb.org/embed/v2/card.js`.
+
+The tag takes two more attributes:
 
 | Attribute | Values | Default |
 | --- | --- | --- |
 | `theme` | `auto` (the visitor's light or dark setting), `light`, or `dark` | `auto` |
 | `size` | `compact`, or `full`, which dates each rating and adds two lines of explanation | `compact` |
+
+The backend's [rating card page](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/rating-card.md) covers the card's size, a page with a Content Security Policy, an iframe in place of the script, and what to check when a card does not show.
 
 ## Step 3: link a player's account
 
@@ -486,9 +520,8 @@ In production, the URL must be https on port 443, and you get `rating.updated` o
 
 1. [Register your application](integration.md#9-register-your-application). The `read_only` Scope Set is enough for everything on this page.
 2. [Ask for production access](integration.md#10-ask-for-production-access). A new application gets no token until OPEN approves it.
-3. For step 3, also ask for the [Log in with OPEN approval](account-linking.md#before-you-start).
-
-The rating card is for the sandbox only for now, as [step 2](#step-2-show-the-rating-card) says.
+3. For steps 2 and 3, also ask for the [Log in with OPEN approval](account-linking.md#before-you-start). A rating card shows only for players who linked your app.
+4. For step 2, register your websites as `card_origins`. Cards say "Rating not available" in production until OPEN turns them on, as [step 2](#step-2-show-the-rating-card) says.
 
 ## Clean up
 

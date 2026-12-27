@@ -40,7 +40,7 @@ A bulk request or a bulk check counts as one request, however many matches it ho
 
 Registering a webhook endpoint, or changing its URL, makes OPEN check the URL. These checks have the lower limit in the table, beside the API budget.
 
-The rating card spends none of your budget: each visitor's browser loads it.
+Asking for rating cards with `POST /api/v1/rating-cards` counts as one request to the API, however many players it names. Loading a card spends none of your budget: each visitor's browser loads it, and the two limits in the table count for that visitor's IP address. Past them, the card says "Rating not available".
 
 The windows are fixed: each minute, and each day from midnight UTC. A budget comes back in full when the next window starts.
 
@@ -54,6 +54,8 @@ The windows are fixed: each minute, and each day from midnight UTC. A budget com
 | `GET /api/v1/partner/matches` | Matches on one page (`limit`) | 20 | 100 |
 | `GET /api/v1/partner/clubs` | Clubs on one page (`limit`) | 20 | 100 |
 | `GET /api/v1/partner/players/{code}/rating-history` | Changes on one page (`limit`) | 20 | 100 |
+
+`POST /api/v1/rating-cards` takes 1 to 100 OPEN Codes, repeats counted. Each `card` value it answers works for one hour.
 
 `GET /api/v1/partner/ratings` takes as many players as the `POST` lookup. The `external_id` filter of the match list takes up to 100 IDs.
 

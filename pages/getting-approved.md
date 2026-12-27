@@ -36,9 +36,10 @@ The sandbox runs only on your own machine. Its credentials never work in product
 - The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `results_only` to send matches and nothing more, or `submitter` for both.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
 - Redirect URIs, if you will use Log in with OPEN. Each must use https.
+- The websites that will show OPEN's rating cards, if any, as `card_origins`: at most 10 exact https origins, such as `https://www.example.org`, with no path. In production, every card says "Rating not available" until OPEN turns rating cards on.
 - Your agreement to the [sharing rules](scopes.md#what-open-never-shares).
 
-Check these before you register. The API has no operation to change them later, except to ask for a wider Scope Set.
+Check these before you register. Later, the API lets you change only `card_origins`, with `PUT /api/v1/me/partner-applications/{client_id}/card-origins`, and ask for a wider Scope Set. A change to `card_origins` needs two-factor authentication and no review.
 
 ## What reviewers check
 
@@ -65,7 +66,7 @@ OPEN does not promise how long a review takes. The reviewers are volunteers.
 
 Production approval does not include these. Each needs production approval first.
 
-- **Log in with OPEN**, so players can link their account. One moderator approves it for an application an Organizer owns, and two for a platform.
+- **Log in with OPEN**, so players can link their account. OPEN's rating card needs it too, because a card shows a rating only for a player who linked your application. One moderator approves it for an application an Organizer owns, and two for a platform.
 - **Submitting matches with no Event.** Two different moderators approve it for every application. Your application then starts in a trial period, when its matches wait for the players. The [submission format](submission-format.md#matches-with-no-event) says what it allows and how the trial ends.
 
 The API has no operation to ask for either one yet. Give your `client_id` when you ask, and never post your client secret:

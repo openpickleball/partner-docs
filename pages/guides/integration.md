@@ -90,7 +90,7 @@ export TOKEN='<access token>'
 
 | Scope | What it allows | Operations |
 | --- | --- | --- |
-| `ratings:read` | Read OPEN ratings. | `GET /api/v1/partner/players/{code}/ratings`, `GET /api/v1/partner/players/{code}/rating-history`, `GET /api/v1/partner/ratings`, `POST /api/v1/partner/ratings/lookup` |
+| `ratings:read` | Read OPEN ratings. | `GET /api/v1/partner/players/{code}/ratings`, `GET /api/v1/partner/players/{code}/rating-history`, `GET /api/v1/partner/ratings`, `POST /api/v1/partner/ratings/lookup`, `POST /api/v1/rating-cards` (not with a player's token) |
 | `matches:write` | Submit and change matches. | `POST /api/v1/partner/matches`, `PATCH` and `DELETE /api/v1/partner/matches/{code}`, `POST /api/v1/partner/matches/bulk`, `POST /api/v1/partner/matches/bulk/check`, `POST /api/v1/partner/matches/{code}/vouch`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
 | `matches:read` | Read the matches your application submitted. | `GET /api/v1/partner/matches`, `GET /api/v1/partner/matches/{code}`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
 | `profile:read` | Read the OPEN Code and profile link of a player who linked their account. Useful only in a player's token from Log in with OPEN: a client credentials token can hold it, but these operations answer it with 403 [`player_token_required`](../error-codes.md#403-forbidden). | `GET /api/v1/me`, `PUT /api/v1/me/platform-link` |
@@ -399,6 +399,7 @@ The OPEN app has no screen for registration. You register through the API while 
   "requested_scope_set": "submitter",
   "security_contact_email": "security@example.com",
   "redirect_uris": [],
+  "card_origins": [],
   "sharing_rules_accepted": true
 }
 ```
@@ -406,6 +407,7 @@ The OPEN app has no screen for registration. You register through the API while 
 - `requested_scope_set`: `read_only`, `results_only`, or `submitter` (see [Scopes](#scopes)).
 - `security_contact_email`: where OPEN writes about a security problem with your application.
 - `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
+- `card_origins`: optional, the websites that may show your [rating cards](quick-start.md#step-2-show-the-rating-card). At most 10 exact https origins, such as `https://www.example.org`: no path, no trailing slash, and no wildcard. `https://example.org` and `https://www.example.org` are two origins. With an empty list, no website can show your cards. To replace the whole list later, send `{"card_origins": ["https://www.example.org"]}` to `PUT /api/v1/me/partner-applications/{client_id}/card-origins`. That needs two-factor authentication and no review.
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
 - `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, or picture, and never shares a player whose data was removed or whose account is inactive. It shares a player's age and gender division only when that player allowed it through Log in with OPEN.
 
@@ -487,6 +489,8 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
 - `official`: true for `singles` and `doubles`, the two official OPEN ratings. Partner reads return only these two.
 - `demonstration`: true while OPEN publishes no ratings. Do not show a demonstration rating to players as an OPEN rating.
+
+OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) shows the reliability for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on.
 
 A [peak rating](#peak-ratings) follows the same rule: show its own reliability next to it.
 

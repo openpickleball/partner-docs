@@ -40,7 +40,7 @@ It prints:
 - the scopes the application holds: every scope;
 - for Log in with OPEN: the authorize URL `http://localhost:5173/oauth/authorize/`, the redirect URI `https://localhost:8443/callback`, the scopes a player's token may hold (`eligibility:read profile:read ratings:read`), and the player password. The password is a published sandbox value too, the same for every seeded player;
 - the Organizer's, the Event's, and the Club's OPEN Codes;
-- the address of `sandbox-player-1`'s rating card, the one seeded player who turned it on. Every other player's card says "Rating not available". To put it on a page, see [Show a rating card](#show-a-rating-card);
+- how to get the rating card of `sandbox-player-1`, the one seeded player who starts linked to your application: the operation, their OPEN Code, and the website where the card shows, `http://localhost:8081`. See [Show a rating card](#show-a-rating-card);
 - each made-up player's platform player ID (`sandbox-player-1` to `sandbox-player-10`), OPEN Code, sign-in email (`sandbox-player-1@sandbox.invalid` and so on), and name.
 
 The credentials, the player password, the sign-in emails, and the platform player IDs are fixed. OPEN Codes are random, so they change after a reset: always use the codes setup printed.
@@ -53,15 +53,27 @@ The data also holds Event matches your application already submitted (external I
 
 ## Show a rating card
 
-Save this as `index.html` in an empty folder, with the OPEN Code of `sandbox-player-1` that setup printed:
+A rating card shows a rating only for a player who linked your application, and only on the websites your application registered. In the sandbox, `sandbox-player-1` starts linked with `ratings:read`, and the one registered website is `http://localhost:8081`.
+
+Get an access token ([Get a token and make a request](#get-a-token-and-make-a-request) says how), then ask for the card with the OPEN Code of `sandbox-player-1` that setup printed:
+
+```bash
+curl -s -X POST -H "Authorization: Bearer <access token>" -H "Content-Type: application/json" -d '{"players": ["P-XXXX-XXXX"]}' http://localhost:8000/api/v1/rating-cards
+```
+
+Save this as `index.html` in an empty folder, with the `card` value from the answer:
 
 ```html
 <!doctype html>
-<script src="http://localhost:8000/embed/v1/card.js" async></script>
-<open-rating-card open-id="P-XXXX-XXXX"></open-rating-card>
+<script src="http://localhost:8000/embed/v2/card.js" async></script>
+<open-rating-card card="<card value>"></open-rating-card>
 ```
 
-Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. Use the card in the sandbox only for now: the [quick start](quick-start.md#step-2-show-the-rating-card) says why. With the code of any other seeded player, or a wrong code, the card says "Rating not available". The card's profile link opens the OPEN app, so it works only while you run the app locally (see [Log in with OPEN](#log-in-with-open)).
+Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. The `card` value works for one hour. On your real website, your server asks for a new one each time it builds the page, and the access token never goes in the page: see the [quick start](quick-start.md#step-2-show-the-rating-card).
+
+With the code of any other seeded player, the card says "Rating not available" until you link that player ([Log in with OPEN](#log-in-with-open)). On another address, `http://127.0.0.1:8081` included, the browser refuses to show the card. The card's profile link opens the OPEN app, so it works only while you run the app locally.
+
+In production, every card says "Rating not available" until OPEN turns rating cards on.
 
 ## Get a token and make a request
 
@@ -144,7 +156,7 @@ curl -s -X PUT -H "Authorization: Bearer <player access token>" -H "Content-Type
 
 A seeded player can delete their Account in the OPEN app, as in production. That deletes their platform player link too, and setup then prints `(Account deleted: reset to restore)` on their line. Reset the sandbox to bring them back.
 
-A sandbox set up with an older image has no redirect URI, no Log in with OPEN approval, and no player password, and setup says so in place of the Log in with OPEN lines. One set up before the rating card has no player with the card on, so setup prints no card address. Start it with a newer image and reset it (see [Reset](#reset)).
+A sandbox set up with an older image has no redirect URI, no Log in with OPEN approval, and no player password, and setup says so in place of the Log in with OPEN lines. One set up before rating cards needed a linked app has no website registered for them, and setup says so too. Start it with a newer image and reset it (see [Reset](#reset)).
 
 ## Receive webhooks
 

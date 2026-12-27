@@ -17,6 +17,7 @@ This guide covers the authorization request, PKCE, consent, the token exchange, 
 - **The player's OPEN Code**, from `GET /api/v1/me`, and the link to their public profile.
 - **Their age and gender division, if you ask for them.** `GET /api/v1/me/eligibility` gives both to a platform that checks who may enter an event. The player must allow the `eligibility:read` scope.
 - **Your own player ID, linked by the player.** You record it once with `PUT /api/v1/me/platform-link`. Then matches and rating lookups that name the player by your `platform_player_id` find them for every Organizer your application acts for. The player's own link wins over an Organizer's link for the same ID.
+- **Their rating card on your website.** A player who allows `ratings:read` also lets the websites you registered as `card_origins` show OPEN's card with their rating. The [quick start](quick-start.md#step-2-show-the-rating-card) shows how to add it. In production, every card says "Rating not available" until OPEN turns rating cards on.
 - **A token for that player.** It holds only the scopes the player allowed: `profile:read`, `ratings:read`, and `eligibility:read`. It can never submit matches.
 
 ## Try it first
@@ -78,7 +79,7 @@ https://app.openpb.org/oauth/authorize/?response_type=code&client_id=<client_id>
 | `response_type` | `code`. The only response type. |
 | `client_id` | Your application's `client_id`. |
 | `redirect_uri` | One of your registered redirect URIs, exactly as registered. Send it once. |
-| `scope` | One or more of `profile:read`, `ratings:read`, and `eligibility:read`, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). Ask for `eligibility:read` only if you check who may enter an event. No other scope is allowed. |
+| `scope` | One or more of `profile:read`, `ratings:read`, and `eligibility:read`, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). Ask for `ratings:read` to show the player's rating card: the consent page then tells the player that your registered websites can show it. Ask for `eligibility:read` only if you check who may enter an event. No other scope is allowed. |
 | `state` | The state from step 1. |
 | `code_challenge` | The code challenge from step 1. |
 | `code_challenge_method` | `S256`. |
@@ -250,6 +251,7 @@ A player can see and remove linked apps in the OPEN app, under Connected apps in
 - every access token of that player for your application gets 401 [`unauthorized`](../error-codes.md#401-unauthorized);
 - every refresh token of that player gets `invalid_grant`, and so does a code not yet exchanged;
 - the player's own link to your player ID is removed, so matches and rating lookups that name that ID no longer find the player through it. An Organizer's link that the player's link replaced stays replaced, so the ID then finds no player at all, and matches naming it fail with [`unmapped_player`](../error-codes.md#field-codes);
+- the player's rating card on your website stops showing a rating. A browser can keep a card it loaded before for up to five minutes, and a card already on the screen stays until the page is loaded again;
 - OPEN forgets the player's consent, so the consent page shows again next time.
 
 Treat a 401 that a refresh cannot fix as an unlinked player. Offer Log in with OPEN again.
