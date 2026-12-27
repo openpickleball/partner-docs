@@ -132,7 +132,22 @@ The answer has the player's OPEN Code, a `profile_url`, and one rating per forma
       "rating": 3.569,
       "reliability": 13.8,
       "reliability_level": "new",
-      "imported_reliability": null,
+      "reliability_path": {
+        "target": 60.0,
+        "verified_matches_needed": 1,
+        "matches_needed_new_contacts": 7,
+        "matches_needed_same_contacts": 10,
+        "connectivity_capped": false,
+        "assumed_match": {
+          "match_type": "league",
+          "best_of": 3,
+          "games_played": 3,
+          "game_target": 11,
+          "effective_weight": 1.116,
+          "played_on": "2026-12-08"
+        },
+        "engine_version": "1.1.0"
+      },
       "provisional": false,
       "established": false,
       "spec_version": "1.0.0rc1",
@@ -146,7 +161,7 @@ The answer has the player's OPEN Code, a `profile_url`, and one rating per forma
 }
 ```
 
-`GET /api/v1/partner/players/{code}/rating-history` lists every change to the same ratings, newest first, paged with `limit` and `offset`.
+`GET /api/v1/partner/players/{code}/rating-history` lists every change to the same ratings, newest first, paged with `limit` and `offset`. Its items have no `reliability_path`.
 
 A player OPEN does not share with partners gets the same 404 [`not_found`](../error-codes.md#404-not-found) as an unknown code. OPEN does not share a player whose account is not active or whose birth year and month were removed. Players aged 13 to 17 are shared like adults: in the sandbox, `sandbox-player-9` is 15. The rating history follows the same sharing rule.
 
@@ -165,14 +180,57 @@ The answer has one result per value, in the order sent: every `player` first, th
 {
   "demonstration": true,
   "results": [
-    {"player": "P-7K3M-QX9H", "platform_player_id": null, "found": true, "code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "...": "..."}}},
-    {"player": null, "platform_player_id": "sandbox-player-2", "found": true, "code": "P-4N8D-2VQB", "profile_url": "https://app.openpb.org/players/P-4N8D-2VQB", "ratings": {"...": "..."}},
-    {"player": null, "platform_player_id": "sandbox-player-unlinked", "found": false, "code": null, "profile_url": null, "ratings": {}}
+    {"player": "P-7K3M-QX9H", "platform_player_id": null, "found": true, "code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "...": "..."}}, "peak_ratings": null},
+    {"player": null, "platform_player_id": "sandbox-player-2", "found": true, "code": "P-4N8D-2VQB", "profile_url": "https://app.openpb.org/players/P-4N8D-2VQB", "ratings": {"...": "..."}, "peak_ratings": null},
+    {"player": null, "platform_player_id": "sandbox-player-unlinked", "found": false, "code": null, "profile_url": null, "ratings": {}, "peak_ratings": null}
   ]
 }
 ```
 
 A GET request line must fit in 8190 bytes. For long platform player IDs, send the same values as a JSON body to `POST /api/v1/partner/ratings/lookup`, which only reads.
+
+### Peak ratings
+
+Add `include_peaks=true` to the `GET`, or `"include_peaks": true` to the body of the `POST`, to get each player's peak ratings too:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "$OPEN_BASE_URL/api/v1/partner/ratings?player=$PLAYER&include_peaks=true"
+```
+
+Each player found then has `peak_ratings`. Without `include_peaks`, and for a player not found, it is null. This one is made up, for a player with enough matches:
+
+```json
+{
+  "demonstration": true,
+  "window_days": 365,
+  "window_start": "2025-12-08",
+  "minimum_reliability": 60.0,
+  "replay": {
+    "as_of": "2026-12-08",
+    "engine_version": "1.1.0",
+    "spec_version": "1.0.0rc1",
+    "config_version": "1.1.0",
+    "config_fingerprint": "0123456789abcdef",
+    "params_version": "v1"
+  },
+  "peaks": {
+    "doubles": {
+      "window_peak": {"rating": 4.012, "reliability": 71.5, "spec_version": "1.0.0rc1", "official": true, "demonstration": true},
+      "lifetime_high": {"rating": 4.105, "reliability": 66.2, "spec_version": "1.0.0rc1", "official": true, "demonstration": true}
+    }
+  }
+}
+```
+
+- `window_peak`: the player's highest rating from a match played in the last `window_days` days. Use it to check which division a player may enter, together with the current rating: take the higher one. It stays up when the current rating drops. This is a recommendation, and your division rules are yours.
+- `lifetime_high`: the highest rating from any match, however long ago. It is for a profile, not for divisions.
+- Only a match that left the player with a reliability of `minimum_reliability` or more counts for a peak. Show that number from the answer, and never keep your own copy: it can change.
+- When `singles` or `doubles` is missing from `peaks`, say "not enough reliable matches yet". When only `window_peak` is null, say the same about the last `window_days` days. Never show either as zero or as a low rating.
+- Show each peak with its own `reliability` next to it.
+- Peaks come from OPEN's full recalculation of every match (`replay`). A new match can take up to about a week to show in them.
+
+In the sandbox, `peaks` is empty for every seeded player, because they have too few matches. No OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
 
 ## 5. Submit one match
 
@@ -426,9 +484,23 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `reliability_level`: a plain label for it, `new`, `building`, or `reliable`, if you want words instead of a number.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
-- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
+- `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
 - `official`: true for `singles` and `doubles`, the two official OPEN ratings. Partner reads return only these two.
 - `demonstration`: true while OPEN publishes no ratings. Do not show a demonstration rating to players as an OPEN rating.
+
+A [peak rating](#peak-ratings) follows the same rule: show its own reliability next to it.
+
+### Showing the reliability path
+
+`reliability_path` can help a player see how to make a rating more reliable. It is optional to show. The counts are estimates, never promises: real matches can weigh more or less than the one the engine assumes.
+
+- `matches_needed_new_contacts`: how many more matches would reach `target` if every other player in each match is someone new.
+- `matches_needed_same_contacts`: the same, if the player keeps playing with and against the same people.
+- `verified_matches_needed`: how many more matches from a tournament, a league, or verified rec play the player needs in this format before the rating can be established.
+- `assumed_match`: the match the first two counts assume. Say what it is wherever you show a count, such as "best of 3 league matches to 11".
+- `connectivity_capped`: true means that more matches alone do not reach the target, because the people this player plays are not connected to the main network of players.
+
+A null count means more than 1,000 such matches, or that the target cannot be reached that way. Never show it as zero.
 
 ## Read-only integration
 

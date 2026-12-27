@@ -16,6 +16,10 @@ You do not need a client to use OPEN. Every step of the [integration guide](inte
 
     No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
 
+!!! warning "The Python client cannot read ratings yet"
+
+    Version 0.2.0 of the Python client cannot read a rating from OPEN's current release, v0.3.0, in the sandbox or in production. The answer no longer has a field that this version expects, so each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." Until version 0.3.0 of the client is out, read ratings with any HTTP library, as in the [quick start](quick-start.md#step-1-read-a-rating). The TypeScript client can read them.
+
 ## Before you start
 
 - Any app that shows an OPEN rating must show its reliability next to it, and label a rating that is not `established` as provisional. See [Showing OPEN ratings](integration.md#showing-open-ratings).

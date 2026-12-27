@@ -20,7 +20,7 @@ OPEN's card does this for you. In your own screens, use what comes with every ra
 - `reliability_level`: the same in words, `new`, `building`, or `reliable`, if you want words instead of a number.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
-- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
+- `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. It is optional to show. If you show it, say that it is an estimate, never a promise.
 
 ## The steps
 
@@ -118,7 +118,22 @@ The answer has the player's OPEN Code, a link to their OPEN profile, and one rat
       "rating": 3.569,
       "reliability": 13.8,
       "reliability_level": "new",
-      "imported_reliability": null,
+      "reliability_path": {
+        "target": 60.0,
+        "verified_matches_needed": 1,
+        "matches_needed_new_contacts": 7,
+        "matches_needed_same_contacts": 10,
+        "connectivity_capped": false,
+        "assumed_match": {
+          "match_type": "league",
+          "best_of": 3,
+          "games_played": 3,
+          "game_target": 11,
+          "effective_weight": 1.116,
+          "played_on": "2026-12-08"
+        },
+        "engine_version": "1.1.0"
+      },
       "provisional": false,
       "established": false,
       "spec_version": "1.0.0rc1",
@@ -416,7 +431,7 @@ Within a few seconds the receiver prints `Verified: rating.updated` with the sam
 {
   "id": "0b8f1c52-6a53-4c0e-9d0a-3f6f1d1b7a11",
   "type": "rating.updated",
-  "version": 1,
+  "version": 2,
   "created_at": "2026-12-13T09:00:00.000Z",
   "data": {
     "player": "P-TEST-TEST",
@@ -426,7 +441,6 @@ Within a few seconds the receiver prints `Verified: rating.updated` with the sam
     "rating": 3.56,
     "reliability": 43.5,
     "reliability_level": "building",
-    "imported_reliability": null,
     "provisional": true,
     "established": false,
     "official": true,
