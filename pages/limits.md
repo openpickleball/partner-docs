@@ -6,7 +6,7 @@ description: The request limits, page sizes, body size, and token lifetimes of t
 
 Each application can send 120 API requests a minute and 10,000 a day by default. Past a limit, OPEN answers 429 with a `Retry-After` header: wait that many seconds, then send the request again.
 
-The numbers on this page are the defaults of the backend release [v0.2.0](api/index.md). OPEN can change them without a new release, so build on `Retry-After` and the `expires_in` of each token, not on the numbers.
+The numbers on this page are the defaults of the backend release [v0.3.0](api/index.md). OPEN can change them without a new release, so build on `Retry-After` and the `expires_in` of each token, not on the numbers.
 
 ## Defaults
 
@@ -40,7 +40,7 @@ A bulk request or a bulk check counts as one request, however many matches it ho
 
 Registering a webhook endpoint, or changing its URL, makes OPEN check the URL. These checks have the lower limit in the table, beside the API budget.
 
-The rating card spends none of your budget: each visitor's browser loads it.
+Asking for rating cards with `POST /api/v1/rating-cards` counts as one request to the API, however many players it names. Loading a card spends none of your budget: each visitor's browser loads it, and the two limits in the table count for that visitor's IP address. Past them, the card says "Rating not available".
 
 The windows are fixed: each minute, and each day from midnight UTC. A budget comes back in full when the next window starts.
 
@@ -54,6 +54,8 @@ The windows are fixed: each minute, and each day from midnight UTC. A budget com
 | `GET /api/v1/partner/matches` | Matches on one page (`limit`) | 20 | 100 |
 | `GET /api/v1/partner/clubs` | Clubs on one page (`limit`) | 20 | 100 |
 | `GET /api/v1/partner/players/{code}/rating-history` | Changes on one page (`limit`) | 20 | 100 |
+
+`POST /api/v1/rating-cards` takes 1 to 100 OPEN Codes, repeats counted. Each `card` value it answers works for one hour.
 
 `GET /api/v1/partner/ratings` takes as many players as the `POST` lookup. The `external_id` filter of the match list takes up to 100 IDs.
 
@@ -99,7 +101,7 @@ OPEN does not publish a time limit for an answer. Set a timeout in your own HTTP
 
 After a timeout or a server error, you cannot tell whether OPEN did what you asked.
 
-- **A submission.** Send the same request again with the same `external_id`. OPEN never records the match twice. Do this within 30 days of the date played: after that, the answer is [`too_old`](error-codes.md#field-codes), recorded or not, and your match list shows whether OPEN has it. A single submission of a match it already has gets 409 [`duplicate_match`](error-codes.md#409-conflict). A [bulk request](submission-format.md#bulk-requests) still answers 200, and lists that match in `failed` with the code `duplicate_match`. If your first single submission confirmed a match the players reported themselves, you get [that match](submission-format.md#responses) back instead.
+- **A submission.** Send the same request again with the same `external_id`, and OPEN never records the match twice. Never send it with a new one: OPEN would take it as [another match](submission-format.md#two-matches-on-one-day). Do this within 30 days of the date played: after that, the answer is [`too_old`](error-codes.md#field-codes), recorded or not, and your match list shows whether OPEN has it. A single submission of a match it already has gets 409 [`duplicate_match`](error-codes.md#409-conflict). A [bulk request](submission-format.md#bulk-requests) still answers 200, and lists that match in `failed` with the code `duplicate_match`.
 - **A correction or a void.** Read the match before you send it again. If your correction went through, the old match's `correction` names the new match. Once a match is voided, a second request gets 409 [`conflict`](error-codes.md#409-conflict).
 
 <!-- guides:start -->

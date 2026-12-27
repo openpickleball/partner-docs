@@ -16,9 +16,9 @@ from league_example.sync import SyncResult, describe
 
 # Official formats, in the order they are shown.
 FORMATS = ("singles", "doubles")
-DEMONSTRATION_NOTICE = (
-    "No OPEN rating is live. Every rating below is a demonstration rating: "
-    "do not show it to players as an OPEN rating."
+PILOT_NOTICE = (
+    "No OPEN rating is live. Every rating below is a pilot rating: it is for testing "
+    "and can change. Do not show it to players as an OPEN rating."
 )
 
 
@@ -32,7 +32,7 @@ def rating_line(format_name: str, rating: Rating) -> str:
     if rating.provisional:
         text += ", may change at the next full replay"
     if rating.demonstration:
-        text += " [demonstration rating]"
+        text += " [pilot rating]"
     return text
 
 
@@ -75,7 +75,7 @@ def render(result: SyncResult, state: PlatformState) -> str:
     lines.append("")
     lines.append("Ratings:")
     if result.demonstration:
-        lines.append(f"  {DEMONSTRATION_NOTICE}")
+        lines.append(f"  {PILOT_NOTICE}")
     for item in result.ratings:
         lines += [f"  {line}" for line in player_lines(item)]
     return "\n".join(lines)

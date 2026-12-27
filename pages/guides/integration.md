@@ -6,9 +6,9 @@ description: Take a platform, club system, or tournament tool from the sandbox t
 
 This guide takes your platform from its first token to production. Follow the steps in order. Steps 1 to 8 run against the [partner sandbox](sandbox.md) on your own machine, so you can try every request before you ask OPEN for anything. To see a rating, the rating card, account linking, and a webhook work first, follow the [quick start](quick-start.md), which takes about 15 minutes.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
 ## How an integration works
 
@@ -90,7 +90,7 @@ export TOKEN='<access token>'
 
 | Scope | What it allows | Operations |
 | --- | --- | --- |
-| `ratings:read` | Read OPEN ratings. | `GET /api/v1/partner/players/{code}/ratings`, `GET /api/v1/partner/players/{code}/rating-history`, `GET /api/v1/partner/ratings`, `POST /api/v1/partner/ratings/lookup` |
+| `ratings:read` | Read OPEN ratings. | `GET /api/v1/partner/players/{code}/ratings`, `GET /api/v1/partner/players/{code}/rating-history`, `GET /api/v1/partner/ratings`, `POST /api/v1/partner/ratings/lookup`, `POST /api/v1/rating-cards` (not with a player's token) |
 | `matches:write` | Submit and change matches. | `POST /api/v1/partner/matches`, `PATCH` and `DELETE /api/v1/partner/matches/{code}`, `POST /api/v1/partner/matches/bulk`, `POST /api/v1/partner/matches/bulk/check`, `POST /api/v1/partner/matches/{code}/vouch`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
 | `matches:read` | Read the matches your application submitted. | `GET /api/v1/partner/matches`, `GET /api/v1/partner/matches/{code}`, `GET /api/v1/partner/organizers`, `GET /api/v1/partner/clubs` |
 | `profile:read` | Read the OPEN Code and profile link of a player who linked their account. Useful only in a player's token from Log in with OPEN: a client credentials token can hold it, but these operations answer it with 403 [`player_token_required`](../error-codes.md#403-forbidden). | `GET /api/v1/me`, `PUT /api/v1/me/platform-link` |
@@ -132,7 +132,22 @@ The answer has the player's OPEN Code, a `profile_url`, and one rating per forma
       "rating": 3.569,
       "reliability": 13.8,
       "reliability_level": "new",
-      "imported_reliability": null,
+      "reliability_path": {
+        "target": 60.0,
+        "verified_matches_needed": 1,
+        "matches_needed_new_contacts": 7,
+        "matches_needed_same_contacts": 10,
+        "connectivity_capped": false,
+        "assumed_match": {
+          "match_type": "league",
+          "best_of": 3,
+          "games_played": 3,
+          "game_target": 11,
+          "effective_weight": 1.116,
+          "played_on": "2026-12-08"
+        },
+        "engine_version": "1.1.0"
+      },
       "provisional": false,
       "established": false,
       "spec_version": "1.0.0rc1",
@@ -146,7 +161,7 @@ The answer has the player's OPEN Code, a `profile_url`, and one rating per forma
 }
 ```
 
-`GET /api/v1/partner/players/{code}/rating-history` lists every change to the same ratings, newest first, paged with `limit` and `offset`.
+`GET /api/v1/partner/players/{code}/rating-history` lists every change to the same ratings, newest first, paged with `limit` and `offset`. Its items have no `reliability_path`.
 
 A player OPEN does not share with partners gets the same 404 [`not_found`](../error-codes.md#404-not-found) as an unknown code. OPEN does not share a player whose account is not active or whose birth year and month were removed. Players aged 13 to 17 are shared like adults: in the sandbox, `sandbox-player-9` is 15. The rating history follows the same sharing rule.
 
@@ -165,14 +180,70 @@ The answer has one result per value, in the order sent: every `player` first, th
 {
   "demonstration": true,
   "results": [
-    {"player": "P-7K3M-QX9H", "platform_player_id": null, "found": true, "code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "...": "..."}}},
-    {"player": null, "platform_player_id": "sandbox-player-2", "found": true, "code": "P-4N8D-2VQB", "profile_url": "https://app.openpb.org/players/P-4N8D-2VQB", "ratings": {"...": "..."}},
-    {"player": null, "platform_player_id": "sandbox-player-unlinked", "found": false, "code": null, "profile_url": null, "ratings": {}}
+    {"player": "P-7K3M-QX9H", "platform_player_id": null, "found": true, "code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "...": "..."}}, "peak_ratings": null},
+    {"player": null, "platform_player_id": "sandbox-player-2", "found": true, "code": "P-4N8D-2VQB", "profile_url": "https://app.openpb.org/players/P-4N8D-2VQB", "ratings": {"...": "..."}, "peak_ratings": null},
+    {"player": null, "platform_player_id": "sandbox-player-unlinked", "found": false, "code": null, "profile_url": null, "ratings": {}, "peak_ratings": null}
   ]
 }
 ```
 
 A GET request line must fit in 8190 bytes. For long platform player IDs, send the same values as a JSON body to `POST /api/v1/partner/ratings/lookup`, which only reads.
+
+### Peak ratings
+
+Add `include_peaks=true` to the `GET`, or `"include_peaks": true` to the body of the `POST`, to get each player's peak ratings too:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "$OPEN_BASE_URL/api/v1/partner/ratings?player=$PLAYER&include_peaks=true"
+```
+
+Each player found then has `peak_ratings`. Without `include_peaks`, and for a player not found, it is null. This one is made up, for a player with enough matches:
+
+```json
+{
+  "demonstration": true,
+  "window_days": 365,
+  "window_start": "2025-12-08",
+  "minimum_reliability": 60.0,
+  "replay": {
+    "as_of": "2026-12-08",
+    "engine_version": "1.1.0",
+    "spec_version": "1.0.0rc1",
+    "config_version": "1.1.0",
+    "config_fingerprint": "0123456789abcdef",
+    "params_version": "v1"
+  },
+  "peaks": {
+    "doubles": {
+      "window_peak": {"rating": 4.012, "reliability": 71.5, "spec_version": "1.0.0rc1", "official": true, "demonstration": true},
+      "lifetime_high": {"rating": 4.105, "reliability": 66.2, "spec_version": "1.0.0rc1", "official": true, "demonstration": true}
+    }
+  }
+}
+```
+
+- `window_peak`: the player's highest rating from a match played in the last `window_days` days. Use it to check which division a player may enter, together with the current rating: take the higher one. It stays up when the current rating drops. This is a recommendation, and your division rules are yours.
+- `lifetime_high`: the highest rating from any match, however long ago. It is for a profile, not for divisions.
+- Only a match that left the player with a reliability of `minimum_reliability` or more counts for a peak. Show that number from the answer, and never keep your own copy: it can change.
+- When `singles` or `doubles` is missing from `peaks`, say "not enough reliable matches yet". When only `window_peak` is null, say the same about the last `window_days` days. Never show either as zero or as a low rating.
+- Show each peak with its own `reliability` next to it.
+- Peaks come from OPEN's full recalculation of every match (`replay`). A new match can take up to about a week to show in them.
+
+When a player has no peak in singles or doubles, `replay` is null and `peaks` is empty. Every seeded player in the sandbox gets this answer, because they have too few matches:
+
+```json
+{
+  "demonstration": true,
+  "window_days": 365,
+  "window_start": "2025-12-08",
+  "minimum_reliability": 60.0,
+  "replay": null,
+  "peaks": {}
+}
+```
+
+No OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
 
 ## 5. Submit one match
 
@@ -214,6 +285,8 @@ A new match answers 201 with the stored match and its OPEN Code:
 ```
 
 `external_id` is your own ID for the match, unique per application. Send the same request again and it answers 409 [`duplicate_match`](../error-codes.md#409-conflict), with the earlier match's OPEN Code in `existing_code`. That is what makes a retry safe (see [Idempotency](#idempotency)).
+
+Give each match one `external_id`, store it before you send, and use it for every retry. Two IDs are two matches, and both normally count, even with the same teams, date, and scores. So a retry with a new ID counts the match twice. Read `status` and `held` in the answer to see whether a match counts now. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ## 6. Read, correct, and void your matches
 
@@ -302,8 +375,8 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 - Each match is checked and recorded on its own. One failure never stops the others.
 - A match in `failed` is not stored by OPEN. Fix it and send it again.
-- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. No match is counted twice.
-- A bulk request never confirms a match the players reported themselves: that item fails as `duplicate_match`. Send it on its own to confirm it.
+- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Keep each match's `external_id` as it was, so that no match is recorded twice.
+- A player's report of the same match that the other team has not confirmed normally does not stop yours: it is recorded beside the report and counts. The answer to a bulk request has no `status` or `held`, so list the matches afterwards, as below. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ### Read the statuses again
 
@@ -341,6 +414,7 @@ The OPEN app has no screen for registration. You register through the API while 
   "requested_scope_set": "submitter",
   "security_contact_email": "security@example.com",
   "redirect_uris": [],
+  "card_origins": [],
   "sharing_rules_accepted": true
 }
 ```
@@ -348,6 +422,7 @@ The OPEN app has no screen for registration. You register through the API while 
 - `requested_scope_set`: `read_only`, `results_only`, or `submitter` (see [Scopes](#scopes)).
 - `security_contact_email`: where OPEN writes about a security problem with your application.
 - `redirect_uris`: optional. Client credentials need none. Log in with OPEN needs at least one, all https (see the [account linking guide](account-linking.md#before-you-start)).
+- `card_origins`: optional, the websites that may show your [rating cards](quick-start.md#step-2-show-the-rating-card). At most 10 exact https origins, such as `https://www.example.org`: no path, no trailing slash, and no wildcard. `https://example.org` and `https://www.example.org` are two origins. With an empty list, no website can show your cards. To replace the whole list later, send `{"card_origins": ["https://www.example.org"]}` to `PUT /api/v1/me/partner-applications/{client_id}/card-origins`. That needs two-factor authentication and no review.
 - `organizer`: optional, the OPEN Code of a verified Organizer you are an admin of, which then owns the application. This needs two-factor authentication and a recent two-factor step. Without it, your application is a platform, which acts only for Organizers that grant it.
 - `sharing_rules_accepted`: must be `true`. You accept OPEN's partner sharing rules: OPEN never shares a player's birth year and month, city or region, or picture, and never shares a player whose data was removed or whose account is inactive. It shares a player's age and gender division only when that player allowed it through Log in with OPEN.
 
@@ -394,7 +469,7 @@ Every API error has one body, `ErrorResponse`, with `code`, `message`, and `erro
 | 401 `unauthorized` | The token is missing, expired, or revoked, or the application is not approved now. | [401 Unauthorized](../error-codes.md#401-unauthorized) |
 | 403 `insufficient_scope` | The token lacks a scope this operation needs. | [403 Forbidden](../error-codes.md#403-forbidden) |
 | 403 `forbidden` | Your application may not submit for this Event. | [403 Forbidden](../error-codes.md#403-forbidden) |
-| 409 `duplicate_match` | The match, or its `external_id`, is already recorded. | [409 Conflict](../error-codes.md#409-conflict) |
+| 409 `duplicate_match` | The `external_id` is already recorded, or another sender already sent the match. | [409 Conflict](../error-codes.md#409-conflict) |
 | 409 `conflict` | The match does not allow this change now, such as a voided match, or a match with no Event during your application's trial period. | [409 Conflict](../error-codes.md#409-conflict) |
 | 422 `validation_error` | The input is not valid. Each item in `errors` has a field code. | [Field codes](../error-codes.md#field-codes) |
 | 429 `throttled` | Too many requests. | [429 Too Many Requests](../error-codes.md#429-too-many-requests) |
@@ -415,6 +490,7 @@ OPEN has no idempotency header. Your `external_id` does the job:
 
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
 - So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
+- **A retry must use the same `external_id`.** OPEN reads a new one as another match, and normally counts both, even with the same teams, date, and scores (see [Two matches on one day](../submission-format.md#two-matches-on-one-day)). To fix a score, send a correction, never a new match.
 - Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
@@ -426,9 +502,25 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `reliability_level`: a plain label for it, `new`, `building`, or `reliable`, if you want words instead of a number.
 - `established`: false means show the rating labeled as provisional, next to its reliability.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
-- `imported_reliability`: always null, and gone from the next API release. OPEN takes no external ratings. Do not read it.
-- `official`: true for `singles` and `doubles`, the two official OPEN ratings. Partner reads return only these two.
-- `demonstration`: true while OPEN publishes no ratings. Do not show a demonstration rating to players as an OPEN rating.
+- `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
+- `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live. Partner reads return only these two.
+- `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Do not show a pilot rating to players as an OPEN rating.
+
+OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) shows the reliability for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on.
+
+A [peak rating](#peak-ratings) follows the same rule: show its own reliability next to it.
+
+### Showing the reliability path
+
+`reliability_path` can help a player see how to make a rating more reliable. It is optional to show. The counts are estimates, never promises: real matches can weigh more or less than the one the engine assumes.
+
+- `matches_needed_new_contacts`: how many more matches would reach `target` if every other player in each match is someone new.
+- `matches_needed_same_contacts`: the same, if the player keeps playing with and against the same people.
+- `verified_matches_needed`: how many more matches from a tournament, a league, or verified rec play the player needs in this format before the rating can be established.
+- `assumed_match`: the match the first two counts assume. Say what it is wherever you show a count, such as "best of 3 league matches to 11".
+- `connectivity_capped`: true means that more matches alone do not reach the target, because the people this player plays are not connected to the main network of players.
+
+A null count means more than 1,000 such matches, or that the target cannot be reached that way. Never show it as zero.
 
 ## Read-only integration
 
@@ -478,9 +570,9 @@ The submission format has no rating field: OPEN rates players from their matches
 
 You can keep sending matches to your current system and send each one to OPEN as well. Build OPEN's payload from the same match, with the map above.
 
-- Use the same match ID as your `external_id`, so a retry to OPEN is safe whatever happened on the other side.
+- Use the same match ID as your `external_id`, and never make a new one for a retry. Then a retry to OPEN is safe whatever happened on the other side.
 - Treat each system's answer on its own. A match OPEN refuses does not change what the other system did, and the reverse.
-- A match in OPEN's `failed` list is not stored. Keep it, fix the cause (often an unlinked player), and send it again. A resend never makes a copy of a match already saved.
+- A match in OPEN's `failed` list is not stored. Keep it, fix the cause (often an unlinked player), and send it again with the same `external_id`. Then a resend never makes a copy of a match already saved.
 - To send many matches at once, use the bulk check and the bulk request (step 7), up to 100 matches each.
 
 ## Webhooks
@@ -494,7 +586,7 @@ OPEN can tell your server about a change, so you do not have to keep asking. It 
 | `match.updated` | A match you submitted was corrected. | `matches:read` |
 | `match.deleted` | A match you submitted was voided. | `matches:read` |
 
-The [quick start](quick-start.md#step-4-receive-a-webhook) registers a URL, checks a signature, and gets a test event from the sandbox, with a receiver you can copy. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.2.0/docs/partners/webhooks.md) has the rules for the URL, every field of each event, the retries, and how to change the secret.
+The [quick start](quick-start.md#step-4-receive-a-webhook) registers a URL, checks a signature, and gets a test event from the sandbox, with a receiver you can copy. The [webhook documentation](https://github.com/openpickleball/backend/blob/v0.3.0/docs/partners/webhooks.md) has the rules for the URL, every field of each event, the retries, and how to change the secret.
 
 Treat an event as a hint, not as your only source. Events can be lost if your server is down for long, and OPEN does not tell you when a match is disputed or held. So still read your matches' status again with `GET /api/v1/partner/matches` (see [Read the statuses again](#read-the-statuses-again)).
 

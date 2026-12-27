@@ -6,11 +6,11 @@
 # of docs/csv-format.md at that commit. When site.toml lists API releases, the tag must be the latest.
 
 [release]
-tag = "v0.2.0"
-commit = "dc1670b9a0327cf0dbfb50b48cbe5aff02116d7b"
-image = "ghcr.io/openpickleball/backend:dc1670b9a0327cf0dbfb50b48cbe5aff02116d7b@sha256:f6d3562fa8c19a2fc30d4ec6e44821fa2cc28627555c2b08624a46113ea0adbf"
-compose_sha256 = "fb0c1a2dfde5fd7a8b4cbeacaa54ea6b3c4d9756a4e654d903cd159b93e46dd7"
+tag = "v0.3.0"
+commit = "7e9f316fa469da9cfcbeab3807623c8663e985e9"
+image = "ghcr.io/openpickleball/backend:7e9f316fa469da9cfcbeab3807623c8663e985e9@sha256:494d28e03d9efa6c4be5842b01c657d71167583c44cc7213cb81c3f859a3fe50"
+compose_sha256 = "25a7ce9d8cf01a01d0a0ca05bf620e0de4e034f607ee570a47e81caffd55fce1"
 # docs/csv-format.md at that commit, the version pages/match-results-csv.md
 # was last reviewed against. Change it only after reading that file's changes
 # and updating the page.
-csv_format_sha256 = "ebeee68ee488148e757c072f646bdb4d444bfc8bfb9e91a7d2a99ad7ba84e8b5"
+csv_format_sha256 = "f11272852ebbceaf89cc52a2a16d107989912c9dc858a381b85c5d3a60308c66"

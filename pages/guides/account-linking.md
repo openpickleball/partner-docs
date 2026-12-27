@@ -8,15 +8,16 @@ Log in with OPEN lets a player link their OPEN account to your platform. The pla
 
 This guide covers the authorization request, PKCE, consent, the token exchange, confirming the player's OPEN Code, recording your own player ID, refresh, and revocation. Read the [integration guide](integration.md) first: it covers the client credentials grant, scopes, and errors, which this guide builds on.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
 ## What linking gives you
 
 - **The player's OPEN Code**, from `GET /api/v1/me`, and the link to their public profile.
 - **Their age and gender division, if you ask for them.** `GET /api/v1/me/eligibility` gives both to a platform that checks who may enter an event. The player must allow the `eligibility:read` scope.
 - **Your own player ID, linked by the player.** You record it once with `PUT /api/v1/me/platform-link`. Then matches and rating lookups that name the player by your `platform_player_id` find them for every Organizer your application acts for. The player's own link wins over an Organizer's link for the same ID.
+- **Their rating card on your website.** A player who allows `ratings:read` also lets the websites you registered as `card_origins` show OPEN's card with their rating. The [quick start](quick-start.md#step-2-show-the-rating-card) shows how to add it. In production, every card says "Rating not available" until OPEN turns rating cards on.
 - **A token for that player.** It holds only the scopes the player allowed: `profile:read`, `ratings:read`, and `eligibility:read`. It can never submit matches.
 
 ## Try it first
@@ -78,7 +79,7 @@ https://app.openpb.org/oauth/authorize/?response_type=code&client_id=<client_id>
 | `response_type` | `code`. The only response type. |
 | `client_id` | Your application's `client_id`. |
 | `redirect_uri` | One of your registered redirect URIs, exactly as registered. Send it once. |
-| `scope` | One or more of `profile:read`, `ratings:read`, and `eligibility:read`, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). Ask for `eligibility:read` only if you check who may enter an event. No other scope is allowed. |
+| `scope` | One or more of `profile:read`, `ratings:read`, and `eligibility:read`, separated by a space, each once. Ask for `profile:read` to read the OPEN Code and to record your player ID (steps 5 and 6). Ask for `ratings:read` to show the player's rating card: the consent page then tells the player that your registered websites can show it. Ask for `eligibility:read` only if you check who may enter an event. No other scope is allowed. |
 | `state` | The state from step 1. |
 | `code_challenge` | The code challenge from step 1. |
 | `code_challenge_method` | `S256`. |
@@ -241,7 +242,10 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
 
 It answers 200. Revoking the refresh token also ends its access token. To end only an access token, send it with `token_type_hint=access_token`, as in [the integration guide's step 8](integration.md#8-revoke-a-token).
 
-Revoking ends the tokens only. The player's link to your player ID and their remembered consent stay. The player removes those in the OPEN app.
+Revoking ends the tokens only. The player's link to your player ID and their remembered consent stay, and so does their [rating card](quick-start.md#step-2-show-the-rating-card), which needs the consent and no token. So when a player unlinks on your platform, also:
+
+- stop asking for that player's card, and take it off your pages. A `card` value you already have works for up to an hour;
+- tell the player that removing your application in the OPEN app ends the consent, the link, and the card.
 
 ### When a player removes your application
 
@@ -250,6 +254,7 @@ A player can see and remove linked apps in the OPEN app, under Connected apps in
 - every access token of that player for your application gets 401 [`unauthorized`](../error-codes.md#401-unauthorized);
 - every refresh token of that player gets `invalid_grant`, and so does a code not yet exchanged;
 - the player's own link to your player ID is removed, so matches and rating lookups that name that ID no longer find the player through it. An Organizer's link that the player's link replaced stays replaced, so the ID then finds no player at all, and matches naming it fail with [`unmapped_player`](../error-codes.md#field-codes);
+- the player's rating card on your website stops showing a rating. A browser can keep a card it loaded before for up to five minutes, and a card already on the screen stays until the page is loaded again;
 - OPEN forgets the player's consent, so the consent page shows again next time.
 
 Treat a 401 that a refresh cannot fix as an unlinked player. Offer Log in with OPEN again.

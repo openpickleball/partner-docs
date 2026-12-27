@@ -19,5 +19,5 @@ assert {
 }
 
 docs {
-  Not a step of the guide: it cleans up. OPEN treats the same teams, date, and scores as one match, so the batch match would make the next run's batch a duplicate. Voiding it lets you run the collection again without a reset.
+  Not a step of the guide: it cleans up. The next run sends the batch match with a new `external_id`, which OPEN records as another match. Voiding this one keeps a run from leaving a match that counts behind.
 }

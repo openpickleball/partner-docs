@@ -21,7 +21,8 @@ Report a vulnerability privately: email `security@openpb.org`. Never post it in 
 - Make a new `state` for every sign-in, and check it when the player comes back.
 - Register exact https redirect URIs. OPEN compares them character for character and accepts no pattern.
 - Store each new refresh token before you use the access token that came with it. Never send an old refresh token again: OPEN treats that as theft and ends every token from that sign-in.
-- When a player unlinks on your platform, revoke their tokens. When OPEN refuses a player's refresh token, treat the player as unlinked and stop using their tokens.
+- When a player unlinks on your platform, revoke their tokens, stop asking for their rating card, and take it off your pages. Revoking tokens does not stop the card. Tell the player that removing your application in the OPEN app ends their consent and the card.
+- When OPEN refuses a player's refresh token, treat the player as unlinked and stop using their tokens.
 
 ### Webhooks
 

@@ -2,7 +2,7 @@
 
 A small Python program for a made-up league platform. It sends the league's results to OPEN and reads its players' ratings, against the [partner sandbox](../../pages/guides/sandbox.md) on your own machine. It follows the [integration guide](../../pages/guides/integration.md) step by step, with plain HTTP calls (httpx), so you can copy its parts into your own platform.
 
-> No OPEN rating is live. Every rating the API serves is a demonstration rating. Do not show one to players as an OPEN rating.
+> No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change. Do not show one to players as an OPEN rating.
 
 ## What it does
 
@@ -23,7 +23,7 @@ Each run:
 - **Failures are kept.** A match OPEN refuses is kept in the state file with OPEN's reasons: the code, the message, and each field error. The next run does not send it again while its payload is unchanged, and says so, unless it failed only for a missing link that is now confirmed.
 - **Idempotent recovery.** A match whose `external_id` OPEN already recorded (field code `duplicate_external_id`) is marked recorded, with the earlier match's OPEN Code from `existing_code`.
 - **At most 100.** Bulk bodies, lookups, and status reads send at most 100 values a request.
-- **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, labeled provisional when it is not established, with a note when it may change, and with a demonstration label. A player OPEN does not find or share prints no rating.
+- **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, labeled provisional when it is not established, with a note when it may change, and with a pilot rating label. A player OPEN does not find or share prints no rating.
 - **Credentials from the environment only.** Nothing is written to a file or a log except the outcome of each match.
 
 ## Run it

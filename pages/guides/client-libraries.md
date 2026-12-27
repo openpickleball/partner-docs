@@ -4,7 +4,7 @@ description: Install OPEN's Python or TypeScript client, read a rating in the sa
 
 # Client libraries
 
-OPEN publishes a client for Python and one for TypeScript. Each gives your platform typed calls for every partner operation, and does three things you would otherwise write yourself:
+OPEN publishes a client for Python and one for TypeScript. Each gives your platform typed calls for every partner operation of the [API release it was built from](#versions), and does three things you would otherwise write yourself:
 
 - It gets an access token, uses it until shortly before it expires, and gets a new one once after a 401.
 - It waits `Retry-After` once after a 429.
@@ -12,9 +12,15 @@ OPEN publishes a client for Python and one for TypeScript. Each gives your platf
 
 You do not need a client to use OPEN. Every step of the [integration guide](integration.md) works with any HTTP library.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating (`demonstration: true`). Do not show it to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
+
+!!! warning "The clients are behind the current release"
+
+    Neither client, at version 0.2.0, has `POST /api/v1/rating-cards` or the `include_peaks` option of release v0.3.0. Call those with any HTTP library.
+
+    Version 0.2.0 of the Python client also cannot read a rating from that release, in the sandbox or in production. The answer no longer has a field that this version expects, so each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." Until version 0.3.0 of the client is out, read ratings with any HTTP library, as in the [quick start](quick-start.md#step-1-read-a-rating). The TypeScript client can read them.
 
 ## Before you start
 
@@ -42,7 +48,7 @@ key, secret = os.environ["CLIENT_ID"], os.environ["CLIENT_SECRET"]
 client = OpenClient(client_id=key, client_secret=secret, scopes=["ratings:read"], base_url=url)
 player = get_partner_player_ratings.sync(os.environ["PLAYER"], client=client)
 for name, rating in player.ratings.additional_properties.items():
-    print(name, rating.rating, "reliability", rating.reliability, "(demonstration)")
+    print(name, rating.rating, "reliability", rating.reliability, "(pilot rating)")
 ```
 
 Each operation is a module with its operation ID as its name. The modules are in `openpickleball_client.api.partner`, and the three for a player's token (such as `get_linked_player`) are in `openpickleball_client.api.log_in_with_open`. `sync` returns the answer, and `asyncio` does the same for `await`.
@@ -79,7 +85,7 @@ const open = createOpenClient({ ...credentials, baseUrl: OPEN_BASE_URL });
 const params = { path: { code: PLAYER } };
 const { data } = await open.GET("/api/v1/partner/players/{code}/ratings", { params });
 for (const [format, rating] of Object.entries(data.ratings)) {
-  console.log(format, rating.rating, "reliability", rating.reliability, "(demonstration)");
+  console.log(format, rating.rating, "reliability", rating.reliability, "(pilot rating)");
 }
 ```
 

@@ -6,15 +6,16 @@ description: Install the OPEN match submission skill, so an AI coding assistant 
 
 Many platforms build their integration with an AI coding assistant. The OPEN match submission skill gives the assistant the [integration guide](integration.md)'s path in the right order, and the rules a platform must never break. It is a folder in the open [Agent Skills](https://agentskills.io/specification) format: `SKILL.md` and two reference files.
 
-!!! warning "Demonstration ratings only"
+!!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a demonstration rating. The skill tells the assistant never to show one to players as an OPEN rating.
+    No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change. The skill tells the assistant never to show one to players as an OPEN rating.
 
 ## What it covers
 
 In order: registering and approval, the client credentials token and scopes, mapping platform player IDs, checking a batch, submitting single and bulk matches, reading statuses again, corrections and voids, and the [sandbox](sandbox.md). It states these rules plainly:
 
 - Show a rating's reliability next to it, wherever the rating is shown.
+- Give each match one `external_id`, and use the same one for every retry.
 - Never resend a failed match's `external_id` unchanged.
 - A bulk check result is advisory.
 - OPEN does not store a failed match, so the platform keeps its reasons.

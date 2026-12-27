@@ -11,6 +11,7 @@ description: Where to ask a question, report a bug or a security problem, and se
 | Report a mistake or a gap on this site | [Partner docs issues](https://github.com/openpickleball/partner-docs/issues) |
 | Report a security problem | Privately, to `security@openpb.org`. See [Report a vulnerability](security.md#report-a-vulnerability). |
 | See whether OPEN is working | [status.openpb.org](https://status.openpb.org) |
+| See how much OPEN is used | The [public network stats](#network-stats) |
 
 Volunteers run OPEN, so a reply may take a few days.
 
@@ -35,4 +36,10 @@ Use made-up values in an example, such as `P-7K3M-QX9H`. If you posted a client 
 
 `GET /api/v1/status/ratings` says whether ratings are keeping up with confirmed matches. It needs no token. Its `status` is `ok` or `delayed`, and `engine_version` and `spec_version` name the rating engine and the rating specification in use. `GET /api/v1/status/webhooks` and `GET /api/v1/status/email` say the same for webhook events and for OPEN's emails.
 
-Public statistics about the network, such as how many matches it holds, are planned and do not exist yet (openpickleball/backend#580).
+## Network stats
+
+[`GET /api/v1/status/network`](https://api.openpb.org/api/v1/status/network) says how much OPEN is used. It needs no token. It counts the matches that count toward ratings, the players with a rating, the organizers and events active in the last 30 days, and the approved partner applications. It also names the last replay of the match record: its date, its config version, and its config fingerprint.
+
+No count is exact. A count under 10 is `null` with `below_threshold: true`: read it as "fewer than 10", which can be zero. Every other count is rounded down to the nearest 10, so 19 is 10. OPEN counts about every 15 minutes.
+
+The stats are not part of the [partner contract](versioning.md#what-the-promise-covers), so they can change with no notice. A script on another website cannot read them in a browser.

@@ -10,7 +10,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 
 !!! warning "No OPEN rating is live"
 
-    OPEN is in early development and publishes no ratings yet. Any rating the API serves is a demonstration rating. Do not show it to players as an OPEN rating.
+    OPEN is in early development and publishes no OPEN ratings yet. Any rating the API serves is a pilot rating: it is for testing and can change. Do not show it to players as an OPEN rating.
 
 ## Why partner with OPEN
 

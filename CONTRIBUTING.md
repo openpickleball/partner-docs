@@ -34,7 +34,7 @@ The last command builds the site into `site/`. The host runs the same command wi
 - Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".
 - Load nothing from another host: no web fonts, CDN scripts, or remote images. The site must load while every OPEN service is down.
 - Describe the pinned release: the backend release in `api.releases` and `collection.toml`. Never describe unreleased backend `main`. Check a rule against the code at that tag.
-- Keep the status notice: no OPEN rating is live, and any rating the API serves is a demonstration rating.
+- Keep the status notice: no OPEN rating is live, and any rating the API serves is a pilot rating: it is for testing and can change.
 
 ## Integration guides
 
@@ -98,12 +98,12 @@ It downloads and verifies the release's OpenAPI document like the collection che
 
 CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
 
-The pages' sentences are not checked. Three numbers on the limits page are in sentences and are checked by review only, because the document does not hold them as values: the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
+The pages' sentences are not checked. Some numbers on the limits page are in sentences and are checked by review only, such as the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
 
 | Page | Backend files to reread |
 | --- | --- |
-| Scopes | `apps/partners/scopes.py`, `apps/players/sharing.py`, and `docs/adr/0123-players-aged-13-to-17-in-partner-sharing.md` |
-| Limits | `config/settings.py`, `config/throttling.py`, `config/body_limits.py`, `config/api_errors.py`, `gunicorn.conf.py`, and `apps/matches/partner_reads.py` |
+| Scopes | `apps/partners/scopes.py`, `apps/players/sharing.py`, `docs/adr/0123-players-aged-13-to-17-in-partner-sharing.md`, and `docs/partners/rating-card.md` |
+| Limits | `config/settings.py`, `config/throttling.py`, `config/body_limits.py`, `config/api_errors.py`, `gunicorn.conf.py`, `apps/matches/partner_reads.py`, and `docs/partners/rating-card.md` |
 | Versioning | `docs/adr/0121-partner-api-versioning-and-deprecation.md`, and the release's `changelog.md` |
 | Getting approved | `apps/partners/registration.py`, `apps/partners/approval.py`, and `docs/adr/0064-organizer-and-application-vetting.md` |
 | Security | `config/settings.py`, and the organization's `SECURITY.md` and `docs/security/incident-response.md` |
@@ -111,6 +111,8 @@ The pages' sentences are not checked. Three numbers on the limits page are in se
 | Support | the organization's `SUPPORT.md`, and the operations under `/api/v1/status/` |
 
 An ADR can be amended later or differ from the code. The code at the tag wins. Some of these files hold thresholds that protect ratings, such as how long a trial period lasts or what marks a submission as unusual. Never copy one to a page.
+
+No check compares the guides' sentences or sample answers with the backend. The table above does not cover what a page says about a subject outside its row, such as the rating card. When a release changes a partner operation in `openapi.json` (its request, its answer, or its description), or a backend document that a page links or describes, search `pages/`, `skills/`, `collection/`, and `examples/` for the subject, and update every place in the same pull request. Run a guide's changed steps against a sandbox of that release.
 
 ## Publishing an API release
 

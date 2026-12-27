@@ -31,9 +31,9 @@ def test_a_provisional_update_says_it_may_change() -> None:
     assert "may change" not in line(provisional=False)
 
 
-def test_a_demonstration_rating_says_so() -> None:
-    assert "demonstration rating" in line(demonstration=True)
-    assert "demonstration" not in line(demonstration=False)
+def test_a_pilot_rating_says_so() -> None:
+    assert line(demonstration=True).endswith("[pilot rating]")
+    assert "pilot" not in line(demonstration=False)
 
 
 def test_a_rating_without_reliability_is_refused() -> None:
@@ -89,7 +89,7 @@ def test_the_report_lists_matches_and_attention() -> None:
     assert "example-league-4: failed, validation_error" in text
     assert "body.matches.3.team_b.0 unmapped_player" in text
     assert "Needs attention: example-league-1 (disputed)" in text
-    assert "demonstration" in text.lower()
+    assert "Every rating below is a pilot rating" in text
 
 
 def test_a_match_open_no_longer_lists_is_reported() -> None:

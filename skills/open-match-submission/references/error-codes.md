@@ -12,13 +12,13 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | 403 | `forbidden` | Only after something changes in OPEN. | Your application may not do this, such as submit for this Event. `errors` is empty and never says which rule refused it. Check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer. Do not resend the match until that changes. |
 | 403 | `insufficient_scope` | Yes, with a new access token. | Ask for a token that names the scope. |
 | 404 | `not_found` | No. | The match code is unknown, or not a match your application may see or change. |
-| 409 | `duplicate_match` | No. | The match is already recorded. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send it again, except as the field code `duplicate_match` row below says. |
+| 409 | `duplicate_match` | No. | The match is already recorded. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send it again, and never under a new `external_id`. The field code `duplicate_match` row below says when to send a match once more. |
 | 409 | `conflict` | No. | The match does not allow this change now, such as a voided match. Read the match first. |
 | 413 | `too_large` | Only after you fix the request. | Send fewer matches per request. |
 | 422 | `validation_error` | Only after you fix the request. | Fix each item in `errors`, by its `field` and `code`. |
 | 429 | `throttled` | Yes, after the `Retry-After` wait. | Wait `Retry-After` seconds, then send the request once more. Never loop. |
 | field | `duplicate_external_id` | No. | Your `external_id` is already recorded, for example by a request whose answer you lost. Mark the match recorded with `existing_code`. |
-| field | `duplicate_match` | No. | The same teams, date, and scores are already recorded. Do not send the match again, with one exception: an item a bulk request refused this way can be a match the players reported themselves, which only a single submission confirms. Send it once on its own. |
+| field | `duplicate_match` | No. | OPEN already has the match, for example from another sender ([full rules](https://partner.openpb.org/submission-format/#two-matches-on-one-day)). Keep it as failed. When the players confirmed their own report of it first, and your other match of that day is held, send this one once more with its own `external_id`, after that other match is recorded. It is refused again, and that ends the hold. |
 | field | `unmapped_player` | Only after something changes in OPEN. | No confirmed link maps this platform player ID. Ask the Organizer to link and confirm the player, then send the match again. |
 | field | `unknown_player` | Only after you fix the request. | No player has this OPEN Code. Check it. |
 | field | `unknown_event` | Only after you fix the request. | No Event has this OPEN Code. Check it with the Organizer. |

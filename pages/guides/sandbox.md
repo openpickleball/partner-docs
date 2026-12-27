@@ -9,7 +9,7 @@ The partner sandbox is the OPEN backend running on your own machine, with made-u
 ## What you need
 
 - Docker with Docker Compose v2.
-- The file [`sandbox/compose.yaml`](https://github.com/openpickleball/backend/blob/v0.2.0/sandbox/compose.yaml) from the OPEN backend repository. You do not need a clone of the repository or any Python tools: save that one file as `compose.yaml` in an empty folder.
+- The file [`sandbox/compose.yaml`](https://github.com/openpickleball/backend/blob/v0.3.0/sandbox/compose.yaml) from the OPEN backend repository. You do not need a clone of the repository or any Python tools: save that one file as `compose.yaml` in an empty folder.
 - For Log in with OPEN only: Node and pnpm, to run the OPEN app (see [Log in with OPEN](#log-in-with-open)). The app needs Node 26.
 - The name of a published backend image, `ghcr.io/openpickleball/backend:<commit>`. Images are tagged only with a full 40-character commit SHA, never a version. Use the commit of the latest release: on the backend repository's [Releases page](https://github.com/openpickleball/backend/releases), the latest `v*` release names the commit its tag points to. Without a browser, `git ls-remote --tags https://github.com/openpickleball/backend` lists each tag; use the SHA on the `v*` line ending in `^{}`, which is the commit itself. Use the full SHA, not the short one.
 
@@ -40,28 +40,40 @@ It prints:
 - the scopes the application holds: every scope;
 - for Log in with OPEN: the authorize URL `http://localhost:5173/oauth/authorize/`, the redirect URI `https://localhost:8443/callback`, the scopes a player's token may hold (`eligibility:read profile:read ratings:read`), and the player password. The password is a published sandbox value too, the same for every seeded player;
 - the Organizer's, the Event's, and the Club's OPEN Codes;
-- the address of `sandbox-player-1`'s rating card, the one seeded player who turned it on. Every other player's card says "Rating not available". To put it on a page, see [Show a rating card](#show-a-rating-card);
+- how to get the rating card of `sandbox-player-1`, the one seeded player who starts linked to your application: the operation, their OPEN Code, and the website where the card shows, `http://localhost:8081`. See [Show a rating card](#show-a-rating-card);
 - each made-up player's platform player ID (`sandbox-player-1` to `sandbox-player-10`), OPEN Code, sign-in email (`sandbox-player-1@sandbox.invalid` and so on), and name.
 
 The credentials, the player password, the sign-in emails, and the platform player IDs are fixed. OPEN Codes are random, so they change after a reset: always use the codes setup printed.
 
 `sandbox-player-9` is a made-up player aged 15. Partners see a player aged 13 to 17 like an adult: the OPEN Code, the ratings, and your own platform player ID. To see `found: false` in a ratings lookup, send a platform player ID that no player is linked to, such as `sandbox-player-unlinked`.
 
-A ratings lookup by platform player ID also needs the Organizer's OPEN Code, for example `/api/v1/partner/ratings?organizer=<Organizer code>&platform_player_id=sandbox-player-1`. Without `organizer` it answers 422.
+A ratings lookup by platform player ID also needs the Organizer's OPEN Code, for example `/api/v1/partner/ratings?organizer=<Organizer code>&platform_player_id=sandbox-player-1`. Without `organizer` it answers 422. Add `include_peaks=true` for each player's [peak ratings](integration.md#peak-ratings). The seeded players have too few matches for one, so `peaks` is empty for all of them. Use that to test how your app says "not enough reliable matches yet".
 
 The data also holds Event matches your application already submitted (external IDs starting `sandbox-seed-`), one of them disputed and one voided. That prefix is reserved for the seed: do not give your own matches external IDs that start with `sandbox-seed-`, or the check below will not count them.
 
 ## Show a rating card
 
-Save this as `index.html` in an empty folder, with the OPEN Code of `sandbox-player-1` that setup printed:
+A rating card shows a rating only for a player who linked your application, and only on the websites your application registered. In the sandbox, `sandbox-player-1` starts linked with `ratings:read`, and the one registered website is `http://localhost:8081`.
+
+Get an access token ([Get a token and make a request](#get-a-token-and-make-a-request) says how), then ask for the card with the OPEN Code of `sandbox-player-1` that setup printed:
+
+```bash
+curl -s -X POST -H "Authorization: Bearer <access token>" -H "Content-Type: application/json" -d '{"players": ["P-XXXX-XXXX"]}' http://localhost:8000/api/v1/rating-cards
+```
+
+Save this as `index.html` in an empty folder, with the `card` value from the answer:
 
 ```html
 <!doctype html>
-<script src="http://localhost:8000/embed/v1/card.js" async></script>
-<open-rating-card open-id="P-XXXX-XXXX"></open-rating-card>
+<script src="http://localhost:8000/embed/v2/card.js" async></script>
+<open-rating-card card="<card value>"></open-rating-card>
 ```
 
-Serve the folder with `python3 -m http.server 8081` and open `http://localhost:8081`. Use the card in the sandbox only for now: the [quick start](quick-start.md#step-2-show-the-rating-card) says why. With the code of any other seeded player, or a wrong code, the card says "Rating not available". The card's profile link opens the OPEN app, so it works only while you run the app locally (see [Log in with OPEN](#log-in-with-open)).
+Serve the folder with `python3 -m http.server 8081 --bind 127.0.0.1` and open `http://localhost:8081`. The `card` value works for one hour. On your real website, your server asks for a new one each time it builds the page, and the access token never goes in the page: see the [quick start](quick-start.md#step-2-show-the-rating-card).
+
+With the code of any other seeded player, the card says "Rating not available" until you link that player with a sign-in that allows `ratings:read` ([Log in with OPEN](#log-in-with-open)). On another address, `http://127.0.0.1:8081` included, the browser refuses to show the card. The card's profile link opens the OPEN app, so it works only while you run the app locally.
+
+In production, every card says "Rating not available" until OPEN turns rating cards on.
 
 ## Get a token and make a request
 
@@ -88,7 +100,7 @@ It answers 201 with `status` `pending`, because the sandbox application is in it
 - Name the players by OPEN Code. The seeded platform player IDs (`sandbox-player-1` and the rest) come from the Organizer's links, which count only for its Events. On a match with no Event they fail with `unmapped_player`.
 - The seeded Club grants the sandbox application, so you may add `"club": "<Club code>"` with the code setup printed. `GET /api/v1/partner/clubs` lists it. Any other Club code gets 403 `forbidden`, the answer you get in production from a Club that has not granted your application. See [Naming a Club](../submission-format.md#naming-a-club).
 - You cannot correct, void, or vouch for a match with no Event here. Each gets 409 `conflict`, as in any trial period.
-- Sending the same request twice gives 409 `duplicate_match`, with `duplicate_external_id` on `external_id`, while the date played is within the last 30 days. Use a new `external_id` for each match.
+- Sending the same request twice gives 409 `duplicate_match`, with `duplicate_external_id` on `external_id`, while the date played is within the last 30 days. Use a new `external_id` for each match, and the same one for a retry. A new one makes it a second match, which is `pending` here while the sandbox application is in its trial and counts too once it is confirmed.
 - If you forget `event` on an Event match, the answer depends on the match. With any `club` but the seeded one it is 403 `forbidden`. With players named by the seeded platform player IDs it is 422 `unmapped_player`. With players named by OPEN Code it is 422 `match_type_required`, or a match recorded with no Event if you sent a `match_type`. In production, an application that is not approved to submit directly gets 403 `forbidden` every time.
 - A sandbox set up with an older image may not have this approval or the Club's grant. Without the approval, every match with no Event gets 403 `forbidden`. Without the grant, only a match with no Event that names the Club does. Start it with a newer image and reset it (see [Reset](#reset)).
 
@@ -144,7 +156,7 @@ curl -s -X PUT -H "Authorization: Bearer <player access token>" -H "Content-Type
 
 A seeded player can delete their Account in the OPEN app, as in production. That deletes their platform player link too, and setup then prints `(Account deleted: reset to restore)` on their line. Reset the sandbox to bring them back.
 
-A sandbox set up with an older image has no redirect URI, no Log in with OPEN approval, and no player password, and setup says so in place of the Log in with OPEN lines. One set up before the rating card has no player with the card on, so setup prints no card address. Start it with a newer image and reset it (see [Reset](#reset)).
+A sandbox set up with an older image has no redirect URI, no Log in with OPEN approval, and no player password, and setup says so in place of the Log in with OPEN lines. One set up before rating cards needed a linked app has no website registered for them, and setup says so too. Start it with a newer image and reset it (see [Reset](#reset)).
 
 ## Receive webhooks
 
@@ -176,12 +188,13 @@ The sandbox sends webhook events, and it can send them to a receiver on your own
 
 ## Same behavior as production
 
-The sandbox runs the production code with the production defaults: the same throttles, token lifetime, error codes, and idempotency rules. Production's scheduled tasks run too, as long as the sandbox is on, and they can change matches, your own included. A match held as a possible duplicate of an earlier confirmed match is voided after 14 days, and a disputed match, such as the seeded one, after 30 days. A match that only waits for its players, such as each match your application sends here during its trial, is voided by the first daily run (03:00 UTC) after 30 days from when OPEN recorded it, and you get `match.deleted`. About once a week they also recalculate the ratings, which can send you `rating.updated` events. Four things differ:
+The sandbox runs the production code with the production defaults: the same throttles, token lifetime, error codes, and idempotency rules. Production's scheduled tasks run too, as long as the sandbox is on, and they can change matches, your own included. A match held as a possible duplicate of an earlier confirmed match is voided after 14 days, and a disputed match, such as the seeded one, after 30 days. A match that only waits for its players, such as each match your application sends here during its trial, is voided by the first daily run (03:00 UTC) after 30 days from when OPEN recorded it, and you get `match.deleted`. About once a week they also recalculate the ratings, which can send you `rating.updated` events. Five things differ:
 
 - the data;
 - the approval: the sandbox application is approved with every scope, to submit matches directly, and for Log in with OPEN, with no review;
 - the API reference pages, whose Try it out sends every method in the sandbox and only GET requests on production;
-- webhooks: only the sandbox sends test events, and only the sandbox takes `http://host.docker.internal:<port>` as a webhook URL.
+- webhooks: only the sandbox sends test events, and only the sandbox takes `http://host.docker.internal:<port>` as a webhook URL;
+- rating cards: they are on in the sandbox, and off in production until OPEN turns them on. Only the sandbox takes a card website that is not https, such as `http://localhost:8081`.
 
 Emails print to the worker's log (`docker compose logs worker`).
 
