@@ -74,7 +74,7 @@ Clubs, leagues, and apps are welcome to ask to join the pilot. OPEN's moderators
 **If you have an app:**
 
 1. Send your developer [the note below](#a-note-for-your-developer). They can build and test on their own computer now, with no approval.
-2. Your developer registers your app and asks for approval, as [Getting approved](getting-approved.md) says. Decide first whose OPEN account will own it, because OPEN sends its emails there. This request is how an app asks to join the pilot. For a rating card, they also ask for Log in with OPEN.
+2. Your developer registers your app and asks for approval, as [Getting approved](getting-approved.md) says. The OPEN account that registers the app owns it, and OPEN sends its emails there. So decide first who registers it, and never share an account's password. This request is how an app asks to join the pilot. For a rating card, they also ask for Log in with OPEN.
 3. Once your app is approved, it can read ratings. It can send real results when [the pilot](index.md#the-pilot) has opened. Its rating cards show ratings when OPEN turns cards on.
 
 If you have a question, or no developer yet, email `info@openpb.org`. Never put a password or a player's details in an email.
@@ -95,7 +95,7 @@ No. OPEN takes a match only within 30 days of the day it was played. Do not save
 
 ### What if a result is wrong?
 
-A player in the match can dispute it, and it does not count while they do. A new organizer can do little about it alone. You cannot correct a match at first. You can only [void the whole upload](match-results-csv.md#void-a-file), which takes back the matches in it that still wait for their players, and then upload a fixed file. So check the results before you upload them. [How OPEN treats submitted matches](submitted-matches.md) says more.
+A player in the match can dispute it, and it does not count while they do. A new organizer can do little about it alone. You cannot correct a match at first. You can only [void the whole upload](match-results-csv.md#void-a-file), which takes back the matches in it that still wait for their players, and then upload a fixed file, if its matches are still within 30 days. So check the results before you upload them. [How OPEN treats submitted matches](submitted-matches.md) says more.
 
 ### What does OPEN tell apps about our players?
 
