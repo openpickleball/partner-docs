@@ -122,6 +122,10 @@ The published document that says how OPEN works out ratings.
 
 The address in your app that a player comes back to after Log in with OPEN.
 
+## Release a match
+
+When a moderator releases a match that waits for its players, the match is confirmed without them. Only OPEN decides when to do this, so still ask your players to confirm.
+
 ## Reliability
 
 How sure OPEN is of a rating.
