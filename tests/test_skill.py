@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -219,6 +221,54 @@ def test_the_committed_skill_has_every_code_block_checked() -> None:
         for block in skill.blocks(path.read_text(), path.name)
     ]
     assert len(found) == len(blocks) > 10
+
+
+def answer_to(start: str) -> dict[str, Any]:
+    """The JSON body of the answer to the committed skill's one request with this start."""
+    found = skill.messages(SKILL)
+    [index] = [i for i, item in enumerate(found) if re.match(start, item.start)]
+    body = found[index + 1].body
+    assert body is not None, f"the answer to {found[index].start} has no body"
+    answer = json.loads(body)
+    assert isinstance(answer, dict)
+    return answer
+
+
+def test_the_committed_skill_never_marks_a_refused_match_recorded_unread() -> None:
+    """OPEN refuses a used `external_id` whatever the match's status, voided included."""
+    wrong = [
+        f"{path.name}:{number}"
+        for path in skill.markdown_files(SKILL)
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if re.search(r"mark (it|the match) recorded", line, re.IGNORECASE)
+        or ("duplicate_external_id" in line and not re.search(r"\bstatus\b|\bvoided\b", line))
+    ]
+    assert wrong == []
+
+
+def test_the_committed_skill_shows_the_answer_to_a_submission() -> None:
+    answer = answer_to(r"POST /api/v1/partner/matches HTTP")
+    assert answer["code"] and answer["status"]
+
+
+def test_the_committed_skill_shows_that_a_correction_answers_with_the_new_match() -> None:
+    answer = answer_to(r"PATCH ")
+    [corrected] = [
+        item.start.split()[1].rsplit("/", 1)[1]
+        for item in skill.messages(SKILL)
+        if item.start.startswith("PATCH ")
+    ]
+    assert answer["code"] and answer["status"]
+    assert answer["code"] != corrected
+
+
+def test_the_committed_skill_shows_a_void_with_a_reason() -> None:
+    bodies = [
+        json.loads(item.body)
+        for item in skill.messages(SKILL)
+        if item.start.startswith("DELETE ") and item.body
+    ]
+    assert [body for body in bodies if body.get("reason")], "no DELETE has a reason"
 
 
 @pytest.mark.parametrize(
