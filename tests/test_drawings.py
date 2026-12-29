@@ -76,6 +76,31 @@ def test_a_drawing_loads_nothing(drawing: Path) -> None:
     assert "<!-- SPDX-License-Identifier: CC-BY-4.0 -->" in text
 
 
+@pytest.mark.parametrize(
+    ("before", "bad"),
+    [
+        ("</svg>", '<rect fill="&#117;rl(https://e.example/x#a)"/>'),
+        ("</svg>", '<rect style="fill:u\\72l(https://e.example/x#a)"/>'),
+        ("</svg>", '<g><style>@\\69mport "https://e.example/x.css";</style></g>'),
+        ("</svg>", '<g><style>&#64;import "https://e.example/x.css";</style></g>'),
+        ("</svg>", "<rect style=\"mask-image:image-set('https://e.example/x.png' 1x)\"/>"),
+        ("</svg>", '<path marker-end="&#117;rl(https://e.example/x#a)"/>'),
+        ("</svg>", '<path marker-end="u\\72l(https://e.example/x#a)"/>'),
+        ("</style>", '@import "https://e.example/x.css";'),
+        ("</style>", '@\\69mport "https://e.example/x.css";'),
+    ],
+)
+def test_the_check_catches_a_drawing_that_loads_something(
+    tmp_path: Path, before: str, bad: str
+) -> None:
+    good = DRAWINGS[0].read_text()
+    assert good.count(before) == 1
+    drawing = tmp_path / "bad.svg"
+    drawing.write_text(good.replace(before, bad + before))
+    with pytest.raises(AssertionError):
+        test_a_drawing_loads_nothing(drawing)
+
+
 @each_drawing
 def test_a_drawing_is_readable_on_a_phone_and_in_both_modes(drawing: Path) -> None:
     text = drawing.read_text()
