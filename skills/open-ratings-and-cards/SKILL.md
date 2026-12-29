@@ -9,34 +9,30 @@ metadata:
 
 # Show OPEN ratings and rating cards
 
-This skill helps you read players' ratings from OPEN, the Open Pickleball Evaluation Network, and show them. Version 0.1.0, checked against OPEN API release v0.3.0.
+This skill helps you read players' ratings from OPEN, the Open Pickleball Evaluation Network, and show them. Build and test against the local sandbox first (section 7): it needs no approval and no account. Version 0.1.0, checked against OPEN API release v0.3.0.
 
 No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). [The pilot](https://partner.openpb.org/#the-pilot) says more.
-
-Build and test against the local sandbox first (section 7). It needs no approval and no account.
 
 ## Rules you must never break
 
 1. **Show the label "Pilot rating" and the reliability next to every rating.** This holds on every page, and also in lists, emails, exports, and notifications, for a peak rating, and for a rating a webhook gave you. For a current rating, `reliability_level` can stand in for the number.
 2. **Never present a rating as an official OPEN rating,** and never show players the word "provisional".
-3. **Show no card before a player connects.** Until the player has connected their OPEN account to your platform with Log in with OPEN, show no card. Offer them a way to connect.
+3. **Show no card before a player connects** their OPEN account to your platform with Log in with OPEN. Offer them a way to connect.
 4. **Keep the client secret and every token on your server.** Read the secret from the environment or a secret store, and never log it or a token. Never put either in a page or an app. Only the `card` value is made to be seen in a page.
-5. **Never retry in a loop.** On a 429, wait the seconds in `Retry-After`, then send the request once more. After a 401, get one new token and send the request once more. If that fails too, stop and report it.
+5. **Never retry in a loop.** On a 429, wait the seconds in `Retry-After`, then send the request once more. When a visitor is waiting for the page, show "ratings not available", and send nothing until the wait is over. After a 401, get one new token and send the request once more. If that fails too, stop and report it.
 
 Branch on an error's `code`, never on its `message`. [Error codes](references/error-codes.md) lists the ones you meet. Use only made-up players in tests and examples.
 
 ## 1. Choose the card or the numbers
 
-- **A website:** OPEN's rating card is the recommended way, on a player's profile, once the player has connected (sections 5 and 6). It shows the label and the reliability for you. In production, every card says "Rating not available" until OPEN turns rating cards on.
-- **Before cards are on, or for lists and your own design:** read the ratings and show them yourself (sections 3 and 4).
+- **A website:** OPEN's rating card is the recommended way, on a player's profile, once the player has connected (sections 5 and 6). It shows the label and the reliability for you. In production, every card says "Rating not available" until OPEN turns rating cards on, so show connected players the numbers there until then.
+- **Lists and your own design:** read the ratings and show them yourself (sections 3 and 4). You can do this for a player who has not connected, with the label and the reliability.
 - **A phone app:** your server reads the ratings, and your app shows them. There is no card for native apps.
 
-What production needs:
+What production needs, by [account steps](https://partner.openpb.org/getting-approved/) that a person does, not your platform's code (the sandbox needs none of them):
 
 - **To read ratings:** an application with production access, and the `read_only` or `submitter` Scope Set. `results_only` cannot read ratings.
 - **To show a card:** the same, plus the separate Log in with OPEN approval, your website in `card_origins`, and a player who connected and allowed `ratings:read`.
-
-A person does these account steps, not your platform's code. [Getting approved](https://partner.openpb.org/getting-approved/) has them. The sandbox needs none of them.
 
 ## 2. Get an access token
 
@@ -75,10 +71,8 @@ Content-Type: application/json
 {"code": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H", "demonstration": true,
  "ratings": {"doubles": {"rating": 3.569, "reliability": 13.8, "reliability_level": "new",
    "reliability_path": {"target": 60.0, "verified_matches_needed": 1, "matches_needed_new_contacts": 7, "matches_needed_same_contacts": 10,
-     "connectivity_capped": false, "assumed_match": {"match_type": "league", "best_of": 3, "games_played": 3, "game_target": 11,
-     "effective_weight": 1.116, "played_on": "2026-01-15"}, "engine_version": "1.1.0"},
-   "provisional": false, "established": false, "spec_version": "1.0.0rc1", "demonstration": true, "official": true,
-   "updated_at": "2026-01-15T18:00:00Z", "matches_played": 2, "last_played": "2026-01-15"}}}
+     "connectivity_capped": false, "assumed_match": {"match_type": "league", "best_of": 3, "games_played": 3, "game_target": 11, "effective_weight": 1.116, "played_on": "2026-01-15"}, "engine_version": "1.1.0"},
+   "provisional": false, "established": false, "spec_version": "1.0.0rc1", "demonstration": true, "official": true, "updated_at": "2026-01-15T18:00:00Z", "matches_played": 2, "last_played": "2026-01-15"}}}
 ```
 
 - `ratings` holds `singles` and `doubles` only. A missing one means that the player has no rating in it yet. Say so, and never show it as zero. An unrated player has an empty `ratings`.
@@ -103,16 +97,12 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"demonstration": true,
- "results": [
-  {"player": "P-3D8N-WT5V", "platform_player_id": null, "found": true, "code": "P-3D8N-WT5V",
-   "profile_url": "https://app.openpb.org/players/P-3D8N-WT5V",
+{"demonstration": true, "results": [
+  {"player": "P-3D8N-WT5V", "platform_player_id": null, "found": true, "code": "P-3D8N-WT5V", "profile_url": "https://app.openpb.org/players/P-3D8N-WT5V",
    "ratings": {"doubles": {"rating": 3.912, "reliability": 68.4, "reliability_level": "reliable", "reliability_path": null,
-     "provisional": false, "established": true, "spec_version": "1.0.0rc1", "demonstration": true, "official": true,
-     "updated_at": "2026-01-15T18:00:00Z", "matches_played": 31, "last_played": "2026-01-15"}},
+     "provisional": false, "established": true, "spec_version": "1.0.0rc1", "demonstration": true, "official": true, "updated_at": "2026-01-15T18:00:00Z", "matches_played": 31, "last_played": "2026-01-15"}},
    "peak_ratings": {"demonstration": true, "window_days": 365, "window_start": "2025-01-15", "minimum_reliability": 60.0,
-     "replay": {"as_of": "2026-01-15", "engine_version": "1.1.0", "spec_version": "1.0.0rc1", "config_version": "1.1.0",
-                "config_fingerprint": "0123456789abcdef", "params_version": "v1"},
+     "replay": {"as_of": "2026-01-15", "engine_version": "1.1.0", "spec_version": "1.0.0rc1", "config_version": "1.1.0", "config_fingerprint": "0123456789abcdef", "params_version": "v1"},
      "peaks": {"doubles": {"window_peak": {"rating": 3.984, "reliability": 67.1, "spec_version": "1.0.0rc1", "official": true, "demonstration": true},
                            "lifetime_high": {"rating": 4.105, "reliability": 66.2, "spec_version": "1.0.0rc1", "official": true, "demonstration": true}}}}},
   {"player": null, "platform_player_id": "league-player-7", "found": false, "code": null, "profile_url": null, "ratings": {}, "peak_ratings": null}]}
@@ -126,7 +116,7 @@ Content-Type: application/json
 
 `include_peaks` adds `peak_ratings`, else it is null. `peaks` holds `singles` and `doubles`, each with two values:
 
-- `window_peak`: the highest rating from a match played in the last `window_days` days. It can be null.
+- `window_peak`: the highest rating from a match played in the last `window_days` days. It can be null. Once official ratings are live, it is for checking divisions, together with the current rating: take the higher one.
 - `lifetime_high`: the highest rating from any match. It is for a profile, not for checking divisions.
 
 A peak has `reliability` and no `reliability_level`, so show the number. Only matches that left the player with `minimum_reliability` or more count: show that number from the answer, never your own copy. When a format is missing, or `window_peak` is null, say "not enough reliable matches yet". It never means a low rating. A new match can take about a week to count. Do not decide who may enter an event with a peak yet: no official OPEN rating is live.
@@ -136,13 +126,13 @@ A peak has `reliability` and no `reliability_level`, so show the number. Only ma
 Put the label, the rating, and its reliability together, wherever a rating appears. For the answers in section 3:
 
 - The first answer: "Pilot rating: doubles 3.57, reliability 14 of 100 (new)", and "No singles rating yet".
-- The lifetime high in the second: "Pilot rating: highest doubles 4.11, reliability 66 of 100. Counts matches with a reliability of 60 or more."
+- The peaks in the second: "Pilot rating: highest doubles in the last 365 days 3.98, reliability 67 of 100", and "Pilot rating: highest doubles ever 4.11, reliability 66 of 100". Take the days from `window_days`, and add "Counts matches with a reliability of 60 or more" from `minimum_reliability`.
 
 You can round for display. If there is no room for the reliability, show no rating there. Ratings change when a player has not played, so read them again from time to time instead of keeping a copy for good.
 
 ## 5. Put a rating card on a web page
 
-OPEN hosts the card. Each time your server builds the page, it asks for the cards of up to 100 players, by OPEN Code, with the token from section 2. A player's own token is refused with 403 `forbidden`.
+OPEN hosts the card. Each time your server builds the page, it asks for the cards of 1 to 100 connected players, by OPEN Code, with the token from section 2. With none, send no request. A player's own token is refused with 403 `forbidden`.
 
 ```http
 POST /api/v1/rating-cards HTTP/1.1
@@ -177,14 +167,14 @@ Put the script on the page once, and one tag for each player:
 
 When a card does not work:
 
-- **"Rating not available":** the player did not connect, did not allow `ratings:read`, or removed your app. The `card` value is over an hour old. The OPEN Code is wrong. Your application lost an approval, or OPEN has not turned cards on. The card never says which.
+- **"Rating not available":** the player did not connect, did not allow `ratings:read`, or removed your app. The `card` value is over an hour old. The OPEN Code is wrong. Your application lost an approval. In production, see section 1 too. The card never says which.
 - **The browser's own error, or an empty frame:** the page's address is not in `card_origins` exactly, or the `card` value is missing or changed.
 
 Letting players connect is a job of its own: the [linking skill](https://github.com/openpickleball/partner-docs/tree/main/skills/open-linking-and-webhooks) or the [account linking guide](https://partner.openpb.org/guides/account-linking/) covers it. When a player disconnects on your platform, stop asking for their card and take it off your pages: ending their tokens does not stop it.
 
 ## 6. Register the website
 
-Browsers show your cards only on the websites in the application's `card_origins`. The owner sets them when registering the application, or later with `PUT /api/v1/me/partner-applications/{client_id}/card-origins`. No moderator reviews a change.
+Browsers show your cards only on the websites in the application's `card_origins`. The owner sets them when [registering the application](https://partner.openpb.org/guides/integration/#9-register-your-application), or later with `PUT /api/v1/me/partner-applications/{client_id}/card-origins`. No moderator reviews a change. Register the redirect URIs of Log in with OPEN at the same time, since a card needs it and no API operation changes them later.
 
 - The body has one field, `card_origins`, a list of up to 10 origins. It replaces the whole list, so send every website each time.
 - Each is an exact https origin, such as `https://www.example.org`: no path, no slash at the end, no wildcard. `https://example.org` and `https://www.example.org` are two.
@@ -193,10 +183,8 @@ This needs the owner's signed-in session, not an access token. The [JSON sign-in
 
 Two refusals have a way out. One account can get both, one after the other:
 
-- **403 `mfa_required`:** the account has no two-factor authentication, or this sign-in did not use it. The owner sets it up, or signs in again with it.
-- **403 `agreements_required`:** OPEN's Terms of Service or Privacy Policy changed since the owner accepted them. Read `GET /api/v1/accounts/me/agreements`, and show the owner each agreement whose `pending` is true. After the owner accepts, send `POST /api/v1/accounts/me/agreements` with `accepted_terms` and `accepted_privacy`, each the JSON value true, for the pending ones. Then send the first request again.
-
-The owner decides whether to accept. Your code must never accept for them.
+- **403 `mfa_required`:** the account has no two-factor authentication, or this sign-in did not use it. The owner sets it up, which can first ask for the password again (a 401 with a `reauthenticate` flow), or signs in again with it.
+- **403 `agreements_required`:** OPEN's Terms of Service or Privacy Policy changed since the owner accepted them. Read `GET /api/v1/accounts/me/agreements`, and show the owner each agreement whose `pending` is true: the answer has no text, so link the [Terms of Service](https://openpb.org/terms/) and the [Privacy Policy](https://openpb.org/privacy/). The owner decides: your code must never accept for them. After the owner accepts, send `POST /api/v1/accounts/me/agreements` with `accepted_terms` and `accepted_privacy`, each the JSON value true, for the pending ones. Then send the first request again.
 
 ## 7. Build against the sandbox
 

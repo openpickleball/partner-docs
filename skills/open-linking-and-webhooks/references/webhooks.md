@@ -42,7 +42,7 @@ Content-Type: application/json
  "created_at": "2026-01-15T17:00:00Z", "disabled_at": null, "disabled_by_open": false, "previous_secret_expires_at": null, "secret": "whsec_<signing secret>"}
 ```
 
-Store the whole `secret` at once: OPEN shows it only here. If you lose the answer, do not register again. Find the endpoint with `GET /api/v1/partner/webhooks`, and get a new secret with `POST /api/v1/partner/webhooks/{code}/rotate-secret`. The URL must use port 443 and a name that resolves to public addresses.
+Store the whole `secret` at once: OPEN shows it only here. If you lose the answer, do not register again. Find the endpoint with `GET /api/v1/partner/webhooks`, and get a new secret with `POST /api/v1/partner/webhooks/{code}/rotate-secret`. The URL must use port 443 and a host name that resolves only to public addresses. A public IP address is accepted too, but a host name is recommended.
 
 ## Check the signature
 
@@ -76,9 +76,9 @@ Test your code with the request above. Its key is the 32 bytes of the text `made
 - **Answer a 2xx within 5 seconds,** once the event is stored. Do slow work after that.
 - **Answer a refused request with a 500, not a 401.** After a 500, OPEN sends the event again, when you may have fixed a wrong secret. After most 4xx answers it gives up. It never follows a redirect.
 - **Skip an event you already handled.** It can arrive twice. Store its `id` and your change in one database transaction, keep the IDs for at least a week, and answer a repeat with a 2xx.
-- **Do not rely on the order.** Compare `updated_at` with the one you stored for that player and format, and skip an older one.
+- **Do not rely on the order.** For `rating.updated`, compare `updated_at` with the one you stored for that player and format, and skip an older one. A match event has no `updated_at`, and a late one can say `confirmed` after a `match.deleted`: read the match again with `GET /api/v1/partner/matches/{code}` before you act on it.
 - **When `rating` is null,** the player no longer has that rating. Stop showing it. `old_rating` is null for a first rating.
-- **Ignore fields you do not know,** and do not test for a `version`.
+- **Ignore fields you do not know.** This page describes `version` 2. A field that is removed, renamed, or given a new meaning comes with a new version. Store an event with any other version and answer a 2xx, but do not apply it: report it, and read the rating or match through the API.
 - **An event is a hint, not your only source.** OPEN tries again for about a day, then drops it. Read the ratings again from time to time.
 
 To change the secret, call `POST /api/v1/partner/webhooks/{code}/rotate-secret`. Until `previous_secret_expires_at`, 24 hours by default, each request has two signatures, one for each secret, so step 5 keeps working while you switch. If a secret leaked, rotate twice and use the second answer's: the first rotation keeps the leaked one valid.

@@ -124,7 +124,9 @@ Content-Type: application/json
 {"player": "P-7K3M-QX9H", "platform_player_id": "league-player-1042"}
 ```
 
-It answers 201 for a new link and 200 when this player already has this ID. Rating lookups and matches can now name the player by `platform_player_id`, and `rating.updated` events come for this player. Without this step they do not. A 409 `platform_link_taken` means that this OPEN player already has another ID with you, or that this ID belongs to another OPEN player. Nothing changed: do not retry, do not count the player as linked, and check which player the ID belongs to on your platform.
+It answers 201 for a new link and 200 when this player already has this ID. Rating lookups and matches can now name the player by `platform_player_id`, and `rating.updated` events come for this player. Without this step they do so only through a link that an Organizer confirmed. A lookup by `platform_player_id` also needs `organizer`, an Organizer that owns or granted your application. With none, look the player up by OPEN Code.
+
+A 409 `platform_link_taken` means that this OPEN player already has another ID with you, or that this ID belongs to another OPEN player. Nothing changed: do not retry, do not count the player as linked, and check which player the ID belongs to on your platform.
 
 ## 3. Keep the tokens
 
@@ -146,16 +148,16 @@ Content-Type: application/json
 ```
 
 - **Both tokens are new,** and both old ones have ended, the old access token included. There is no grace period.
-- **Use a lock for each player.** Inside it, read the stored tokens again. If another worker has replaced them, use the new ones. If not, refresh, and store the answer before you let go of the lock.
+- **Use a lock for each player.** Inside it, read the stored tokens again. If there are none, the player unlinked: stop. If another worker has replaced them, use the new ones. If not, refresh, and store the answer before you let go of the lock.
 - **After 400 `invalid_grant`,** look at the stored token first. If another worker stored a newer one, use that. If not, or if that one is refused too, the sign-in has ended: treat the player as unlinked, and offer Log in with OPEN again.
-- **After a network error,** also look at the stored token first. If it is still the one you sent, you cannot know whether OPEN took it. Send it once more: if OPEN had taken it, you get `invalid_grant`, and the player signs in again.
-- **After 400 `unauthorized_client` or 401 `invalid_client`,** the problem is your application, not the player: its approval or its secret. Do not mark players as unlinked. Stop and report it.
+- **After a network error,** also look at the stored token first. If it is still the one you sent, you cannot know whether OPEN took it. Send it once more, the one exception to rule 4: if OPEN had taken it, you get `invalid_grant`, and the player signs in again.
+- **After 400 `unauthorized_client` or 401 `invalid_client`,** the problem is your application, not the player: its approval or its secret. Do not mark players as unlinked. Stop and report it. When OPEN withdraws the Log in with OPEN approval, or suspends or revokes the application, every player's tokens and consent end. Once it is approved again, each player must sign in again.
 - A refresh token lasts 30 days after its access token ends, by default, and each refresh starts a new 30 days.
 - A refresh never adds a scope. To ask for one more, send the player through section 2 again.
 
 ## 4. Unlink
 
-**When a player unlinks on your platform,** end the tokens with the newest refresh token. That ends its access token too:
+**When a player unlinks on your platform,** take that player's lock from section 3. Read the newest stored refresh token, revoke it, and after the 200 delete the stored tokens, before you let go of the lock. That ends the access token too. Revoking an older refresh token also answers 200, but ends nothing.
 
 ```http
 POST /oauth/revoke_token/ HTTP/1.1
@@ -171,11 +173,11 @@ HTTP/1.1 200 OK
 
 **Revoking ends the tokens only.** The link to your player ID, the player's consent, and their rating card all stay. So also:
 
-- delete the stored tokens, stop asking for the player's rating card, and take it off your pages;
+- stop asking for the player's rating card, and take it off your pages;
 - ignore `rating.updated` events about the player, which still come;
 - tell the player that removing your app in the OPEN app, under Connected apps in their settings, ends the consent, the link, and the card.
 
-**When a player removes your app in OPEN,** no event tells you. Every token of that player ends at once, so a request gets 401 `unauthorized` and the refresh gets `invalid_grant`. The player ID you recorded in section 2 no longer finds the player, their rating card shows no rating, and OPEN forgets the consent. Treat a 401 that a refresh cannot fix as an unlinked player.
+**When a player removes your app in OPEN,** no event tells you. Every token of that player ends at once, so a request gets 401 `unauthorized` and the refresh gets `invalid_grant`. The player ID you recorded in section 2 no longer finds the player through their own link (an Organizer's link to the same player can remain), their rating card shows no rating, and OPEN forgets the consent. Treat the player as unlinked only when the refresh gets `invalid_grant` and section 3's check finds no newer token.
 
 ## 5. Receive webhooks
 

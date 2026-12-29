@@ -403,7 +403,7 @@ It answers 200. The token then gets 401 [`unauthorized`](../error-codes.md#401-u
 
 Steps 9 to 12 are for production. They need an OPEN account, and an OPEN moderator approves each application by hand.
 
-The OPEN app has no screen for registration. You register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints ([documented as JSON](https://api.openpb.org/_allauth/openapi.json)) and send the session token they return in the `X-Session-Token` header. If a request gets 403 `agreements_required`, read `GET /api/v1/accounts/me/agreements` and the documents it lists as `pending`. If you accept them, send `{"accepted_terms": true, "accepted_privacy": true}` to `POST /api/v1/accounts/me/agreements`, then send the first request again.
+The OPEN app has no screen for registration. You register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints ([documented as JSON](https://api.openpb.org/_allauth/openapi.json)) and send the session token they return in the `X-Session-Token` header. If a request gets 403 `agreements_required`, read `GET /api/v1/accounts/me/agreements` and the documents it lists as `pending`: the [Terms of Service](https://openpb.org/terms/) and the [Privacy Policy](https://openpb.org/privacy/). If you accept them, send `{"accepted_terms": true, "accepted_privacy": true}` to `POST /api/v1/accounts/me/agreements`, then send the first request again.
 
 `POST /api/v1/me/partner-applications`, from an account whose login address is verified:
 

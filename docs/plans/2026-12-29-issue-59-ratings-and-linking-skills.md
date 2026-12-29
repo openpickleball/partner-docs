@@ -86,7 +86,7 @@ Keep the functions small. A new module (`collection_check/skill_flows.py`) is fi
 
 Rating cards are named in this skill only for unlinking and `ratings:read`. Say there once that they are off in production only if a reader needs it. If not, leave it out.
 
-Sources for both: `pages/guides/account-linking.md`, `quick-start.md`, `integration.md`, `sandbox.md`, `pages/error-codes.md`, the verified document, and the backend's `docs/partners/rating-card.md` and `docs/partners/webhooks.md` at 7e9f316fa469da9cfcbeab3807623c8663e985e9. That webhook page says the event version is "now 1", but `apps/webhooks/payloads.py` and its own examples say 2. Use 2, and tell the reader to ignore unknown fields rather than to test for a version.
+Sources for both: `pages/guides/account-linking.md`, `quick-start.md`, `integration.md`, `sandbox.md`, `pages/error-codes.md`, the verified document, and the backend's `docs/partners/rating-card.md` and `docs/partners/webhooks.md` at 7e9f316fa469da9cfcbeab3807623c8663e985e9. That webhook page says the event version is "now 1", but `apps/webhooks/payloads.py` and its own examples say 2. Use 2, and tell the reader to ignore unknown fields, and to store but not apply an event with another version: `payloads.py` gives a removed, renamed, or redefined field a new version.
 
 ### `tests/test_skill.py`, `tests/test_skill_flows.py`, `tests/test_pages.py`
 
@@ -96,7 +96,7 @@ The tests of the new blocks are in their own file, since `tests/test_skill.py` i
 - New tests for each rule above, one good made-up skill for each flow and one broken value for each problem, in the style of `test_a_request_or_answer_that_disagrees_fails`.
 - The match submission skill still needs its field mapping.
 - `NOTICE_COPIES` gains both `SKILL.md` files.
-- A test over every skill: a file that says "rating card" and "production" together uses the words `until OPEN turns rating cards on`. Keep it only if it stays simple.
+- A test over every skill: a line that says cards are off, or not on, uses the words `until OPEN turns rating cards on`. Keep it only if it stays simple.
 
 ### Pages and repository documents
 
@@ -106,7 +106,8 @@ The tests of the new blocks are in their own file, since `tests/test_skill.py` i
 - `pages/guides/integration.md`, step 9, folded in: link `https://api.openpb.org/_allauth/openapi.json` instead of the page that is empty without JavaScript, and say in one or two sentences that 403 `agreements_required` ends with the two agreement operations.
 - `README.md`: the skills line, and "agent skills" in the license line. `CONTRIBUTING.md`: "The agent skills" with the new block kinds and placeholders, and the license line.
 - `CLAUDE.md`: only the `skills/` entry, the command's comment, and "the agent skill (`skills/`)" in the license line. The issue asks for the entry, and Brad approved the issue.
-- `skills/open-match-submission/` does not change.
+- `skills/open-match-submission/` changes in one clause only, as version 0.7.1: its `window_peak` sentence says not to use a peak for divisions yet, as the integration guide and the ratings skill do. Review found that the two skills disagreed. Its check gets no looser.
+- `pages/guides/account-linking.md`, step 8: unlink under the refresh lock, and count a player as unlinked only after `invalid_grant`. Observed in the sandbox: revoking an already rotated refresh token answers 200, and the newest tokens keep working.
 
 ## Order of work
 

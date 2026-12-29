@@ -18,7 +18,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | 409 | `webhook_event_not_chosen` | Only after something changes in OPEN. | Add the event to the endpoint's `events`. |
 | 422 | `validation_error` | Only after you fix the request. | Fix each item in `errors`, by its `field` and `code`. |
 | 429 | `throttled` | Yes, after the `Retry-After` wait. | Wait `Retry-After` seconds, then send the request once more. Registering a URL has a lower limit of its own. |
-| field | `webhook_url` | Only after you fix the request. | Use https on port 443, with a public host name, and no user name, password, or `#fragment`. The answer never says which rule refused it. |
+| field | `webhook_url` | Only after you fix the request. | Use https on port 443, with a public host name (recommended) or public IP address, and no user name, password, or `#fragment`. The answer never says which rule refused it. |
 | token | `invalid_grant` | No. | The code or refresh token is used, expired, or revoked, or the player removed your app. Section 3 of the skill says what to do. |
 | token | `invalid_request` | Only after you fix the request. | A field is missing or changed, such as `code_verifier` or `redirect_uri`. |
 | token | `invalid_client` | Only after you fix the request. | Check the `client_id` and client secret. |

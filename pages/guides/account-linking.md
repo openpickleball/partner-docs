@@ -236,7 +236,7 @@ The answer has the same shape as in step 4, with a new access token and a new re
 
 ## 8. Revoke the tokens
 
-When a player unlinks on your platform, end their tokens. Send the refresh token to the revoke endpoint, authenticated like a token request:
+When a player unlinks on your platform, end their tokens. Do it under the same lock as a refresh, with the newest refresh token, and delete the stored tokens before you let go: revoking an older one also answers 200, but ends nothing. Send the refresh token to the revoke endpoint, authenticated like a token request:
 
 ```bash
 curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
@@ -261,7 +261,7 @@ A player can see and remove linked apps in the OPEN app, under Connected apps in
 - the player's rating card on your website stops showing a rating. A browser can keep a card it loaded before for up to five minutes, and a card already on the screen stays until the page is loaded again;
 - OPEN forgets the player's consent, so the consent page shows again next time.
 
-Treat a 401 that a refresh cannot fix as an unlinked player. Offer Log in with OPEN again.
+Treat a player as unlinked only when the refresh gets `invalid_grant` and no other worker stored a newer refresh token. Then offer Log in with OPEN again. An `unauthorized_client` is about your application, not the player.
 
 ## Security checklist
 
