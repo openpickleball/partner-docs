@@ -47,7 +47,7 @@ The headings are stable names that #54, #55, and #56 link or build on: "What OPE
 
 ````markdown
 ---
-description: A plain introduction for club owners, league organizers, and founders. What OPEN and its pilot are, which way of working with OPEN fits you, what you need, and what to do next.
+description: A plain introduction to OPEN and its pilot for club owners, league organizers, and founders, with which option fits you, what you need first, and what to do next.
 ---
 
 # Start here
@@ -58,9 +58,9 @@ This page is for people who run a club, a league, or an app that players use. Yo
 
 OPEN, the Open Pickleball Evaluation Network, is a free pickleball rating network run by volunteers. A rating is a number that says how well somebody plays. OPEN works it out from the results of their matches. Next to each rating, OPEN shows its **reliability**: how sure OPEN is of that number.
 
-No company owns OPEN, and its code and its rating method are public.
+No company owns OPEN, and its code and its rating method are public. Results from every club, league, and app that sends them count toward the same ratings.
 
-**What it is not yet:** OPEN is in early development, and it has no official ratings yet. The ratings you can see today are pilot ratings.
+**What it is not yet:** OPEN is in early development, and it has no official ratings yet. Players can already record matches in the OPEN app, and the ratings they see there are pilot ratings.
 
 ## What the pilot means
 
@@ -72,10 +72,10 @@ The pilot is the first time that leagues and partner apps send real match result
 
 In other words:
 
-- **Your matches count later.** A match you send during the pilot also counts toward official ratings once those start, as long as it is confirmed. Confirmed means that a source OPEN trusts, or players on both teams, stand behind the result.
+- **Your matches count later.** A match you send during the pilot also counts toward official ratings once those start, as long as it is confirmed. Confirmed means that players on both teams agree with the result, or that OPEN trusts whoever sent it. When you are new, your matches wait for the players first.
 - **The ratings can change.** Please do not use a pilot rating to decide who can enter an event.
 - **Practice matches never count.** The sandbox is a practice copy of OPEN, with made-up players, that a developer runs on their own computer.
-- **Results stay on record.** A wrong match can be corrected or withdrawn, but OPEN keeps the record of it.
+- **Results stay on record.** A wrong match can stop counting, but OPEN keeps the record of it.
 
 ## Choose an option
 
@@ -96,11 +96,13 @@ You can use more than one. If you have no developer, upload a CSV file.
 
 **For the other three options,** you also need a developer, and OPEN's approval for your app. [Getting approved](getting-approved.md) is written for your developer. To send matches, you also need permission from each organizer whose results you send.
 
+**A rating card needs a second approval,** for Log in with OPEN. That is how a player connects their OPEN account to your app. Your developer [asks for it separately](getting-approved.md#approvals-you-ask-for-separately).
+
 ## Show ratings in your app
 
-We recommend OPEN's rating card, on a player's profile in your app. The card is a small panel that OPEN provides. It always shows the current rating, with the label "Pilot rating" and the reliability.
+We recommend OPEN's rating card, on a player's profile in your app. The card is a small panel that OPEN provides for web pages. It shows the player's current rating, with the label "Pilot rating" and the reliability.
 
-A player's card appears once the player has signed in with OPEN from your app and connected their OPEN account to it. OPEN calls this Log in with OPEN. Until then, show no card, and offer the player a way to connect.
+A player's card appears once the player has signed in with OPEN from your app and connected their OPEN account to it. This is Log in with OPEN. Until then, show no card, and offer the player a way to connect.
 
 **Rating cards are off for now.** Until OPEN turns them on, every card in a live app says "Rating not available". Your developer can build and test yours today.
 
@@ -113,14 +115,15 @@ Clubs, leagues, and apps are welcome to ask to join the pilot. OPEN's moderators
 **If you run a club or a league:**
 
 1. Email `info@openpb.org` and say that you would like to join the pilot.
-2. Ask your players to sign up, and [set up your organizer](match-results-csv.md#before-you-start). You can do both now.
-3. When [the pilot](index.md#the-pilot) opens, upload your results. At first, each match waits until a player on each team confirms it or a moderator releases it.
+2. Ask your players to sign up, and share the pilot notice's [sign-up note](https://github.com/openpickleball/.github/blob/main/PILOT.md#sign-up-note-for-leagues-and-partners) with them. It says what happens to their data.
+3. [Set up your organizer](match-results-csv.md#before-you-start). One of the steps asks OPEN to verify it. Your email does not replace that step. You can do all of this now.
+4. When [the pilot](index.md#the-pilot) opens, upload your results. At first, each match waits until a player on each team confirms it or a moderator releases it. A match that nobody confirms within 30 days does not count.
 
 **If you have an app:**
 
-1. Send your developer [the note below](#a-note-for-your-developer). They can build and test now, with no approval.
-2. Your developer registers your app and asks for approval, as [Getting approved](getting-approved.md) says.
-3. When your app is approved and [the pilot](index.md#the-pilot) has opened, your app can send real results.
+1. Send your developer [the note below](#a-note-for-your-developer). They can build and test on their own computer now, with no approval.
+2. Your developer registers your app and asks for approval, as [Getting approved](getting-approved.md) says. This is how an app asks to join the pilot. For a rating card, they also ask for Log in with OPEN.
+3. Once your app is approved, it can read ratings. It can send real results when [the pilot](index.md#the-pilot) has opened. Its rating cards show ratings when OPEN turns cards on.
 
 If you have a question, or no developer yet, email `info@openpb.org`. Never put a password or a player's details in an email.
 
@@ -140,11 +143,11 @@ No. OPEN takes a match only within 30 days of the day it was played. Do not save
 
 ### What if a result is wrong?
 
-You can correct or withdraw it, and a player in the match can dispute it. A match does not count while it is disputed. [How OPEN treats submitted matches](submitted-matches.md) says more.
+A player in the match can dispute it, and it does not count while they do. What you can do yourself is limited at first: your club or league can withdraw a match only while it still waits for the players, and cannot correct one. So check the results before you upload them. [How OPEN treats submitted matches](submitted-matches.md) says more.
 
 ### What does OPEN tell apps about our players?
 
-Never a name, an email address, or a city. An app gets a player's age and gender division only if that player allows it. [Scopes and data shared](scopes.md#what-open-never-shares) has the full list.
+An app that OPEN has approved can read a player's OPEN Code, their ratings and rating history, and a link to their OPEN profile. This includes players aged 13 to 17. OPEN never gives an app a player's name, email address, or city. It gives their age and gender division only if the player allows it. [Scopes and data shared](scopes.md) has the full list.
 
 ### Where do players see their rating?
 
@@ -181,6 +184,21 @@ Not done here:
 
 - Home's link to this page and its options table (#54), the glossary (#55), and the diagram (#56).
 - `CLAUDE.md` lists the pages by group and is not wrong without this page. It is changed only with the owner's direct approval, so the final report proposes a line for it.
+
+## Review changes
+
+Made after the approval. The approval of 2026-12-29 covered the first text of the page (commit `c22ddf5`), not these changes. The review found one cause behind several findings: a short summary dropped the condition that applies to a newcomer. So the whole page was swept, and the text above is the page as it now is.
+
+- **Front matter:** the description is one sentence.
+- **What OPEN is:** it says that results from every sender count toward the same ratings, and that players can already record matches in the OPEN app.
+- **What the pilot means:** a new sender's matches wait for the players first. A wrong match "can stop counting", because a new organizer cannot correct one.
+- **What you need first, and the app steps:** a rating card needs a second approval, for Log in with OPEN. An approved app can read ratings before the pilot opens.
+- **Show ratings in your app:** the card is for web pages, and "always" is gone, because cards are off for now.
+- **The club steps:** they link the pilot notice's sign-up note, say that the email does not replace asking for verification, and say that an unconfirmed match stops waiting after 30 days and does not count.
+- **What if a result is wrong?:** it gives the limits of the trial period: withdraw only while the match waits for the players, and no corrections.
+- **What does OPEN tell apps about our players?:** it says what an approved app can read, players aged 13 to 17 included, before what it never gets.
+
+These are changes to prose, so no test was added: a test that repeats a sentence proves nothing.
 
 ## Proof
 
