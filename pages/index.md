@@ -1,16 +1,66 @@
 ---
-description: What this site is for, the state of OPEN, why to partner with it, and where to find the API reference.
+description: What this site is for, the state of OPEN, the ways to work with it and what each one takes, why to partner with it, and where to find the API reference.
 ---
 
 # OPEN for partners
 
-OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-governed pickleball rating network. This site is for partners: platforms, club systems, and tournament tools that send matches to OPEN or show OPEN ratings in their app.
+OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-governed pickleball rating network. This site is for everyone who wants to send match results to OPEN or show OPEN ratings: clubs, leagues, tournament organizers, and the apps and platforms that players use.
+
+**New to OPEN? Read [Start here](start-here.md).** It explains OPEN and its pilot in plain words, helps you choose an option, and says what to do next. You need no technical background.
 
 ## Current status
 
 !!! warning "Pilot ratings only"
 
     OPEN is in early development. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. [What the pilot means](#the-pilot) says more.
+
+## Compare the options
+
+| Option | Effort | Who can do it | Approval you need | The hard part |
+| --- | --- | --- | --- | --- |
+| **Upload a CSV file** of results | Low | Anyone with a spreadsheet | OPEN verifies your organizer | Getting every player's OPEN Code. Each player needs an OPEN account. |
+| **Show a rating card**, the way we recommend to show ratings | Medium | A web developer | Production access, and Log in with OPEN | Each player must connect their OPEN account first. Cards are off in production for now. |
+| **Read ratings** | Low to medium | A developer | Production access | Knowing each player's OPEN Code |
+| **Webhooks**: OPEN tells your server when something changes | Medium | A developer | Production access | Checking signatures, and handling an event that arrives twice |
+| **Link accounts** with Log in with OPEN | Medium to high | A developer who knows OAuth | Production access, and Log in with OPEN | Keeping each player's tokens fresh |
+| **Send matches from your software** | High | A developer | Production access, and permission from each organizer | Matching your players to OPEN's, corrections, and duplicates |
+
+[Match results CSV](match-results-csv.md#before-you-start) says how OPEN verifies an organizer. [Getting approved](getting-approved.md) explains production access, and the [separate approval](getting-approved.md#approvals-you-ask-for-separately) for Log in with OPEN.
+
+- **To show ratings, we recommend OPEN's rating card,** on a player's profile, once the player has signed in with OPEN and connected their account to your app. [What you may show players](#what-you-may-show-players) has the rules.
+- **To show ratings before cards are on, read them.** That needs production access only. Show each number with the label "Pilot rating" and its reliability. Until OPEN turns cards on, every card in production says "Rating not available".
+- **In a phone app, read ratings too, through your server.** The card is made for web pages, on https websites that you register. OPEN has no card for native phone apps.
+- **To send match results, wait for [the pilot](#the-pilot) to open.** This goes for a CSV file and for your software.
+
+### What a developer builds
+
+Use this to ask for an estimate. The time depends on your software, so the table compares the options and gives no number of days.
+
+- **Show a rating card:** a way for players to sign in with OPEN, which is most of the work. Then a request from your server each time it builds the page, and two lines of HTML.
+- **Read ratings:** two requests from your server, one for an access token and one for the ratings, and a place to show them.
+- **Webhooks:** a public https address on your server that checks each event and answers quickly. Events about a rating come only for players who are linked to your app, usually through Log in with OPEN.
+- **Link accounts:** the same sign-in that a rating card needs, and a safe place for each player's tokens. An access token lasts one hour, so your server renews it.
+- **Send matches:** a link between your player IDs and OPEN's players, the requests that send matches, and a job that reads them again and handles refusals, corrections, and voids.
+
+<!-- guides:start -->
+The guides have the steps for each one: [the rating card](guides/quick-start.md#step-2-show-the-rating-card), [reading ratings](guides/integration.md#3-read-one-players-ratings), [webhooks](guides/quick-start.md#step-4-receive-a-webhook), [linking accounts](guides/account-linking.md), and [sending matches](guides/integration.md#5-submit-one-match).
+<!-- guides:end -->
+
+## Resources
+
+<!-- guides:start -->
+- [Quick start](guides/quick-start.md): connect an app in about 15 minutes, on your own machine.
+- [Sandbox](guides/sandbox.md): a practice copy of OPEN with made-up players, to build and test against.
+- [Client libraries](guides/client-libraries.md): for Python and TypeScript.
+- [Agent skill](guides/agent-skill.md): teaches an AI coding assistant to build match submission.
+<!-- guides:end -->
+- [Example app](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a small Python program that sends a made-up league's matches and reads its players' ratings.
+- [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): the partner API requests, ready to run against the sandbox with Bruno.
+- [CSV template](match-results-template.csv){ download="match-results-template.csv" }: the file to fill in with match results.
+- [API reference](api/index.md): every operation and schema.
+- [llms.txt](https://partner.openpb.org/llms.txt) and [llms-full.txt](https://partner.openpb.org/llms-full.txt): for AI tools.
+- [Status page](https://status.openpb.org): whether OPEN is working.
+- [Support](support.md): where to ask a question or report a problem.
 
 ## The pilot
 
@@ -57,10 +107,11 @@ The quick start shows how to [add the rating card](guides/quick-start.md#step-2-
 
 No official OPEN rating is live yet. You can build and test your integration in the sandbox now. Before you send match results or show a rating, read [what the pilot means](#the-pilot).
 
-To start, read [Getting approved](getting-approved.md).
+To start, read [Start here](start-here.md). If you are a developer, [Getting approved](getting-approved.md) has the steps from the sandbox to production.
 
 ## What is here
 
+- [Start here](start-here.md): OPEN and its pilot in plain words, for clubs, leagues, and founders, with which option fits you and what to do next.
 - [Submission format](submission-format.md): the one match payload every partner path uses, version 1, with its fields, rules, errors, endpoints, and CSV columns.
 - [Match results CSV](match-results-csv.md): for organizers, how to fill in and upload a file of match results, with a template to download and how to fix a row that fails.
 - [Error codes](error-codes.md): every error code the partner operations and the token endpoint return, with whether a retry can succeed and what to do.
@@ -92,7 +143,7 @@ To start, read [Getting approved](getting-approved.md).
 
 ## For tools and agents
 
-This site serves [/llms.txt](https://partner.openpb.org/llms.txt), an index of its pages, and [/llms-full.txt](https://partner.openpb.org/llms-full.txt), the full text of every page, the API reference included. Both are built from the same sources as the pages.
+This site serves [/llms.txt](https://partner.openpb.org/llms.txt), an index of its pages, and [/llms-full.txt](https://partner.openpb.org/llms-full.txt), the text of the site's pages with the API operations that partners use. Both are built from the same sources as the pages.
 
 ## Free, always
 

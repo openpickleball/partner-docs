@@ -222,6 +222,63 @@ def test_the_home_page_has_no_guide_section_when_held(tmp_path: Path) -> None:
         assert "guides:" not in text, name
 
 
+def home_section(site: Path, start: str, end: str) -> str:
+    """Return the part of Home's article from one heading's id to another's."""
+    home = (site / "index.html").read_text()
+    article = home[home.index("<article") : home.index("</article>")]
+    first, last = article.find(f'id="{start}"'), article.find(f'id="{end}"')
+    assert first != -1, f"Home has no {start} section."
+    assert first < last, f"{start} does not come before {end}."
+    return article[first:last]
+
+
+OPTIONS = [
+    "Upload a CSV file",
+    "Show a rating card",
+    "Read ratings",
+    "Webhooks",
+    "Link accounts",
+    "Send matches from your software",
+]
+
+
+def test_the_home_page_compares_every_option(tmp_path: Path) -> None:
+    site = build_copy(tmp_path, publish=True)
+    section = home_section(site, "compare-the-options", "the-pilot")
+    rows = re.findall(r"<tr>\s*<td>(.*?)</td>", section, flags=re.S)
+    names = [re.match(r"<strong>(.*?)</strong>", row) for row in rows]
+    assert [name and name.group(1) for name in names] == OPTIONS
+
+
+RESOURCE_GUIDES = [
+    f"guides/{name}/" for name in ("quick-start", "sandbox", "client-libraries", "agent-skill")
+]
+RESOURCES = [
+    "https://github.com/openpickleball/partner-docs/tree/main/examples/league-python",
+    "https://github.com/openpickleball/partner-docs/tree/main/collection",
+    "match-results-template.csv",
+    "api/",
+    "https://partner.openpb.org/llms.txt",
+    "https://partner.openpb.org/llms-full.txt",
+    "https://status.openpb.org",
+    "support/",
+]
+
+
+@pytest.mark.parametrize("publish", [True, False])
+def test_the_home_page_links_every_resource(tmp_path: Path, publish: bool) -> None:
+    """The guide block markers inside the list must not split it."""
+    site = build_copy(tmp_path, publish=publish)
+    section = home_section(site, "resources", "the-pilot")
+    assert section.count("<ul>") == 1
+    items = section[section.index("<ul>") : section.index("</ul>")]
+    links = re.findall(r'<a\b[^>]*href="([^"]+)"', items)
+    assert links == (RESOURCE_GUIDES if publish else []) + RESOURCES
+    template = re.search(r'<a\b[^>]*href="match-results-template\.csv"[^>]*>', items)
+    assert template is not None
+    assert 'download="match-results-template.csv"' in template.group()
+
+
 @pytest.mark.parametrize("publish", [True, False])
 def test_build_publishes_the_match_results_csv_page(tmp_path: Path, publish: bool) -> None:
     site = build_copy(tmp_path, publish=publish)
