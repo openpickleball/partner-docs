@@ -32,7 +32,7 @@ Domain skills: superpowers:test-driven-development: invoke, for the checks. supe
 
 Measured on `main`: see "Proof". Today the check refuses each thing the new skills must show. Extend it, keeping one principle: a block the check cannot check is an error. Update the module docstring to match.
 
-- **Field mapping.** `references/field-mapping.md` is required only for a skill that shows a request to `MATCH_OPERATION`, and is checked wherever it exists. `references/error-codes.md` stays required for every skill.
+- **Field mapping.** `references/field-mapping.md` is required only for a skill that shows a request that sends matches (`MATCH_OPERATION`, or its bulk and check paths), and is checked wherever it exists. `references/error-codes.md` stays required for every skill.
 - **Token requests.** Choose the fields by `grant_type`:
   - `client_credentials`: as today, exactly once in each skill. It alone sets the client token's scopes.
   - `authorization_code`: exactly `grant_type`, `code` (`<code>`), `redirect_uri`, `code_verifier`. At most once.
@@ -41,15 +41,16 @@ Measured on `main`: see "Proof". Today the check refuses each thing the new skil
 - **Revoke.** `POST /oauth/revoke_token/`: Basic, a form with `token` (`<refresh token>`, `<player access token>`, or `<access token>`) and an optional `token_type_hint` that agrees with it. Its answer is 200 with no body.
 - **Authorize.** `GET /oauth/authorize/?...` is the player's browser. It has the header `Host: app.openpb.org` and no other, and exactly these parameters, each once: `response_type=code`, `client_id=<client_id>`, `redirect_uri` (https), `scope`, `state`, `code_challenge`, `code_challenge_method=S256`. Each scope is one of `profile:read`, `ratings:read`, `eligibility:read`. At most once in a skill. Placeholders may need percent encoding in the target: pick one form and check it.
 - **PKCE.** The `code_challenge` must be the S256 of the exchange's `code_verifier`, and both must name the same `redirect_uri`. The skill uses RFC 7636 appendix B's pair, so a reader can test their own code with it.
-- **Redirect back.** `GET <path of redirect_uri>?code=<code>&state=...&iss=https://app.openpb.org`: a request to the partner. Exactly these three parameters, with the state the authorize request sent.
+- **Redirect back.** `GET <path of redirect_uri>?code=<code>&state=...&iss=https://app.openpb.org`: a request to the partner. Exactly these three parameters, with the state the authorize request sent, and a `Host` header with the redirect URI's host, so a reader sees that it does not go to OPEN.
 - **API requests.** `Authorization` is `Bearer <access token>` (the client's scopes) or `Bearer <player access token>` (the authorize request's scopes). An operation under `/api/v1/me` needs the player's token. `POST /api/v1/rating-cards` refuses it, as the operation's description says. A token's scopes must cover the operation's.
-- **Webhook deliveries.** `POST <path of a URL the skill registers>`, a request to the partner, with `Content-Type: application/json`, `webhook-id`, `webhook-timestamp`, and `webhook-signature`, and no `Authorization`. The check fails unless:
+- **Webhook deliveries.** `POST <path of a URL the skill registers>`, a request to the partner, with `Host` (the host of the registered URL), `Content-Type: application/json`, `webhook-id`, `webhook-timestamp`, and `webhook-signature`, and no `Authorization`. The check fails unless:
   - `webhook-id` equals the body's `id`, and the timestamp is whole seconds;
-  - the signature is `v1,` and the base64 HMAC-SHA256 of `{id}.{timestamp}.{body}`, with the body's exact text as the block shows it, keyed with `EXAMPLE_KEY`, 32 made-up bytes: `made-up-secret-for-this-example!`. The skill must name that text and say that the secret is `whsec_` and its base64. Do not write the whole `whsec_` value in any file: secret scanners take it for a real one;
+  - the signature is `v1,` and the base64 HMAC-SHA256 of `{id}.{timestamp}.{body}`, with the body's exact text as the block shows it, keyed with `EXAMPLE_KEY`, 32 made-up bytes: `made-up-secret-for-this-example!`. The skill must name that text and say that the secret is `whsec_` and its base64. Do not write the whole `whsec_` value in any file: secret scanners take it for a real one. The structure check refuses one anywhere in a skill;
   - the body has the same keys, `version`, and `data` keys as the example of that `type` in the backend's `docs/partners/webhooks.md` at the pinned commit, and that file still states the signed form. Add `webhooks_url` to `ReleasePin`, and download it as `check_csv` does. This part needs the network, so it runs with the document, not offline.
   - Its answer is a 2xx with no body.
 - **Card tag.** An `html` block is allowed only when it holds exactly the script line `<script src="https://api.openpb.org/embed/v2/card.js" async></script>` once and one or more `<open-rating-card card="<card value>"></open-rating-card>`, each with an optional `theme` (`auto`, `light`, `dark`) and `size` (`compact`, `full`). Anything else in it fails, an access token included.
 - **Account codes.** 403 `agreements_required` and 403 `mfa_required` are not on the error codes page, because only signed-in account operations answer them (`config/error_codes.py`, `NOT_PARTNER_CODES`). Allow exactly these two as named constants. With the document, also check that a session operation's 403 description still names each one the skill uses.
+- **The sandbox's name for your machine.** The text may name `http://host.docker.internal:<port>`, as it already may `http://localhost`. Every other `http` address still fails.
 - **Count.** The success line counts requests and answers in every skill. Every block of every skill must be counted or checked.
 
 Keep the functions small. A new module (`collection_check/skill_flows.py`) is fine if `skill.py` grows past what reads well. Prefer it for the authorize, webhook, and card checks.
@@ -87,7 +88,9 @@ Rating cards are named in this skill only for unlinking and `ratings:read`. Say 
 
 Sources for both: `pages/guides/account-linking.md`, `quick-start.md`, `integration.md`, `sandbox.md`, `pages/error-codes.md`, the verified document, and the backend's `docs/partners/rating-card.md` and `docs/partners/webhooks.md` at 7e9f316fa469da9cfcbeab3807623c8663e985e9. That webhook page says the event version is "now 1", but `apps/webhooks/payloads.py` and its own examples say 2. Use 2, and tell the reader to ignore unknown fields rather than to test for a version.
 
-### `tests/test_skill.py`, `tests/test_pages.py`
+### `tests/test_skill.py`, `tests/test_skill_flows.py`, `tests/test_pages.py`
+
+The tests of the new blocks are in their own file, since `tests/test_skill.py` is already long. Every test there stays as it is, apart from the ones that now run over every skill.
 
 - Parametrize over `skills/*`: the offline checks, the release line, every block checked, and the links to real pages and headings. Allow links under `/api/`, which the build writes.
 - New tests for each rule above, one good made-up skill for each flow and one broken value for each problem, in the style of `test_a_request_or_answer_that_disagrees_fails`.

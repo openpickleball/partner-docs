@@ -42,6 +42,10 @@ class ReleasePin:
     def settings_url(self) -> str:
         return self._raw_url("config/settings.py")
 
+    @property
+    def webhooks_url(self) -> str:
+        return self._raw_url("docs/partners/webhooks.md")
+
 
 def load(path: Path) -> ReleasePin:
     data = tomllib.loads(path.read_text(encoding="utf-8"))

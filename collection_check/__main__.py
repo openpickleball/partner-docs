@@ -18,8 +18,9 @@ sandbox again. `example` starts a fresh sandbox the same way, with lower
 limits, runs the example league integration in examples/league-python twice,
 checks what it kept and printed and the sandbox's own sandbox_check, and
 removes the sandbox. Both need Docker; `example` also needs uv. `skill`
-checks the agent skills in skills/ against the same verified document and
-against the error codes page (collection_check.skill). `csv` checks the
+checks the agent skills in skills/ against the same verified document,
+the error codes page, and the backend's webhook documentation at that
+commit (collection_check.skill). `csv` checks the
 match results CSV page and template against the backend's files at the
 release's commit (collection_check.results_csv). `pages` checks the facts on
 the "Working with OPEN" pages against the same verified document and the
@@ -75,9 +76,10 @@ PARTNER_PAGES = (
     ROOT / "pages" / "submitted-matches.md",
     ROOT / "pages" / "support.md",
 )
-# Every skill links these, and the check reads them: the error codes the
-# skill names, and its field mapping table.
-REFERENCES = ("references/error-codes.md", "references/field-mapping.md")
+# The check reads these files of a skill: the error codes it names, in every
+# skill, and the field mapping table, in a skill that sends matches.
+SKILL_CODES = "references/error-codes.md"
+SKILL_MAPPING = "references/field-mapping.md"
 
 
 def check_openapi(pin: config.ReleasePin) -> int:
@@ -108,7 +110,9 @@ def check_example(pin: config.ReleasePin) -> int:
     return example.run(pin, workdir, EXAMPLE, os.environ)
 
 
-def skill_problems(pin: config.ReleasePin, document: dict[str, Any] | None) -> list[str]:
+def skill_problems(
+    pin: config.ReleasePin, document: dict[str, Any] | None, webhooks: str | None = None
+) -> list[str]:
     """Every problem in the skills. Without a document, only the offline checks."""
     folders = sorted(p.parent for p in SKILLS.glob("*/SKILL.md"))
     if not folders:
@@ -116,17 +120,20 @@ def skill_problems(pin: config.ReleasePin, document: dict[str, Any] | None) -> l
     problems: list[str] = []
     for folder in folders:
         found = skill.check_structure(folder, pin.tag)
-        missing = [name for name in REFERENCES if not (folder / name).is_file()]
-        found += [f"{name} is missing" for name in missing]
+        codes, mapping = folder / SKILL_CODES, folder / SKILL_MAPPING
+        needed = [codes, mapping] if skill.shows_match_submission(folder) else [codes]
+        missing = [path for path in needed if not path.is_file()]
+        found += [f"{path.relative_to(folder).as_posix()} is missing" for path in missing]
         if missing:
             problems += [f"{folder.name}/{problem}" for problem in found]
             continue
-        codes, mapping = (folder / name for name in REFERENCES)
         found += skill.check_error_codes(codes, ERROR_CODES)
         found += skill.check_error_mentions(folder, ERROR_CODES)
         if document is not None:
-            found += skill.check_requests(folder, document)
-            found += skill.check_field_mapping(mapping, document)
+            found += skill.check_requests(folder, document, webhooks)
+            found += skill.check_account_codes(folder, document)
+            if mapping.is_file():
+                found += skill.check_field_mapping(mapping, document)
         problems += [f"{folder.name}/{problem}" for problem in found]
     return problems
 
@@ -135,7 +142,9 @@ def check_skill(pin: config.ReleasePin) -> int:
     site = site_config.load(ROOT / "site.toml")
     binary = releases.verifier(site.verifier, releases.VERIFIER_CACHE)
     document = releases.fetch(pin.tag, WORKDIR / "releases", binary, pin.commit)
-    problems = skill_problems(pin, document)
+    downloaded = WORKDIR / "skill" / "webhooks.md"
+    releases.download(pin.webhooks_url, downloaded)
+    problems = skill_problems(pin, document, downloaded.read_text(encoding="utf-8"))
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:

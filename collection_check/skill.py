@@ -1,27 +1,34 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check the agent skill in skills/ against the API it teaches.
+"""Check the agent skills in skills/ against the API they teach.
 
-The skill is a folder in the Agent Skills format: SKILL.md, with YAML
-front matter, and reference files it links. Every code block in it is an
+A skill is a folder in the Agent Skills format: SKILL.md, with YAML
+front matter, and reference files it links. A code block in it is an
 `http` block: a request (`POST /path HTTP/1.1`, headers, a blank line, and
 a body) or the answer to the request before it (`HTTP/1.1 200 OK`, headers,
-a blank line, and a body). The check reads each one, so every request and
-payload in the skill is checked.
+a blank line, and a body). The one other kind is an `html` block with the
+rating card's tag. The check reads each one, and a block it cannot check
+is an error, so every request and payload in a skill is checked.
 
-`structure` and `error_codes` need no network. `requests` and
-`field_mapping` check against a release's verified OpenAPI document:
+The structure, card tag, and error code checks need no network. The rest
+check against a release's verified OpenAPI document:
 
 - Each request names a partner operation the document has, sends only the
   query parameters it declares and a JSON body its schema accepts, uses
-  the partner bearer token, and needs only scopes the token request asks
-  for. The token request has the fixed shape of /oauth/token/, which is
-  not in the document.
+  the client's token or a player's, and needs only scopes that token was
+  asked for. An operation about the linked player needs a player's token.
 - Each answer has a status the operation lists, and a JSON body that its
   response schema accepts.
+- What is not in the document has one closed form each, in
+  collection_check.skill_flows: the token, authorize, and revoke requests,
+  the redirect back to the partner, and a signed webhook delivery, whose
+  event is compared with the backend's webhook documentation.
 - Every `METHOD /api/v1/...` the skill names in its text is an operation
   in the document.
-- The field mapping table names only fields of the match schema, says
-  which are required as the schema does, and leaves none out.
+- A 403 code that only signed-in account operations answer is one of two,
+  and the document still names it on such an operation.
+- The field mapping table, in a skill that sends matches, names only fields
+  of the match schema, says which are required as the schema does, and
+  leaves none out.
 - The error code table names only codes the error codes page lists in the
   same place, with the same answer to "Retry?".
 """
@@ -30,6 +37,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -39,7 +48,7 @@ from urllib.parse import parse_qsl, urlsplit
 import yaml
 from jsonschema import Draft202012Validator
 
-from collection_check import openapi
+from collection_check import openapi, skill_flows
 from collection_check.bru import Request
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -50,7 +59,8 @@ API_PATH = re.compile(r"/api/v1/[A-Za-z0-9_{}/.-]*[A-Za-z0-9_}]")
 LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)")
 REFERENCE = re.compile(r"^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.MULTILINE)
 AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]*:[^>\s]+)>")
-PLAIN_HTTP = re.compile(r"http://(?!localhost[:/])")
+# The sandbox calls the partner's own machine host.docker.internal.
+PLAIN_HTTP = re.compile(r"http://(?!(?:localhost|host\.docker\.internal)[:/])")
 # Lines outside an http block that would show a request, an answer, or a
 # payload the check cannot read.
 UNCHECKED = re.compile(
@@ -72,13 +82,17 @@ HEADER = re.compile(r"([A-Za-z][A-Za-z-]*): (.+)")
 BACKTICKED = re.compile(r"`([^`]+)`")
 SEGMENT = re.compile(r"([a-z_]+)(\[\])?")
 
-BEARER = "Bearer <access token>"
-BASIC = "Basic <base64 of client_id:client_secret>"
-TOKEN_ANSWER = "<access token>"
-FORM = "application/x-www-form-urlencoded"
-JSON_TYPE = "application/json"
+BEARER = f"Bearer {skill_flows.ACCESS_TOKEN}"
+PLAYER_BEARER = f"Bearer {skill_flows.PLAYER_TOKEN}"
+JSON_TYPE = skill_flows.JSON_TYPE
 MAX_LINES = 500
 MATCH_OPERATION = ("POST", "/api/v1/partner/matches")
+# Its description says that a player's token gets a 403.
+CLIENT_ONLY = {("POST", "/api/v1/rating-cards")}
+PLAYER_PATH = "/api/v1/me"
+# Only signed-in account operations answer these, so they are not on the
+# error codes page. No other code is allowed.
+ACCOUNT_CODES = {("403", "agreements_required"), ("403", "mfa_required")}
 
 
 class SkillError(Exception):
@@ -237,6 +251,8 @@ def check_structure(folder: Path, release: str) -> list[str]:
                     f"{relative}:{number}: a request, answer, or payload outside an http block"
                     " is not checked: put it in an http code block"
                 )
+        if skill_flows.WHOLE_SECRET.search(content):
+            problems.append(f"{relative}: never write a whole signing secret, only `whsec_`")
         for target in targets:
             parts = urlsplit(target)
             if parts.scheme or target.startswith("#"):
@@ -257,7 +273,12 @@ def check_structure(folder: Path, release: str) -> list[str]:
                     f"{relative}:{block.line}: keep code blocks at the top level,"
                     " not indented or quoted"
                 )
-            if block.info != "http":
+            if block.info == "html":
+                problems += [
+                    f"{relative}:{block.line}: {problem}"
+                    for problem in skill_flows.check_card(block)
+                ]
+            elif block.info != "http":
                 problems.append(
                     f"{relative}:{block.line}: every code block is an http block,"
                     f" so the check reads it (got {block.info or 'none'!r})"
@@ -287,12 +308,10 @@ def messages(folder: Path) -> list[Message]:
     return found
 
 
-def _token_scopes(found: list[Message]) -> set[str]:
-    for item in found:
-        match = REQUEST_LINE.fullmatch(item.start)
-        if match and urlsplit(match.group(2)).path == openapi.TOKEN_PATH and item.body:
-            return set(dict(parse_qsl(item.body)).get("scope", "").split())
-    return set()
+def shows_match_submission(folder: Path) -> bool:
+    """True when the skill shows a request that sends matches, one or many."""
+    method, path = MATCH_OPERATION
+    return any(item.start.startswith(f"{method} {path}") for item in messages(folder))
 
 
 def _known_scopes(document: dict[str, Any]) -> set[str]:
@@ -306,36 +325,13 @@ def _known_scopes(document: dict[str, Any]) -> set[str]:
     }
 
 
-def _check_token_request(item: Message, query: str, document: dict[str, Any]) -> list[str]:
-    problems = []
-    if not item.start.startswith("POST "):
-        problems.append("the token request is a POST")
-    if query:
-        problems.append("the token request takes no query string")
-    if item.headers.get("authorization") != BASIC:
-        problems.append(f"the token request authenticates with Authorization: {BASIC}")
-    if item.headers.get("content-type") != FORM:
-        problems.append(f"the token request sends Content-Type: {FORM}")
-    try:
-        form = parse_qsl(item.body or "", strict_parsing=True)
-    except ValueError:
-        return [*problems, "the token request's body is not a form"]
-    fields = dict(form)
-    if len(fields) != len(form) or set(fields) != {"grant_type", "scope"}:
-        problems.append("the token request sends grant_type and scope, each once")
-    if fields.get("grant_type") != "client_credentials":
-        problems.append("the token request uses grant_type client_credentials")
-    scopes = fields.get("scope", "").split()
-    if not scopes or len(set(scopes)) != len(scopes):
-        problems.append("the token request names each scope it needs, once")
-    for scope in sorted(set(scopes) - _known_scopes(document)):
-        problems.append(f"the token request asks for {scope}, which no partner operation uses")
-    return problems
-
-
-def _check_token_answer(item: Message, request: Message) -> list[str]:
+def _status(item: Message) -> str:
     match = STATUS_LINE.fullmatch(item.start)
-    status = match.group(1) if match else ""
+    return match.group(1) if match else ""
+
+
+def _check_token_answer(item: Message, request: Message, shown: skill_flows.Shown) -> list[str]:
+    status = _status(item)
     if status not in openapi.OAUTH_STATUSES:
         return [f"/oauth/token/ does not answer {status}"]
     if item.body is None:
@@ -346,19 +342,49 @@ def _check_token_answer(item: Message, request: Message) -> list[str]:
         return [f"the body is not JSON: {error}"]
     if status != "200":
         return [] if isinstance(body, dict) else ["an error answer is a JSON object"]
-    scope = dict(parse_qsl(request.body or "")).get("scope", "")
+    fields = skill_flows.form(request)
+    player = fields.get("grant_type") != "client_credentials"
     want = {"access_token", "expires_in", "token_type", "scope"}
+    want |= {"refresh_token"} if player else set()
     if not isinstance(body, dict) or set(body) != want:
         return [f"a token answer has exactly {', '.join(sorted(want))}"]
     problems = []
-    if body["access_token"] != TOKEN_ANSWER:
-        problems.append(f"the access token must be the placeholder {TOKEN_ANSWER}")
+    placeholder = skill_flows.PLAYER_TOKEN if player else skill_flows.ACCESS_TOKEN
+    if body["access_token"] != placeholder:
+        problems.append(f"the access token must be the placeholder {placeholder}")
     if body["token_type"] != "Bearer":
         problems.append("token_type is Bearer")
     if not isinstance(body["expires_in"], int) or body["expires_in"] <= 0:
         problems.append("expires_in is a positive number of seconds")
-    if body["scope"] != scope:
+    if player:
+        problems += skill_flows.check_player_token(body, shown)
+    elif body["scope"] != fields.get("scope", ""):
         problems.append("the answer's scope must be the scopes the request named")
+    return problems
+
+
+def _check_bearer(
+    item: Message, method: str, path: str, op: dict[str, Any], shown: skill_flows.Shown
+) -> list[str]:
+    """The right one of the two tokens, asked for with the scopes the operation needs."""
+    problems = []
+    sent = item.headers.get("authorization")
+    about_player = path == PLAYER_PATH or path.startswith(f"{PLAYER_PATH}/")
+    player = about_player or sent == PLAYER_BEARER
+    scopes = shown.player_scopes if player else shown.client_scopes
+    options = [set(r["PartnerAuth"]) for r in op.get("security", []) if "PartnerAuth" in r]
+    if not options:
+        problems.append("the operation is not a partner operation (no PartnerAuth)")
+    elif not any(option <= scopes for option in options):
+        missing = min((option - scopes for option in options), key=len)
+        name = "authorize" if player else "token"
+        problems.append(f"the {name} request does not ask for {', '.join(sorted(missing))}")
+    if about_player and sent != PLAYER_BEARER:
+        problems.append(f"the operation needs the player's token, Authorization: {PLAYER_BEARER}")
+    elif player and (method, path) in CLIENT_ONLY:
+        problems.append(f"the operation refuses a player's token: send Authorization: {BEARER}")
+    elif not player and sent != BEARER:
+        problems.append(f"the operation needs the partner token, Authorization: {BEARER}")
     return problems
 
 
@@ -369,7 +395,7 @@ def _check_api_request(
     query: str,
     op: dict[str, Any],
     document: dict[str, Any],
-    scopes: set[str],
+    shown: skill_flows.Shown,
 ) -> list[str]:
     request = Request(
         path=Path(item.block.file),
@@ -383,14 +409,7 @@ def _check_api_request(
         json_body=item.body,
     )
     problems = openapi._check_query(request, op, document)
-    options = [set(r["PartnerAuth"]) for r in op.get("security", []) if "PartnerAuth" in r]
-    if not options:
-        problems.append("the operation is not a partner operation (no PartnerAuth)")
-    elif not any(option <= scopes for option in options):
-        missing = min((option - scopes for option in options), key=len)
-        problems.append(f"the token request does not ask for {', '.join(sorted(missing))}")
-    if item.headers.get("authorization") != BEARER:
-        problems.append(f"the operation needs the partner token, Authorization: {BEARER}")
+    problems += _check_bearer(item, method, path, op, shown)
     if item.body is not None and item.headers.get("content-type") != JSON_TYPE:
         problems.append(f"a JSON body needs Content-Type: {JSON_TYPE}")
     if item.body is None and "content-type" in item.headers:
@@ -400,8 +419,7 @@ def _check_api_request(
 
 
 def _check_api_answer(item: Message, op: dict[str, Any], document: dict[str, Any]) -> list[str]:
-    match = STATUS_LINE.fullmatch(item.start)
-    status = match.group(1) if match else ""
+    status = _status(item)
     response = op.get("responses", {}).get(status)
     if response is None:
         return [f"answers {status}, which the operation does not list"]
@@ -424,62 +442,144 @@ def _check_api_answer(item: Message, op: dict[str, Any], document: dict[str, Any
     ]
 
 
-def check_requests(folder: Path, document: dict[str, Any]) -> list[str]:
-    """Every request and answer in the skill, and every operation its text names."""
-    problems: list[str] = []
-    found = messages(folder)
-    scopes = _token_scopes(found)
-    tokens = 0
-    last: tuple[Message, dict[str, Any] | None] | None = None
-    for item in found:
-        own: list[str] = []
-        request_line = REQUEST_LINE.fullmatch(item.start)
-        status_line = STATUS_LINE.fullmatch(item.start)
-        allowed = (
-            {"authorization", "content-type"} if request_line else {"content-type", "retry-after"}
+type AnswerCheck = Callable[[Message], list[str]]
+
+
+@dataclass(frozen=True)
+class Checked:
+    """One request's problems, and how to check the answer after it."""
+
+    problems: list[str]
+    answer: AnswerCheck | None
+    headers: frozenset[str] = frozenset({"authorization", "content-type"})
+    kind: str = ""
+
+
+def _check_request(
+    item: Message,
+    method: str,
+    path: str,
+    query: str,
+    document: dict[str, Any],
+    shown: skill_flows.Shown,
+    webhooks: str | None,
+) -> Checked:
+    """Check one request by where it goes: the OAuth server, the API, or the partner."""
+    if path == openapi.TOKEN_PATH:
+        return Checked(
+            skill_flows.check_token_request(item, method, query, shown, _known_scopes(document)),
+            lambda answer: _check_token_answer(answer, item, shown),
+            kind=skill_flows.form(item).get("grant_type", ""),
         )
-        for key in sorted(set(item.headers) - allowed):
-            own.append(f"show only the {' and '.join(sorted(allowed))} headers, not {key}")
-        if request_line is not None:
-            method = request_line.group(1)
-            target = urlsplit(request_line.group(2))
-            if target.scheme or target.netloc or target.fragment:
-                own.append("the target is a path relative to the base URL")
-            if target.path == openapi.TOKEN_PATH:
-                tokens += 1
-                own += _check_token_request(item, target.query, document)
-                last = (item, None)
-            else:
-                op = openapi.operation(document, method, target.path)
-                if op is None:
-                    own.append(f"no operation {method} {target.path} in the OpenAPI document")
-                    last = None
-                else:
-                    own += _check_api_request(
-                        item, method, target.path, target.query, op, document, scopes
-                    )
-                    last = (item, op)
-        elif status_line is not None:
-            reason = status_line.group(2)
-            try:
-                phrase = HTTPStatus(int(status_line.group(1))).phrase
-            except ValueError:
-                phrase = None
-            if reason is not None and reason != phrase:
-                own.append(f"the reason for {status_line.group(1)} is {phrase!r}, not {reason!r}")
-            if last is None:
-                own.append("an answer must follow the request it answers")
-            elif last[1] is None:
-                own += _check_token_answer(item, last[0])
-            else:
-                own += _check_api_answer(item, last[1], document)
-            last = None
-        else:
-            own.append(f"an http block starts with a request or a status line: {item.start!r}")
-            last = None
-        problems += [f"{item.where}: {problem}" for problem in own]
+    if path == openapi.REVOKE_PATH:
+        return Checked(
+            skill_flows.check_revoke_request(item, method, query),
+            lambda answer: skill_flows.check_revoke_answer(answer, _status(answer)),
+        )
+    if path == skill_flows.AUTHORIZE_PATH:
+        return Checked(
+            skill_flows.check_authorize(item, method, query, shown),
+            lambda answer: skill_flows.check_no_answer(answer, _status(answer)),
+            frozenset({"host"}),
+            "authorize",
+        )
+    # The API comes first, so a path of the partner's never hides an operation.
+    op = openapi.operation(document, method, path)
+    if op is not None:
+        return Checked(
+            _check_api_request(item, method, path, query, op, document, shown),
+            lambda answer: _check_api_answer(answer, op, document),
+        )
+    if method == "GET" and shown.authorize and path == shown.redirect[0]:
+        return Checked(
+            skill_flows.check_redirect_back(item, query, shown),
+            lambda answer: skill_flows.check_no_answer(answer, _status(answer)),
+            frozenset({"host"}),
+        )
+    if method == "POST" and path in shown.webhooks and not query:
+        return Checked(
+            skill_flows.check_delivery(item, shown.webhooks[path], webhooks),
+            lambda answer: skill_flows.check_delivery_answer(answer, _status(answer)),
+            frozenset({"host", "content-type", *skill_flows.DELIVERY_HEADERS}),
+            "delivery",
+        )
+    return Checked([f"no operation {method} {path} in the OpenAPI document"], None)
+
+
+def _check_counts(kinds: Counter[str]) -> list[str]:
+    problems = []
+    tokens = kinds["client_credentials"]
     if tokens != 1:
         problems.append(f"the skill must show the token request once, not {tokens} times")
+    for kind in ("authorize", "authorization_code", "refresh_token"):
+        if kinds[kind] > 1:
+            problems.append(f"the skill may show the {kind} request at most once")
+    return problems
+
+
+def _check_reason(match: re.Match[str]) -> list[str]:
+    status, reason = match.groups()
+    try:
+        phrase = HTTPStatus(int(status)).phrase
+    except ValueError:
+        phrase = None
+    if reason is not None and reason != phrase:
+        return [f"the reason for {status} is {phrase!r}, not {reason!r}"]
+    return []
+
+
+def check_requests(
+    folder: Path, document: dict[str, Any], webhooks: str | None = None
+) -> list[str]:
+    """Every request and answer in the skill, and every operation its text names.
+
+    `webhooks` is the backend's webhook documentation, which a skill that
+    shows a delivery needs.
+    """
+    problems: list[str] = []
+    found = messages(folder)
+    requests = {
+        index: (match.group(1), urlsplit(match.group(2)))
+        for index, item in enumerate(found)
+        if (match := REQUEST_LINE.fullmatch(item.start))
+    }
+    shown = skill_flows.shown(
+        [(method, url.path, url.query, found[index]) for index, (method, url) in requests.items()],
+        openapi.TOKEN_PATH,
+    )
+    kinds: Counter[str] = Counter()
+    answer: AnswerCheck | None = None
+    for index, item in enumerate(found):
+        own: list[str] = []
+        allowed = frozenset({"content-type", "retry-after"})
+        status_line = STATUS_LINE.fullmatch(item.start)
+        if index in requests:
+            method, target = requests[index]
+            if target.scheme or target.netloc or target.fragment:
+                own.append("the target is a path relative to the base URL")
+            checked = _check_request(
+                item, method, target.path, target.query, document, shown, webhooks
+            )
+            own += checked.problems
+            answer, allowed = checked.answer, checked.headers
+            kinds[checked.kind] += 1
+        elif status_line is not None:
+            own += _check_reason(status_line)
+            if answer is None:
+                own.append("an answer must follow the request it answers")
+            else:
+                own += answer(item)
+            answer = None
+        else:
+            own.append(f"an http block starts with a request or a status line: {item.start!r}")
+            answer = None
+        for key in sorted(set(item.headers) - allowed):
+            own.append(f"show only the {' and '.join(sorted(allowed))} headers, not {key}")
+        problems += [f"{item.where}: {problem}" for problem in own]
+    problems += _check_counts(kinds)
+    if kinds["delivery"]:
+        text = "\n".join(path.read_text(encoding="utf-8") for path in markdown_files(folder))
+        problems += skill_flows.check_example_key(text)
     templates = list(document.get("paths", {}))
     for path in markdown_files(folder):
         relative = path.relative_to(folder).as_posix()
@@ -678,9 +778,30 @@ def check_error_mentions(folder: Path, page: Path) -> list[str]:
                         f"{relative}:{number}: names the code {code},"
                         " which is not on the error codes page"
                     )
-                elif place and (place, code) not in places:
+                elif place and (place, code) not in places.keys() | ACCOUNT_CODES:
                     problems.append(
                         f"{relative}:{number}: names {place} {code},"
                         " which is not on the error codes page there"
+                    )
+    return problems
+
+
+def check_account_codes(folder: Path, document: dict[str, Any]) -> list[str]:
+    """Each of ACCOUNT_CODES the text names, against the signed-in operations' 403s."""
+    described = [
+        op.get("responses", {}).get("403", {}).get("description", "")
+        for operations in document.get("paths", {}).values()
+        for op in operations.values()
+        if isinstance(op, dict)
+        and any("SessionTokenAuth" in requirement for requirement in op.get("security", []))
+    ]
+    problems: list[str] = []
+    for path in markdown_files(folder):
+        relative = path.relative_to(folder).as_posix()
+        for number, line in prose(path.read_text(encoding="utf-8"), relative):
+            for named in ACCOUNT_CODES.intersection(STATUS_CODE.findall(line)):
+                if not any(f"`{named[1]}`" in text for text in described):
+                    problems.append(
+                        f"{relative}:{number}: no signed-in operation's 403 names {named[1]}"
                     )
     return problems
