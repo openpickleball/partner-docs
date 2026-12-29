@@ -213,13 +213,118 @@ def test_url_of(path: str, url: str) -> None:
     assert pages.url_of("https://x.test/", path) == url
 
 
-def test_llms_files_list_only_given_pages() -> None:
-    page = pages.Page("index.md", "Home", "The home page.", "# Home\n\nHello.\n")
-    index = pages.llms_index("Site", "A site.", "https://x.test/", [page])
-    assert index.startswith("# Site\n\n> A site.\n")
+HOME = pages.Page("index.md", "Home", "The home page.", "# Home\n\nHello.\n")
+SKILL = pages.Link("a-skill", "https://x.test/SKILL.md", "Does a thing.")
+LLMS_START = (
+    "# Site\n\n> A site.\n\nThe notice. Read [the pilot](https://x.test/#the-pilot) first.\n"
+)
+
+
+def llms_index(releases: tuple[str, ...]) -> str:
+    return pages.llms_index(
+        "Site",
+        "A site.",
+        "https://x.test/",
+        [HOME],
+        notice="The notice.",
+        releases=releases,
+        skills=[SKILL],
+    )
+
+
+def llms_full(reference: pages.Page | None) -> str:
+    return pages.llms_full(
+        "Site", "A site.", "https://x.test/", [HOME], notice="The notice.", reference=reference
+    )
+
+
+def test_llms_index_lists_the_given_pages_and_skills() -> None:
+    index = llms_index(("v2.0.0", "v1.0.0"))
+    assert index.startswith(LLMS_START)
     assert "- [Home](https://x.test/): The home page." in index
-    full = pages.llms_full("Site", "A site.", "https://x.test/", [page])
+    assert "- [a-skill](https://x.test/SKILL.md): Does a thing." in index
+    for tool in pages.TOOLS:
+        assert f"- [{tool.title}]({tool.url}): {tool.description}" in index
+    assert "(https://x.test/llms-full.txt)" in index
+
+
+def test_llms_index_links_each_release_and_names_the_latest() -> None:
+    index = llms_index(("v2.0.0", "v1.0.0"))
+    for tag in ("v2.0.0", "v1.0.0"):
+        assert f"(https://x.test/api/{tag}/)" in index
+        assert f"(https://x.test/api/{tag}/openapi.json)" in index
+    latest = [line for line in index.splitlines() if "latest" in line]
+    assert latest and all("v2.0.0" in line and "v1.0.0" not in line for line in latest)
+
+
+def test_llms_index_has_no_reference_section_with_no_release() -> None:
+    assert "## API reference" in llms_index(("v2.0.0",))
+    assert "## API reference" not in llms_index(())
+
+
+def test_llms_full_holds_the_given_pages_and_the_reference() -> None:
+    reference = pages.Page("api/v2.0.0/index.md", "API", "Operations.", "# API\n\nCalls.\n")
+    full = llms_full(reference)
+    assert full.startswith(LLMS_START)
+    assert "(https://x.test/llms.txt)" in full
     assert "<!-- Source: https://x.test/ -->\n\n# Home\n\nHello.\n" in full
+    assert full.endswith("<!-- Source: https://x.test/api/v2.0.0/ -->\n\n# API\n\nCalls.\n")
+    assert "latest release" in full
+
+
+def test_llms_full_names_no_release_when_none_is_listed() -> None:
+    full = llms_full(None)
+    assert full.startswith(LLMS_START)
+    assert full.endswith("# Home\n\nHello.\n")
+    assert "latest release" not in full
+
+
+def test_status_notice_is_the_banner_on_one_line() -> None:
+    template = "a {% block announce %}\n  One.\n  Two.\n{% endblock %} b"
+    assert pages.status_notice(template) == "One. Two."
+
+
+@pytest.mark.parametrize("template", ["No block.", "{% block announce %}\n{% endblock %}"])
+def test_status_notice_fails_without_a_notice(template: str) -> None:
+    with pytest.raises(pages.PageError):
+        pages.status_notice(template)
+
+
+def test_skill_links_reads_every_committed_skill() -> None:
+    files = sorted((ROOT / "skills").glob("*/SKILL.md"))
+    assert files
+    links = pages.skill_links(ROOT / "skills")
+    raw = "https://raw.githubusercontent.com/openpickleball/partner-docs/main/"
+    assert [link.url for link in links] == [f"{raw}{f.relative_to(ROOT)}" for f in files]
+    for file, link in zip(files, links, strict=True):
+        meta = yaml.safe_load(file.read_text().split("---\n")[1])
+        assert (link.title, link.description) == (meta["name"], meta["description"])
+
+
+def test_skill_links_are_sorted_by_folder(tmp_path: Path) -> None:
+    for folder in ("b", "a"):
+        (tmp_path / folder).mkdir()
+        text = f"---\nname: {folder}\ndescription: Skill {folder}.\n---\n\n# Skill\n"
+        (tmp_path / folder / "SKILL.md").write_text(text)
+    assert [link.title for link in pages.skill_links(tmp_path)] == ["a", "b"]
+
+
+@pytest.mark.parametrize("line", ["name: a", "description: Does a thing."])
+def test_skill_links_fail_without_a_name_or_description(tmp_path: Path, line: str) -> None:
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "SKILL.md").write_text(f"---\n{line}\n---\n\n# A\n")
+    with pytest.raises(pages.PageError, match="a/SKILL.md"):
+        pages.skill_links(tmp_path)
+
+
+def test_the_client_links_are_the_packages_the_guide_installs() -> None:
+    guide = (ROOT / "pages" / "guides" / "client-libraries.md").read_text()
+    python = re.search(r"^pip install (\S+)$", guide, re.M)
+    npm = re.search(r"^npm install (\S+)$", guide, re.M)
+    assert python is not None and npm is not None
+    urls = {tool.url for tool in pages.TOOLS}
+    assert f"https://pypi.org/project/{python[1]}/" in urls
+    assert f"https://www.npmjs.com/package/{npm[1]}" in urls
 
 
 def test_the_guide_names_every_variable_the_example_reads() -> None:

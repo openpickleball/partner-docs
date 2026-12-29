@@ -2,10 +2,13 @@
 """Stage the pages to publish, write the generated config, and the llms files.
 
 The build copies the published pages into one folder, adds the API
-reference pages, and runs Zensical on that folder. /llms.txt and
-/llms-full.txt are written from the same folder, in navigation order, so
-text held out of the site (the guides, and the guide blocks in other
-pages, while site.toml holds them) is held out of them too.
+reference pages, and runs Zensical on that folder. The pages in /llms.txt
+and /llms-full.txt come from the same folder, in navigation order, so text
+held out of the site (the guides, and the guide blocks in other pages,
+while site.toml holds them) is held out of them too. The status notice,
+the skills, TOOLS, and the API reference section do not pass through that
+filter, so they must link no guide. The one exception is the text of the
+signed API document, which links guides and is published as it is.
 """
 
 from __future__ import annotations
@@ -26,6 +29,10 @@ BLOCK_END = "<!-- guides:end -->"
 # One dash is enough to open it here. A comment that misspells "guide" itself
 # is not caught.
 GUIDE_COMMENT = re.compile(r"<!-(?:(?!-->).)*guide", re.IGNORECASE)
+NOTICE_BLOCK = re.compile(r"{% block announce %}(.*?){% endblock %}", re.DOTALL)
+# This repository's folders and files on GitHub, as they are on main.
+FOLDERS = "https://github.com/openpickleball/partner-docs/tree/main"
+RAW = "https://raw.githubusercontent.com/openpickleball/partner-docs/main"
 
 
 class PageError(Exception):
@@ -38,6 +45,44 @@ class Page:
     title: str
     description: str
     body: str
+
+
+@dataclass(frozen=True)
+class Link:
+    title: str
+    url: str
+    description: str
+
+
+# What /llms.txt lists besides the pages, the API reference, and the skills.
+# Link no guide here: the list stays the same while the guides are held. Name no version.
+TOOLS = (
+    Link(
+        "Example league integration",
+        f"{FOLDERS}/examples/league-python",
+        "a small Python program that submits matches to the sandbox and reads ratings.",
+    ),
+    Link(
+        "Request collection",
+        f"{FOLDERS}/collection",
+        "the partner API requests as a Bruno collection, for the local sandbox.",
+    ),
+    Link(
+        "Match results CSV template",
+        "https://partner.openpb.org/match-results-template.csv",
+        "the file an organizer fills in to upload results.",
+    ),
+    Link(
+        "Python client",
+        "https://pypi.org/project/openpickleball-client/",
+        "typed calls for every partner operation.",
+    ),
+    Link(
+        "TypeScript client",
+        "https://www.npmjs.com/package/@openpickleball/client",
+        "typed calls for every partner operation.",
+    ),
+)
 
 
 def apply_guide_blocks(path: str, text: str, *, publish_guides: bool) -> str:
@@ -164,13 +209,16 @@ def check_nav(docs: Path, paths: list[str]) -> None:
         raise PageError(f"Pages missing from nav in mkdocs.yml: {', '.join(unlisted)}")
 
 
+def split_front_matter(text: str) -> tuple[dict[str, Any], str]:
+    """A Markdown file's front matter, and the text after it."""
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.index("\n---\n", 4)
+    return yaml.safe_load(text[4:end]) or {}, text[end + 5 :]
+
+
 def read_page(docs: Path, path: str) -> Page:
-    text = (docs / path).read_text(encoding="utf-8")
-    meta: dict[str, Any] = {}
-    if text.startswith("---\n"):
-        end = text.index("\n---\n", 4)
-        meta = yaml.safe_load(text[4:end]) or {}
-        text = text[end + 5 :]
+    meta, text = split_front_matter((docs / path).read_text(encoding="utf-8"))
     body = text.strip() + "\n"
     title = next(
         (line[2:].split(" {#")[0].strip() for line in body.splitlines() if line.startswith("# ")),
@@ -191,19 +239,84 @@ def url_of(site_url: str, path: str) -> str:
     return f"{site_url}{pure.with_suffix('').as_posix()}/"
 
 
-def llms_index(name: str, summary: str, site_url: str, pages: list[Page]) -> str:
-    """/llms.txt, in the llmstxt.org format."""
-    lines = [f"# {name}", "", f"> {summary}", "", "## Pages", ""]
+def status_notice(template: str) -> str:
+    """The status notice in overrides/main.html, on one line."""
+    block = NOTICE_BLOCK.search(template)
+    notice = " ".join(block[1].split()) if block else ""
+    if not notice:
+        raise PageError("overrides/main.html has no status notice in its announce block.")
+    return notice
+
+
+def skill_links(folder: Path) -> list[Link]:
+    """A link to each skill's SKILL.md, with the name and description it gives itself."""
+    links: list[Link] = []
+    for file in sorted(folder.glob("*/SKILL.md")):
+        path = f"{file.parent.name}/{file.name}"
+        meta, _ = split_front_matter(file.read_text(encoding="utf-8"))
+        name, description = meta.get("name"), meta.get("description")
+        if not name or not description:
+            raise PageError(f"{folder.name}/{path} needs a name and a description.")
+        links.append(Link(name, f"{RAW}/skills/{path}", " ".join(description.split())))
+    return links
+
+
+def llms_start(name: str, summary: str, site_url: str, notice: str) -> str:
+    """What both llms files open with."""
+    pilot = f"Read [the pilot]({site_url}#the-pilot) first."
+    return f"# {name}\n\n> {summary}\n\n{notice} {pilot}\n"
+
+
+def llms_index(
+    name: str,
+    summary: str,
+    site_url: str,
+    pages: list[Page],
+    *,
+    notice: str,
+    releases: tuple[str, ...],
+    skills: list[Link],
+) -> str:
+    """/llms.txt, in the llmstxt.org format. releases has the latest first."""
+    lines = [llms_start(name, summary, site_url, notice), "## Pages", ""]
     for page in pages:
         lines.append(f"- [{page.title}]({url_of(site_url, page.path)}): {page.description}")
+    if releases:
+        lines += ["", "## API reference", ""]
+    for tag in releases:
+        which = ", the latest release" if tag == releases[0] else ""
+        url = f"{site_url}api/{tag}/"
+        lines.append(f"- [API reference {tag}]({url}): every operation in {tag}{which}.")
+        lines.append(f"- [openapi.json {tag}]({url}openapi.json): the same, as OpenAPI JSON.")
+    lines += ["", "## Tools and examples", ""]
+    lines += [f"- [{link.title}]({link.url}): {link.description}" for link in (*skills, *TOOLS)]
     lines += ["", "## Optional", ""]
-    lines.append(f"- [Full text]({site_url}llms-full.txt): every page above, in one file.")
+    lines.append(
+        f"- [Full text]({site_url}llms-full.txt): every page under Pages, in one file"
+        + (f", and the operations a partner uses in {releases[0]}." if releases else ".")
+    )
     return "\n".join(lines) + "\n"
 
 
-def llms_full(name: str, summary: str, site_url: str, pages: list[Page]) -> str:
-    """/llms-full.txt: the full Markdown of every published page."""
-    parts = [f"# {name}\n\n> {summary}\n"]
+def llms_full(
+    name: str,
+    summary: str,
+    site_url: str,
+    pages: list[Page],
+    *,
+    notice: str,
+    reference: Page | None,
+) -> str:
+    """/llms-full.txt: the full Markdown of the given pages, then the reference."""
+    holds = "This file holds the full text of the site's pages."
+    if reference:
+        holds += (
+            " Of the API reference, it holds only the operations a partner uses, "
+            "from the latest release. The index links the full reference of each release."
+        )
+        pages = [*pages, reference]
+    index = f"The index of the site is [llms.txt]({site_url}llms.txt)."
+    parts = [f"{llms_start(name, summary, site_url, notice)}\n{index} {holds}\n"]
     for page in pages:
         parts.append(f"<!-- Source: {url_of(site_url, page.path)} -->\n\n{page.body}")
     return "\n---\n\n".join(parts)
