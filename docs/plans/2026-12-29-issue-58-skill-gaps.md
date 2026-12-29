@@ -39,14 +39,15 @@ Every answer has code `duplicate_match` and one item with the field code `duplic
 - A voided match sent again with a new `external_id`: 201, `confirmed`, also when the void ended a dispute. With the same scores as a match disputed now, a new `external_id` gets 409 `duplicate_match`.
 - Correction: 200 with the new match: a new `code`, the same `external_id`, `correction` null. The old match then reads `voided`, with the new code in `correction`.
 - Void: 204, no body. A second void or correction: 409 `conflict`.
-- Disputed match, no `reason`: 422 with field code `reason_required`. With `{"reason": "..."}`: 204, or 200 for a correction. A `reason` on a match that is not disputed: 422 with field code `reason_refused`.
+- Disputed match, no `reason`: 422 with field code `reason_required`. With `{"reason": "..."}`: 204, or 200 for a correction. A `reason` on a `confirmed` match: 422 with field code `reason_refused`. On a voided match: 409 `conflict`, with or without a `reason`.
 - A match with no Event while the application is in its trial period: `pending`. Correcting or voiding it: 409 `conflict`.
 - `PartnerPeakRatingOut` has `rating`, `reliability`, `spec_version`, `official`, and `demonstration` only. `PartnerOrganizerOut` has no field for the trial period.
 - OPEN's clients at 0.3.0 renew a token `min(60 seconds, a tenth of expires_in)` early (`_tokens.py`, `tokens.ts`).
 
 ## Decisions
 
-- **Voided:** the match does not count, and no other match with that ID does. The skill says never to send it again automatically, because somebody or a rule voided it. One exception, decided by a person: the application itself voided the match by mistake, and no player had disputed it. Then the result may go once as a new match, with a new `external_id`, within 30 days of the date played. The new ID becomes the match's current ID in the platform's records, because the old one stays voided forever, so a second new ID would count the result twice.
+- **Voided:** the match does not count, and no other match with that ID does. The skill says never to send it again automatically, because somebody or a rule voided it. A person can decide otherwise in two cases only: the application itself voided the match by mistake, or to move it to another Event. In both, no player had disputed it. Then the result may go once as a new match, with a new `external_id`, within 30 days of the date played. The new ID becomes the match's current ID in the platform's records, because the old one stays voided forever, so a second new ID would count the result twice.
+- **Section 5 of the skill is the one place that states this rule.** Section 7's bullet on another Event and the 409 row point to it. Before, section 7 allowed the move with no conditions, so a disputed match could be voided with a `reason` and sent again.
 - **Two limits on that: only the application's own void, and never after a dispute.** This is narrower than the first version, which allowed any void made by mistake. OPEN and the Organizer also void matches for reasons the API does not show: the end of a duplicate hold, an expired or settled dispute, or a void in OPEN that a player disputes and the Organizer then records again, as a match the application's list never shows. A new match could then count twice or override a dispute, so only the application's own record of the void can decide. OPEN does not stop it: in `apps/matches/services.py` at the tag (`_rest_on_players`, `repeats_unsettled`, `record_match`), a repeat with no Event is `pending` when the earlier match was recorded in a trial period, or disputed and not withdrawn, voided ones included. For an Event past its Organizer's trial period there is no such rule: the sandbox recorded the repeat `confirmed` after a dispute.
 - **Rate limits are linked, not copied.** `collection_check pages` checks the limits page. Nothing would check a copy in the skill.
 - **The trial's numbers are not copied** either: OPEN may change them. The skill links the page.
@@ -108,7 +109,7 @@ followed by the bullet's other sentences, unchanged, from "`peaks` holds only ma
 > - `disputed`: recorded, but it does not count now. Show it to the organizer, and do not send it again. Your code must never settle a dispute on its own: a person decides, and writes the `reason`, unless the trial period leaves it to the players (section 7).
 > - `voided`: it does not count, and no match with this ID does. When there is a correction that is not voided, `existing_code` names the correction instead. Show the organizer that the match is voided, and never send it again automatically.
 >
-> There is one exception for a voided match, and a person must decide it. If your own application voided the match by mistake, and no player had disputed it, the organizer can have you send the result as a new match with a new `external_id`, within 30 days of the day it was played. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
+> A person can decide to send the result of a voided match as a new match, with a new `external_id`, in two cases only: your own application voided the match by mistake, or it voided the match to move it to another Event. In both cases, no player had disputed the match, and it was played at most 30 days ago. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
 >
 > When anybody else voided the match, or a player had disputed it, do not send it again, even though OPEN may accept it. The API does not say who voided a match, or why, so your own record of the void decides.
 
@@ -125,7 +126,9 @@ and the bullets:
 > - Send a `reason` only for a disputed match. Without one, a disputed match fails with the field code `reason_required`. With one, a `pending` or `confirmed` match fails with the field code `reason_refused`. A voided match gets 409 `conflict` either way. Never name a player in it: it is kept in an audit log that cannot be erased.
 > - The trial period (section 1) limits changes. While the Event's Organizer is in it, or for a match recorded during it, a disputed match gets 409 `conflict`: its players settle it. While your application is in its own, every correction or void of a match with no Event gets 409 `conflict`.
 
-The bullet on a second correction or void stays. The bullet on moving a match to another Event gains: "Make the new ID the match's current ID in your records, and keep the old one beside it."
+The bullet on a second correction or void stays. The bullet on moving a match to another Event becomes:
+
+> - To move a match to another Event, void it and send it as a new match, under the conditions at the end of section 5: a person decides, no player had disputed it, and it was played at most 30 days ago. Check them before you void it.
 
 **Section 8:** "Start it as the sandbox guide says: ... `docker compose logs setup`." becomes:
 
@@ -135,7 +138,7 @@ New bullet: "The application may also [send a match with no Event](https://partn
 
 ### `skills/open-match-submission/references/error-codes.md`
 
-- 409 `duplicate_match`: "OPEN already has a match with this `external_id`, or this result. Look at the field code: the `duplicate_external_id` row below says to act on the earlier match's `status`, and the `duplicate_match` row says when to send a match once more. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send the match again as it is, and never under a new `external_id`, except as sections 5 and 7 of the skill allow for a voided match."
+- 409 `duplicate_match`: "OPEN already has a match with this `external_id`, or this result. Look at the field code: the `duplicate_external_id` row below says to act on the earlier match's `status`, and the `duplicate_match` row says when to send a match once more. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send the match again as it is, and never under a new `external_id`, except as section 5 of the skill allows for a voided match."
 - field `duplicate_external_id`: "Your application already used this `external_id`, for example in a request whose answer you lost. The earlier match can have any status, voided included. Read it with `existing_code`, and act on its `status`, as section 5 of the skill says. With no `existing_code`, your own check request holds the ID twice."
 - field `too_old`: "an earlier request may have recorded it" gains ", so read its `status`".
 
@@ -147,7 +150,7 @@ The `event` note: "The OPEN Code of an Event of a verified Organizer that owns o
 
 ### Pages and README
 
-- `pages/guides/integration.md` "Idempotency": "then means your first request was recorded" becomes "then means OPEN already has a match with that ID, normally from your first request. It can be voided, so read its `status` before you count on it." The bullet "Never reuse an `external_id` for a different match..." gains: "A voided match does not count. If your own application voided it by mistake, and no player had disputed it, the organizer can decide to have the result sent as a new match with a new `external_id`, once, within the same 30 days. Your code must never do this on its own. When anybody else voided the match, do not send it again."
+- `pages/guides/integration.md` "Idempotency": "then means your first request was recorded" becomes "then means OPEN already has a match with that ID, normally from your first request. It can be voided, so read its `status` before you count on it." The bullet "Never reuse an `external_id` for a different match..." gains: "A voided match does not count. If your own application voided it by mistake, or to move it to another Event, and no player had disputed it, the organizer can decide to have the result sent as a new match with a new `external_id`, once, within the same 30 days. From then on, use the new ID for that match. Your code must never do this on its own. When anybody else voided the match, do not send it again."
 - `pages/guides/integration.md` bulk bullet on a lost answer gains: "Read their `status` too, as below: one may have been voided since."
 - `pages/guides/client-libraries.md` "Nothing else is sent again": "then means the first request was recorded" becomes "then means OPEN already has a match with that ID, normally from the first request. It can be voided, so read its `status`."
 - `pages/guides/agent-skill.md`: the first rule becomes "Show the label "Pilot rating" and the rating's reliability next to it, wherever a rating is shown."

@@ -247,7 +247,7 @@ This says that OPEN has a match with this ID. It does not say that the match cou
 - `disputed`: recorded, but it does not count now. Show it to the organizer, and do not send it again. Your code must never settle a dispute on its own: a person decides, and writes the `reason`, unless the trial period leaves it to the players (section 7).
 - `voided`: it does not count, and no match with this ID does. When there is a correction that is not voided, `existing_code` names the correction instead. Show the organizer that the match is voided, and never send it again automatically.
 
-There is one exception for a voided match, and a person must decide it. If your own application voided the match by mistake, and no player had disputed it, the organizer can have you send the result as a new match with a new `external_id`, within 30 days of the day it was played. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
+A person can decide to send the result of a voided match as a new match, with a new `external_id`, in two cases only: your own application voided the match by mistake, or it voided the match to move it to another Event. In both cases, no player had disputed the match, and it was played at most 30 days ago. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
 
 When anybody else voided the match, or a player had disputed it, do not send it again, even though OPEN may accept it. The API does not say who voided a match, or why, so your own record of the void decides.
 
@@ -328,7 +328,7 @@ HTTP/1.1 204 No Content
 - Send a `reason` only for a disputed match. Without one, a disputed match fails with the field code `reason_required`. With one, a `pending` or `confirmed` match fails with the field code `reason_refused`. A voided match gets 409 `conflict` either way. Never name a player in it: it is kept in an audit log that cannot be erased.
 - The trial period (section 1) limits changes. While the Event's Organizer is in it, or for a match recorded during it, a disputed match gets 409 `conflict`: its players settle it. While your application is in its own, every correction or void of a match with no Event gets 409 `conflict`.
 - A correction or a void is not repeatable. A retry gets 409 `conflict`: read the match to see its `status` and `correction`.
-- To move a match to another Event, void it and submit a new match with a new `external_id`. The new one is refused when the match was played more than 30 days ago. Make the new ID the match's current ID in your records, and keep the old one beside it.
+- To move a match to another Event, void it and send it as a new match, under the conditions at the end of section 5: a person decides, no player had disputed it, and it was played at most 30 days ago. Check them before you void it.
 
 ## 8. Build against the sandbox
 
