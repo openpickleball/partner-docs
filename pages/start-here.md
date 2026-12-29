@@ -4,7 +4,7 @@ description: A plain introduction to OPEN and its pilot for club owners, league 
 
 # Start here
 
-This page is for people who run a club, a league, or an app that players use. You need no technical background to read it.
+This page is for people who run a club, a league, or an app that players use. You need no technical background to read it. The [glossary](glossary.md) has each word again, in one place.
 
 ## What OPEN is
 
@@ -24,9 +24,9 @@ The pilot is the first time that leagues and partner apps send real match result
 
 In other words:
 
-- **Your matches count later.** A match you send during the pilot also counts toward official ratings once those start, as long as it is confirmed. Confirmed means that players on both teams agree with the result, or that OPEN trusts whoever sent it. When you are new, your matches wait for the players first.
+- **Your matches count later.** A match you send during the pilot also counts toward official ratings once those start, as long as it is [confirmed](glossary.md#confirmed). Confirmed means that players on both teams agree with the result, or that OPEN trusts whoever sent it. When you are new, your matches wait for the players first.
 - **The ratings can change.** Please do not use a pilot rating to decide who can enter an event.
-- **Practice matches never count.** The sandbox is a practice copy of OPEN, with made-up players, that a developer runs on their own computer.
+- **Practice matches never count.** The [sandbox](glossary.md#sandbox) is a practice copy of OPEN, with made-up players, that a developer runs on their own computer.
 - **Results stay on record.** A wrong match can stop counting, but OPEN keeps the record of it.
 
 ## Choose an option
@@ -42,13 +42,13 @@ You can use more than one. If you have no developer, upload a CSV file. Home [co
 
 ## What you need first
 
-**For every option, each player needs their own OPEN account.** OPEN cannot take a match when one of its players has none, and it has no rating for somebody without an account. Players [sign up](https://app.openpb.org/account/signup) for free and must be 13 or older. Each player then has an OPEN Code, such as `P-7K3M-QX9H`, which tells OPEN who played.
+**For every option, each player needs their own OPEN account.** OPEN cannot take a match when one of its players has none, and it has no rating for somebody without an account. Players [sign up](https://app.openpb.org/account/signup) for free and must be 13 or older. Each player then has an [OPEN Code](glossary.md#open-code), such as `P-7K3M-QX9H`, which tells OPEN who played.
 
-**To upload a CSV file,** you also need an organizer that OPEN has verified. An organizer is the league, club, or group that runs the events. A club on OPEN must also allow your organizer. If you run the club too, you create both and allow it yourself. You create your organizer in the OPEN app, and [Before you start](match-results-csv.md#before-you-start) has each step. One rule to know early: no player in your events may be under 13.
+**To upload a CSV file,** you also need an [organizer](glossary.md#organizer) that OPEN has verified. An organizer is the league, club, or group that runs the events. A club on OPEN must also allow your organizer. If you run the club too, you create both and allow it yourself. You create your organizer in the OPEN app, and [Before you start](match-results-csv.md#before-you-start) has each step. One rule to know early: no player in your events may be under 13.
 
 **For the other three options,** you also need a developer, and OPEN's approval for your app. [Getting approved](getting-approved.md) is written for your developer. To send matches, you also need permission from each organizer whose results you send.
 
-**A rating card needs a second approval,** for Log in with OPEN. That is how a player connects their OPEN account to your app. Your developer [asks for it separately](getting-approved.md#approvals-you-ask-for-separately).
+**A rating card needs a second approval,** for [Log in with OPEN](glossary.md#log-in-with-open). That is how a player connects their OPEN account to your app. Your developer [asks for it separately](getting-approved.md#approvals-you-ask-for-separately).
 
 ## Show ratings in your app
 
@@ -62,7 +62,7 @@ If you show the number yourself, put the label "Pilot rating" and the reliabilit
 
 ## What happens next
 
-Clubs, leagues, and apps are welcome to ask to join the pilot. OPEN's moderators, the volunteers who look after the network, review each request, because ratings are only as good as the matches behind them. The [pilot notice](https://github.com/openpickleball/.github/blob/main/PILOT.md) says more about the pilot and your data.
+Clubs, leagues, and apps are welcome to ask to join the pilot. OPEN's [moderators](glossary.md#moderator), the volunteers who look after the network, review each request, because ratings are only as good as the matches behind them. The [pilot notice](https://github.com/openpickleball/.github/blob/main/PILOT.md) says more about the pilot and your data.
 
 **If you run a club or a league:**
 

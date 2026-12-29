@@ -4,19 +4,19 @@ description: How an application goes from the local sandbox to production, what 
 
 # Getting approved
 
-OPEN's moderators approve every application by hand before it can use the production API. Approval is free. This page says what they check and what happens after. For what you, your players, and your organizers get, read [Why partner with OPEN](index.md#why-partner-with-open).
+OPEN's [moderators](glossary.md#moderator) approve every application by hand before it can use the [production](glossary.md#production) [API](glossary.md#api). Approval is free. This page says what they check and what happens after. For what you, your players, and your organizers get, read [Why partner with OPEN](index.md#why-partner-with-open).
 
-This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an Organizer that OPEN has verified.
+This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an [Organizer](glossary.md#organizer) that OPEN has verified.
 
-If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Do not send a security problem there: [report it privately](security.md#report-a-vulnerability) instead.
+If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a [client secret](glossary.md#client-id-and-client-secret), an [access token](glossary.md#access-token), or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Do not send a security problem there: [report it privately](security.md#report-a-vulnerability) instead.
 
-Build and test first. You do not need approval, or an OPEN account, to run the sandbox on your own machine.
+Build and test first. You do not need approval, or an OPEN account, to run the [sandbox](glossary.md#sandbox) on your own machine.
 
 ## The steps
 
 1. **Build against the sandbox.** It is the OPEN backend on your machine, with made-up players.
 2. **Create an OPEN account** and verify its email address.
-3. **Turn on two-factor authentication** for your account. You need it to ask for production access, and to register an application for an Organizer, which also needs a recent two-factor step.
+3. **Turn on [two-factor authentication](glossary.md#two-factor-sign-in)** for your account. You need it to ask for production access, and to register an application for an Organizer, which also needs a recent two-factor step.
 4. **Register your application.** You get a `client_id` and a client secret. The secret is shown once, so store it then.
 5. **Ask for production access.**
 6. **Wait for the review.** OPEN emails the account that owns the application when it is approved.
@@ -39,8 +39,8 @@ The sandbox runs only on your own machine. Its credentials never work in product
 - Its purpose: what it does with OPEN data or which matches it sends. Moderators read this.
 - The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `results_only` to send matches and nothing more, or `submitter` for both.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
-- Redirect URIs, if you will use Log in with OPEN. Each must use https.
-- The websites that will show OPEN's rating cards, if any, as `card_origins`: at most 10 exact https origins, such as `https://www.example.org`, with no path. In production, every card says "Rating not available" until OPEN turns rating cards on.
+- [Redirect URIs](glossary.md#redirect-uri), if you will use [Log in with OPEN](glossary.md#log-in-with-open). Each must use https.
+- The websites that will show OPEN's rating cards, if any, as `card_origins`: at most 10 exact https [origins](glossary.md#origin), such as `https://www.example.org`, with no path. In production, every card says "Rating not available" until OPEN turns rating cards on.
 - Your agreement to the [sharing rules](scopes.md#what-open-never-shares).
 
 Check these before you register. Later, the API lets you change only `card_origins`, with `PUT /api/v1/me/partner-applications/{client_id}/card-origins`, and ask for a wider Scope Set. A change to `card_origins` needs two-factor authentication and no review.
@@ -71,7 +71,7 @@ The reviewers are volunteers. During [the pilot](index.md#the-pilot) we expect t
 Production approval does not include these. Each needs production approval first.
 
 - **Log in with OPEN**, so players can link their account. OPEN's rating card needs it too, because a card shows a rating only for a player who linked your application. One moderator approves it for an application an Organizer owns, and two for a platform.
-- **Submitting matches with no Event.** Two different moderators approve it for every application. Your application then starts in a trial period, when its matches wait for the players. The [submission format](submission-format.md#matches-with-no-event) says what it allows and how the trial ends.
+- **Submitting matches with no [Event](glossary.md#event).** Two different moderators approve it for every application. Once it is approved, your application starts in a [new application review period](glossary.md#review-period), when its matches wait for the players. The [submission format](submission-format.md#matches-with-no-event) calls it the trial period, and says what it allows and how it ends.
 
 The API has no operation to ask for either one yet. Give your `client_id` when you ask, and never post or email your client secret:
 

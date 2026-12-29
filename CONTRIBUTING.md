@@ -59,6 +59,10 @@ The build always removes the markers. When the guides are held, it removes the t
 
 `pages/start-here.md` is for readers with no coding background. Explain each term the first time, or leave it out. Keep its headings: other pages link them. It repeats facts from other pages and from the pilot notice in short form, so when a fact changes, check this page too. A short form must keep the condition that applies to a newcomer, or link the full rule instead of repeating it. Link a guide from it only inside a guide block.
 
+## The glossary
+
+`pages/glossary.md` says what the site's words mean, in plain sentences and in alphabetical order. Each term is a heading, and other pages link to it, so keep the headings. Keep an entry short and link the page that has the full rule. When a page for non-technical readers uses a new term, explain it there or link its entry on first use. Say "new organizer review period" at first use on those pages, then "review period", so that nobody takes it for the moderators' review, and name the API's term, "trial period", once: `pages/submission-format.md` and `pages/error-codes.md` follow the backend's words. Do not link a guide from the glossary, except inside a guide block.
+
 ## The submission format
 
 `pages/submission-format.md` is an API specification, not a guide. It lives outside `pages/guides/`, and the build publishes it whatever `guides.publish` says. It must not link to a page under `guides/`: the page must stand on its own when the guides are held.

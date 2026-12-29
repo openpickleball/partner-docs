@@ -4,9 +4,9 @@ description: How an organizer fills in and uploads a CSV file of match results, 
 
 # Match results CSV
 
-Organizers can send match results to OPEN in one CSV file, with one row for each match. You can make the file in any spreadsheet program.
+[Organizers](glossary.md#organizer) can send match results to OPEN in one CSV file, with one row for each match. You can make the file in any spreadsheet program.
 
-You need no partner application, no API key, and no developer to do this. You do need an organizer that OPEN has verified: [Before you start](#before-you-start) has the steps. You upload the file on a screen in the OPEN app. A [partner application](getting-approved.md) is only for software that sends matches or reads ratings through the API.
+You need no partner application, no [API key](glossary.md#api-key), and no developer to do this. You do need an organizer that OPEN has verified: [Before you start](#before-you-start) has the steps. You upload the file on a screen in the OPEN app. A [partner application](getting-approved.md) is only for software that sends matches or reads ratings through the [API](glossary.md#api).
 
 [Download the template](match-results-template.csv){ download="match-results-template.csv" }. It has the header row and four made-up matches.
 
@@ -16,25 +16,29 @@ You need no partner application, no API key, and no developer to do this. You do
 
     You can do these steps now. Wait for [the pilot](index.md#the-pilot) to open before you send match results. OPEN cannot take a match more than 30 days after it was played, so do not save up older results while you wait. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do.
 
-Do these steps once, in this order. After that, you only create Events and upload files.
+Do these steps once, in this order. After that, you only create [Events](glossary.md#event) and upload files.
 
 1. **Create an account.** [Sign up](https://app.openpb.org/account/signup), open the link in the email OPEN sends you, and sign in.
-2. **Create your organizer.** [Open the form](https://app.openpb.org/organizer/new), or choose **Settings**, then **Become an organizer**. An organizer is the league, club, or group that runs the events. Enter its name and choose **Create organizer**.
-3. **Turn on two-factor sign-in.** [Open the page](https://app.openpb.org/profile/two-factor), or choose **Settings**, **Password and security**, then **Two-factor authentication**. Scan the QR code with an authenticator app, enter the code it shows, and choose **Turn on**. Save the recovery codes: OPEN shows them only once. You need two-factor sign-in to apply for verification, create Events, and upload results.
-4. **Have a club allow your organizer.** OPEN can verify you only when a club you run events for has allowed your organizer.
+2. **Create your organizer.** [Open the form](https://app.openpb.org/organizer/new), or choose **Settings**, then **Become an organizer**. An organizer is the league, club, or group that runs the events. It is separate from a club on OPEN, so if you run both a club and a league, you create a club and an organizer. Enter its name and choose **Create organizer**.
+3. **Turn on [two-factor sign-in](glossary.md#two-factor-sign-in).** [Open the page](https://app.openpb.org/profile/two-factor), or choose **Settings**, **Password and security**, then **Two-factor authentication**. Scan the QR code with an authenticator app, enter the code it shows, and choose **Turn on**. Save the recovery codes: OPEN shows them only once. You need two-factor sign-in to apply for verification, create Events, and upload results.
+4. **Have a [club](glossary.md#club) allow your organizer.** OPEN can verify you only when a club you run events for has allowed your organizer.
     - Give the club your organizer's OPEN Code. It starts with `G`, and is on [Organize](https://app.openpb.org/organizer) under **Your organizers**.
     - An admin of the club opens the club from **Organize**, chooses **Manage organizers**, enters your code, and chooses **Allow organizer**. The admin needs two-factor sign-in too.
-    - If the club is not on OPEN yet, somebody who runs it [creates it](https://app.openpb.org/clubs/new). That can be you.
+    - If the club is not on OPEN yet, somebody who runs it [creates it](https://app.openpb.org/clubs/new). That can be you: if you run the club too, create it and allow your own organizer.
     - Ask for the club's OPEN Code, which starts with `C`. You need it in the next step.
-5. **Apply for verification.** On [Organize](https://app.openpb.org/organizer), choose **Apply** next to your organizer's name. Fill in the form and choose **Send for review**. A moderator reads it and may ask you a question. There is no set time for a decision. The form asks for:
-    - links to public pages that list your events, at least one,
+5. **Apply for verification.** On [Organize](https://app.openpb.org/organizer), choose **Apply** next to your organizer's name. Fill in the form and choose **Send for review**. A [moderator](glossary.md#moderator) reads it and may ask you a question. There is no set time for a decision. The form asks for:
+    - links to public pages that list your past or upcoming events, at least one, each starting with `https://`,
     - about how many events and matches you have in a month,
     - how you will send results: choose **A CSV results file, uploaded here**,
     - the OPEN Code of each club you run events for,
     - your word on three things: every result is real, no player in your events is under 13, and OPEN may void your results and take away verification if these are not true.
+
+    You cannot send the form without a link. If no public page lists your events, put one up first, or email `info@openpb.org` and ask what you can use.
 6. **Create the Event.** Once OPEN has verified your organizer, open [Organize](https://app.openpb.org/organizer) and choose **New Event**. Enter its name, kind, start date, and end date, and choose **Create Event**. Every match in your file must fall within those dates.
 
-A newly verified organizer starts in a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
+A newly verified organizer starts in a [new organizer review period](glossary.md#review-period), which the API calls a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
+
+OPEN normally emails each player a link to the match, where they confirm or dispute the score. The email can take an hour or more, and players cannot turn it off. The match is also in their matches in the OPEN app, marked **Needs your confirmation**, until somebody on their team confirms it.
 
 If you join an organizer that is already on OPEN, one of its admins invites you. Turn on two-factor sign-in. You may also have to wait before you can upload.
 
@@ -44,15 +48,15 @@ If you are stuck, email `info@openpb.org`, and never put a player's details or a
 
 Every player in your file needs their own OPEN account. OPEN cannot take a row for a player who has none, so ask your players to [sign up](https://app.openpb.org/account/signup) before you send results.
 
-This page says "OPEN player ID". The app calls it the player's **OPEN Code**. A player finds it on [Home](https://app.openpb.org/) after signing in, next to a button that copies it. It starts with `P`, as in `P-Z06Z-RMX0`.
+An OPEN player ID is the player's **[OPEN Code](glossary.md#open-code)**. This page and the file use the first name, and the app uses the second. A player finds it on [Home](https://app.openpb.org/) after signing in, next to a button that copies it. It starts with `P`, as in `P-Z06Z-RMX0`.
 
 Simple view does not show the code. A player who uses Simple view first chooses **Use the standard view** at the bottom of Home. That opens **Settings**, so the player then goes back to **Home**.
 
 ## Quick start
 
-1. Get the OPEN player ID of every player in your results. It looks like `P-Z06Z-RMX0`. [Your players](#your-players) says where they find it.
+1. Get the OPEN player ID of every player in your results. That is their OPEN Code. It looks like `P-Z06Z-RMX0`. [Your players](#your-players) says where they find it.
 2. Open the template. Keep the header row, and replace the made-up matches with yours, in the order they were played.
-3. Save the file as CSV, with UTF-8 encoding.
+3. Save the file as CSV, with [UTF-8](glossary.md#utf-8) encoding. In current versions of Excel, choose the file type **CSV UTF-8** when you save. Google Sheets always uses UTF-8 when you download a CSV file.
 4. In the app, open [Organize](https://app.openpb.org/organizer) and choose **Upload results** on the Event the matches belong to. Choose your file and [the options](#what-you-choose-when-you-upload), then choose **Check the file**.
 5. Read the review. Nothing is recorded yet. To record the matches under **Ready**, choose the button that starts with **Record**, such as **Record 12 matches**. Do this only once [the pilot](index.md#the-pilot) has opened.
 6. Read the report. It lists every row and says what to fix.
@@ -115,7 +119,7 @@ A standard external rating system's export uses the first 22 columns, so you can
 
 - Enter dates as `2026-04-11`. `04/11/2026` fails. A spreadsheet program may change how your dates look when you open or save a CSV file, so check them before you upload.
 - The date cannot be in the future, and must fall within the Event's start and end dates.
-- The date cannot be more than 30 days before the day you upload the file, counted in UTC. This holds even when the Event is longer, so upload a long Event's results as it goes. The dates in the template and on this page are examples only.
+- The date cannot be more than 30 days before the day you upload the file, counted in [UTC](glossary.md#utc). This holds even when the Event is longer, so upload a long Event's results as it goes. The dates in the template and on this page are examples only.
 
 ### Scores
 
@@ -150,7 +154,7 @@ While a match is disputed, no number tells another row apart from it. A row with
 ### The file
 
 - Put matches in the order they were played. OPEN uses the row order for matches on the same day.
-- The file can be up to 1 MiB and have up to 1000 match rows. Split a larger one into several files.
+- The file can be up to 1 MiB (about 1 million characters) and have up to 1000 match rows. Split a larger one into several files.
 - Blank rows are skipped.
 - Add no columns of your own, such as notes after the last column.
 - A name with a comma needs double quotes around it, as in `"O'Nealy, Morgan"`. A spreadsheet program adds them for you.
@@ -199,11 +203,11 @@ Each match row gets one result:
 A recorded row can still have a warning:
 
 - The name differs from the player's display name (`name_mismatch`). Check that the ID belongs to the right player.
-- The match may repeat another one (`possible_duplicate`): the same two teams on the same date, with other scores, and your file does not list that match too. It does not count until the people behind both matches vouch for them, or one of the two is voided.
+- The match may repeat another one (`possible_duplicate`): the same two teams on the same date, with other scores, and your file does not list that match too. It does not count until the people behind both matches [vouch](glossary.md#vouch) for them, or one of the two is voided.
 
-A player may have reported one of your matches too. While the other team has not confirmed that report, your row is recorded and counts. There are two exceptions, where a report with the same scores makes your row a duplicate: while your organizer is in its trial period, and when you played in the match yourself.
+A player may have reported one of your matches too. While the other team has not confirmed that report, your row is recorded and counts. There are two exceptions, where a report with the same scores makes your row a duplicate: while your organizer is in its review period, and when you played in the match yourself.
 
-While an organizer is in its trial period, its recorded matches wait until a player on each team confirms them or a moderator releases them. They do not count before that.
+While an organizer is in its review period, its recorded matches wait until a player on each team confirms them or a moderator releases them. They do not count before that.
 
 ## Fix a row that failed
 
@@ -291,7 +295,7 @@ For developers: the operations are `GET /api/v1/organizer/events/{code}/results-
 
 ## Void a file
 
-If you uploaded the wrong file, OPEN can void all the matches it recorded at once. Any member who may manage the Event's matches can do it, until 30 days after the Event's end date, counted in UTC. It needs a reason and a recent two-factor sign-in. Never name a player in the reason: it is kept in a log that cannot be erased. A voided match stays on record and no longer counts.
+If you uploaded the wrong file, OPEN can [void](glossary.md#void) all the matches it recorded at once. Any member who may manage the Event's matches can do it, until 30 days after the Event's end date, counted in UTC. It needs a reason and a recent two-factor sign-in. Never name a player in the reason: it is kept in a log that cannot be erased. A voided match stays on record and no longer counts.
 
 1. [Open the upload](#see-an-events-files) and choose **Void this upload**.
 2. Enter the reason and choose **Void the upload**. If OPEN is still reading the file, OPEN stops first and records no more rows.
@@ -300,8 +304,8 @@ If you uploaded the wrong file, OPEN can void all the matches it recorded at onc
 
 Check these first:
 
-- **Matches played more than 30 days ago.** They can be voided, but OPEN will not take them again in a new file (`too_old`). Correct those matches instead of voiding the file. You cannot correct a match during your organizer's trial period, or one recorded during it.
-- **Matches you may not void.** They stay as they are, and OPEN counts them as refused. One case is a match you played in yourself that is or was disputed: another member can void it. During your organizer's trial period, and for a match recorded during it, only a match still waiting for players is voided.
+- **Matches played more than 30 days ago.** They can be voided, but OPEN will not take them again in a new file (`too_old`). Correct those matches instead of voiding the file. You cannot correct a match during your organizer's review period, or one recorded during it.
+- **Matches you may not void.** They stay as they are, and OPEN counts them as refused. One case is a match you played in yourself that is or was disputed: another member can void it. During your organizer's review period, and for a match recorded during it, only a match still waiting for players is voided.
 - **Matches you corrected before.** The match that replaced one of them keeps counting. OPEN lists those matches, so you can void each one that is wrong too.
 
 Each player gets one email about all their matches in the file. A player can dispute the void of a match for 30 days, unless the void settled a dispute.
