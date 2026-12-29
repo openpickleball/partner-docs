@@ -9,6 +9,7 @@ description: Where to ask a question, report a bug or a security problem, and se
 | Ask a question about integrating with OPEN | [GitHub Discussions](https://github.com/openpickleball/.github/discussions) |
 | Report a bug in the API | [Backend issues](https://github.com/openpickleball/backend/issues) |
 | Report a mistake or a gap on this site | [Partner docs issues](https://github.com/openpickleball/partner-docs/issues) |
+| Get help without a GitHub account | Email `info@openpb.org`. Do not send security reports there. |
 | Report a security problem | Privately, to `security@openpb.org`. See [Report a vulnerability](security.md#report-a-vulnerability). |
 | See whether OPEN is working | [status.openpb.org](https://status.openpb.org) |
 | See how much OPEN is used | The [public network stats](#network-stats) |
@@ -23,12 +24,12 @@ Volunteers run OPEN, so a reply may take a few days.
 - The value of the `X-Request-ID` header, if the answer has one. It is new for every request, and it lets a maintainer find your request in the logs. Log it on your side.
 - What you expected, and what happened.
 
-Discussions and issues are public. Never post:
+Discussions and issues are public, and email is not a safe place for a secret. Never post or email:
 
 - a client secret, an access token, or a refresh token
 - a real player's name, contact details, OPEN Code, or match history
 
-Use made-up values in an example, such as `P-7K3M-QX9H`. If you posted a client secret by mistake, deleting the post is not enough: [end the secret](security.md#if-your-client-secret-leaks).
+Use made-up values in an example, such as `P-7K3M-QX9H`. If you posted or emailed a client secret by mistake, deleting the message is not enough: [end the secret](security.md#if-your-client-secret-leaks).
 
 ## Check the status from your code
 

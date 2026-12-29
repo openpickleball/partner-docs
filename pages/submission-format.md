@@ -81,7 +81,7 @@ Your application decides which of its own users may submit. OPEN does not check 
 
 This approval is separate from your application's production approval, and it comes after it. Two different OPEN moderators give it. Your application needs a Scope Set that holds `matches:write` (`results_only` or `submitter`), and a name that is safe to show to players: not a person's name, and with no invisible or text direction characters.
 
-To ask for it, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues). Say what your application does and which kinds of matches it would send, and give its `client_id`. The issue is public: never put a client secret or any player's data in it.
+To ask for it, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues), or email `info@openpb.org` if you have no GitHub account. Say what your application does and which kinds of matches it would send, and give its `client_id`. The issue is public, and email is not a safe place for a secret: never put a client secret or any player's data in either.
 
 The API has no read that shows the approval. To see whether your application has it, send one match with no Event and no `club` to `POST /api/v1/partner/matches/bulk/check`, which records nothing. An item that fails with `forbidden` means your application does not have the approval.
 
