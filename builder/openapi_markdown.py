@@ -390,8 +390,8 @@ def render_partner(document: dict[str, Any], tags: tuple[str, ...], api_url: str
         f"operations that accept {code(PARTNER_AUTH)} or are tagged {setup}, and the schemas "
         "they use. The operations that list `SessionTokenAuth` or `SessionAuth` take the "
         "session of a person signed in to an OPEN account, not a partner token. The "
-        "[account API reference](https://api.openpb.org/_allauth/openapi.html) says how to "
-        "sign in.",
+        "account API's [OpenAPI document](https://api.openpb.org/_allauth/openapi.json) says "
+        "how to sign in.",
         "",
         "Every other operation is left out. The full reference of each listed "
         "release has all of that release's operations:",
