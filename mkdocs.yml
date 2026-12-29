@@ -52,7 +52,7 @@ nav:
       - Account linking: guides/account-linking.md
       - Sandbox: guides/sandbox.md
       - Client libraries: guides/client-libraries.md
-      - Agent skill: guides/agent-skill.md
+      - Agent skills: guides/agent-skill.md
   - API reference: api/index.md
 
 markdown_extensions:

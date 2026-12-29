@@ -52,7 +52,7 @@ The guides have the steps for each one: [the rating card](guides/quick-start.md#
 - [Quick start](guides/quick-start.md): connect an app in about 15 minutes, on your own machine.
 - [Sandbox](guides/sandbox.md): a practice copy of OPEN with made-up players, to build and test against.
 - [Client libraries](guides/client-libraries.md): for Python and TypeScript.
-- [Agent skill](guides/agent-skill.md): teaches an AI coding assistant to build match submission.
+- [Agent skills](guides/agent-skill.md): teach an AI coding assistant to send matches, show ratings, or link accounts.
 <!-- guides:end -->
 - [Example app](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a small Python program that sends a made-up league's matches and reads its players' ratings.
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): the partner [API](glossary.md#api) requests, ready to run against the [sandbox](glossary.md#sandbox) with Bruno.
@@ -138,7 +138,7 @@ To start, read [Start here](start-here.md). If you are a developer, [Getting app
 - [Account linking](guides/account-linking.md): let a player link their OPEN account to your platform with Log in with OPEN.
 - [Sandbox](guides/sandbox.md): run the OPEN backend on your own machine, with made-up data, to build and test.
 - [Client libraries](guides/client-libraries.md): install a Python or TypeScript [client](glossary.md#client-library) that handles tokens, waiting, and errors for you.
-- [Agent skill](guides/agent-skill.md): install a [skill](glossary.md#agent-skill) that teaches an AI coding assistant to build match submission.
+- [Agent skills](guides/agent-skill.md): install a [skill](glossary.md#agent-skill) that teaches an AI coding assistant to send matches, show ratings and rating cards, or link accounts and receive webhooks.
 
 <!-- guides:end -->
 

@@ -10,12 +10,15 @@ from urllib.parse import urlsplit
 
 import markdown
 import pytest
+from card_words import CARDS_OFF
 
-from collection_check import config, skill
+from collection_check import config, skill, skill_flows
 from collection_check.__main__ import skill_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "open-match-submission"
+SKILLS = [path.parent for path in sorted((ROOT / "skills").glob("*/SKILL.md"))]
+EVERY_SKILL = pytest.mark.parametrize("folder", SKILLS, ids=lambda folder: folder.name)
 ERROR_CODES = ROOT / "pages" / "error-codes.md"
 
 FRONT = """---
@@ -201,9 +204,18 @@ def test_the_committed_skill_passes_the_offline_checks() -> None:
     assert skill_problems(pin, None) == []
 
 
-def test_the_committed_skill_is_checked_against_the_collection_release() -> None:
+def test_the_skills_are_the_ones_the_site_teaches() -> None:
+    assert [folder.name for folder in SKILLS] == [
+        "open-linking-and-webhooks",
+        "open-match-submission",
+        "open-ratings-and-cards",
+    ]
+
+
+@EVERY_SKILL
+def test_a_committed_skill_is_checked_against_the_collection_release(folder: Path) -> None:
     pin = config.load(ROOT / "collection.toml")
-    meta, body = skill.front_matter((SKILL / "SKILL.md").read_text())
+    meta, body = skill.front_matter((folder / "SKILL.md").read_text())
     assert meta["metadata"]["api-release"] == pin.tag
     assert f"checked against OPEN API release {pin.tag}." in body
 
@@ -223,6 +235,51 @@ def test_the_committed_skill_has_every_code_block_checked() -> None:
         for block in skill.blocks(path.read_text(), path.name)
     ]
     assert len(found) == len(blocks) > 10
+
+
+@EVERY_SKILL
+def test_every_code_block_of_a_committed_skill_is_checked(folder: Path) -> None:
+    """A block is a request or an answer, or a card tag that `check_structure` reads."""
+    blocks = [
+        block
+        for path in skill.markdown_files(folder)
+        for block in skill.blocks(path.read_text(), path.name)
+    ]
+    cards = [block for block in blocks if block.info == "html"]
+    assert len(skill.messages(folder)) + len(cards) == len(blocks) > 5
+    assert all(skill_flows.check_card(block) == [] for block in cards)
+
+
+@pytest.mark.parametrize(
+    ("line", "says_so"),
+    [
+        ("Rating cards are off in production.", True),
+        ("Cards are not on yet.", True),
+        ("Before cards are on, read the ratings.", True),
+        ("OPEN has not turned cards on.", True),
+        ('In production, every card says "Rating not available".', True),
+        ("Rating cards are not live in production.", True),
+        ("Cards aren't on yet.", True),
+        ("OPEN has not turned on rating cards.", True),
+        ("Cards are on. `sandbox-player-1` starts connected.", False),
+        ("Do not put cards on a page that anyone can cache.", False),
+        ("Stop asking for the card, and take it off your pages.", False),
+    ],
+)
+def test_a_line_that_says_cards_are_off_is_found(line: str, says_so: bool) -> None:
+    assert (CARDS_OFF.search(line) is not None) == says_so
+
+
+@EVERY_SKILL
+def test_a_committed_skill_says_when_cards_are_off_in_the_same_words(folder: Path) -> None:
+    """One search for these words finds every line to change when OPEN turns cards on."""
+    wrong = [
+        f"{path.name}:{number}"
+        for path in skill.markdown_files(folder)
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if CARDS_OFF.search(line) and "until OPEN turns rating cards on" not in line
+    ]
+    assert wrong == []
 
 
 def answer_to(start: str) -> dict[str, Any]:
@@ -315,17 +372,18 @@ def heading_ids(page: Path) -> set[str]:
     return ids
 
 
-def test_the_committed_skill_links_real_pages_and_headings_of_this_site() -> None:
+@EVERY_SKILL
+def test_a_committed_skill_links_real_pages_and_headings_of_this_site(folder: Path) -> None:
     links = {
         (path.name, link.rstrip(".,;:"))
-        for path in skill.markdown_files(SKILL)
+        for path in skill.markdown_files(folder)
         for link in re.findall(r"https://partner\.openpb\.org[^\s)>\]`]*", path.read_text())
     }
     assert links
     wrong = []
     for name, link in sorted(links):
         parts = urlsplit(link)
-        if parts.path == "/llms.txt":  # the build writes it
+        if parts.path == "/llms.txt" or parts.path.startswith("/api/"):  # the build writes them
             continue
         target = parts.path.strip("/")
         page = ROOT / "pages" / f"{target or 'index'}.md"
@@ -349,7 +407,11 @@ def test_the_committed_skill_links_real_pages_and_headings_of_this_site() -> Non
         ("GET /api/v1/partner/matches/M-", "GET /api/v1/partner/match/M-", "no operation GET"),
         ('"<access token>", "expires_in"', '"abc", "expires_in"', "the placeholder"),
         ('Content-Type: application/json\n\n{"external_id"', '\n{"external_id"', "Content-Type"),
-        ("```http\nGET /api", "```bash\nGET /api", "every code block is an http block"),
+        (
+            "```http\nGET /api",
+            "```bash\nGET /api",
+            "a code block is an http block",
+        ),
         ("Authorization: Bearer <access token>\n```", "Cookie: a=b\n```", "not cookie"),
     ],
 )

@@ -305,7 +305,7 @@ curl -s -H "Authorization: Bearer $PLAYER_TOKEN" "$OPEN_BASE_URL/api/v1/me"
 {"player": "P-7K3M-QX9H", "profile_url": "http://localhost:5173/players/P-7K3M-QX9H"}
 ```
 
-`player` is the OPEN Code that setup printed for `sandbox-player-1`. Keep it with the player's record in your app. You can now stop the OPEN app with Ctrl+C.
+`player` is the OPEN Code that setup printed for `sandbox-player-1`. Your app keeps it with the player's record once [recording your own player ID](account-linking.md#6-record-your-own-player-id) has worked. You can now stop the OPEN app with Ctrl+C.
 
 In production, three things differ:
 
@@ -544,3 +544,4 @@ Then you can delete the `open-quick-start` folder.
 - [Partner sandbox](sandbox.md): limits you can lower, a check of your integration, and reset.
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): the partner requests, ready to run against the sandbox.
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches and reads ratings.
+- [Agent skills](agent-skill.md): each step of this page as a skill for an AI coding assistant.
