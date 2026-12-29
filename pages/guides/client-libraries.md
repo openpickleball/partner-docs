@@ -16,12 +16,6 @@ You do not need a client to use OPEN. Every step of the [integration guide](inte
 
     No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
 
-!!! warning "The clients are behind the current release"
-
-    Neither client, at version 0.2.0, has `POST /api/v1/rating-cards` or the `include_peaks` option of release v0.3.0. Call those with any HTTP library.
-
-    Version 0.2.0 of the Python client also cannot read a rating from that release, in the sandbox or in production. The answer no longer has a field that this version expects, so each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." Until version 0.3.0 of the client is out, read ratings with any HTTP library, as in the [quick start](quick-start.md#step-1-read-a-rating). The TypeScript client can read them.
-
 ## Before you start
 
 - Any app that shows an OPEN rating must show its reliability next to it, and label a rating that is not `established` as provisional. See [Showing OPEN ratings](integration.md#showing-open-ratings).
@@ -35,6 +29,8 @@ You need Python 3.11 or newer. Install [openpickleball-client](https://pypi.org/
 ```bash
 pip install openpickleball-client
 ```
+
+If your project pins version 0.2.0, change it to 0.3.0. Version 0.2.0 cannot read ratings from production: each call that reads ratings or a rating history raises `OpenError` with the message "OPEN answered 200 with a body this client cannot read." It is yanked from PyPI, but pip still installs it, with a warning, when a project pins that exact version.
 
 Read a rating:
 
@@ -123,6 +119,6 @@ In production, leave out the base URL: the clients use `https://api.openpb.org`.
 
 ## Versions
 
-A client has the version of the OPEN API release it was built from: version 0.2.0 matches [release v0.2.0](https://github.com/openpickleball/backend/releases/tag/v0.2.0). A new client follows each API release, usually within a day or two, though a release can be skipped. The [versioning policy](../versioning.md) says what can change and how much notice you get.
+A client has the version of the OPEN API release it was built from: version 0.3.0 matches [release v0.3.0](https://github.com/openpickleball/backend/releases/tag/v0.3.0). A new client follows each API release, usually within a day or two, though a release can be skipped. The [versioning policy](../versioning.md) says what can change and how much notice you get.
 
 Both packages are published with signed provenance, which names the workflow and the commit they were built from. The code is in the [clients repository](https://github.com/openpickleball/clients), under Apache-2.0. The Python package also holds code from its generator's templates, under the MIT License. Report a problem in that repository. Never put a real secret or real player data in an issue.
