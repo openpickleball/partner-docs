@@ -45,7 +45,7 @@ Rendered with only the schemas they reach, those 39 operations are about 157 KB,
   - `TOOLS`: the example app and the request collection (their GitHub folders on `main`), the CSV template on this site, and the clients on PyPI and npm. It links no guide page, so it is the same while the guides are held. It names no version.
   - `llms_index`: after the summary, the notice and the pilot link. Then "Pages" (the per-release pages move out), "API reference" (for each release, the page and `openapi.json`, with the latest named), "Tools and examples", and "Optional" with a true description of `llms-full.txt`. No "API reference" section with no release.
   - `llms_full`: after the summary, the notice, the pilot link, what the file holds and leaves out, and a link to `llms.txt`. Then the pages, then the reference section under its own `<!-- Source: ... -->` line.
-- `builder/__main__.py`: `api_pages` returns the latest release's section, or `None` with no release. `build` leaves the per-release pages out of the list it gives to the llms functions, and passes the rest. Update the docstring.
+- `builder/__main__.py`: `api_pages` takes the site URL, for the section's links, and returns the latest release's section as a `Page`, or `None` with no release. `build` reads the site's name and URL from `mkdocs.yml` first, because `api_pages` needs them. `build` leaves the per-release pages out of the list it gives to the llms functions, and passes the rest. Update the docstring.
 - `tests/test_openapi_markdown.py`, `tests/test_pages.py`, `tests/test_build.py`: see Proof. `build_copy` must also copy `skills/`.
 - `CONTRIBUTING.md`: step 7 of "How the build works", and one line where a new skill or release is described if it needs one.
 

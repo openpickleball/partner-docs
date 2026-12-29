@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -34,6 +35,82 @@ def test_build_publishes_the_listed_releases_and_follows_the_switch() -> None:
     assert "Page not found" in (site / "404.html").read_text()
     assert (site / "guides").exists() is cfg.publish_guides
     assert "https://partner.openpb.org/api/" in (site / "llms.txt").read_text()
+
+
+# Keeps the file small enough for an assistant to read. Raising it is a reviewed
+# edit. Look first for text that a partner does not need.
+LLMS_FULL_MAX_BYTES = 500_000
+SITE_URL = "https://partner.openpb.org/"
+REPOSITORY_URL = re.compile(
+    r"https://(?:github\.com/openpickleball/partner-docs/(?:tree|blob)"
+    r"|raw\.githubusercontent\.com/openpickleball/partner-docs)/main/(.+)"
+)
+
+
+def test_the_llms_files_hold_what_a_partner_needs() -> None:
+    subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
+    site = ROOT / "site"
+    cfg = config.load(ROOT / "site.toml")
+    index = (site / "llms.txt").read_text()
+    full = (site / "llms-full.txt").read_text()
+    assert len(full.encode()) <= LLMS_FULL_MAX_BYTES
+
+    template = (ROOT / "overrides" / "main.html").read_text()
+    notice = " ".join(template.split("{% block announce %}")[1].split("{% endblock %}")[0].split())
+    assert 'id="the-pilot"' in (site / "index.html").read_text()
+    for text in (index, full):
+        start = text[: text.index("\n## " if text is index else "<!-- Source:")]
+        assert notice in start
+        assert f"({SITE_URL}#the-pilot)" in start
+
+    # Every page but the release pages, which stay out but for one section.
+    latest = cfg.releases[0]
+    sources = re.findall(r"^<!-- Source: (\S+) -->$", full, re.M)
+    listed = re.findall(r"^- \[[^]]+\]\((\S+?)\): ", index.split("\n## ")[1], re.M)
+    pages = {
+        SITE_URL + path.relative_to(site).as_posix().removesuffix("index.html")
+        for path in site.rglob("index.html")
+    } - {f"{SITE_URL}api/{tag}/" for tag in cfg.releases}
+    assert set(listed) == pages
+    assert sources == [*listed, f"{SITE_URL}api/{latest}/"]
+
+    # The section holds the partner operations of the latest release, and
+    # every schema and scheme it links, and no other.
+    section = full.split(f"<!-- Source: {SITE_URL}api/{latest}/ -->")[1]
+    document = json.loads((site / "api" / latest / "openapi.json").read_text())
+    expected = {
+        operation["operationId"]
+        for item in document["paths"].values()
+        for operation in item.values()
+        if any("PartnerAuth" in option for option in operation.get("security", []))
+        or operation["tags"][0] in ("partner applications", "platform player links")
+    }
+    assert {"register_partner_application", "request_partner_production_access"} <= expected
+    assert set(re.findall(r"^- Operation ID: `(.+)`$", section, re.M)) == expected
+    anchors = r"((?:schema|auth)-[^)}]+)"
+    headings = re.findall(rf"^### .* \{{#{anchors}\}}$", section, re.M)
+    assert set(headings) == set(re.findall(rf"\]\(#{anchors}\)", section))
+    for tag in cfg.releases:
+        for url in (f"{SITE_URL}api/{tag}/", f"{SITE_URL}api/{tag}/openapi.json"):
+            assert f"({url})" in section
+            assert f"({url})" in index
+    assert f"{latest}, the latest release" in index
+
+    # Each link to this site or this repository leads somewhere.
+    for skill in (ROOT / "skills").glob("*/SKILL.md"):
+        assert f"/main/{skill.relative_to(ROOT)})" in index
+    checked = 0
+    for url in re.findall(r"\]\((\S+?)\)", index):
+        if url.startswith(SITE_URL):
+            path = url.removeprefix(SITE_URL).split("#")[0]
+            target = site / path / ("index.html" if not path or path.endswith("/") else "")
+        elif match := REPOSITORY_URL.fullmatch(url):
+            target = ROOT / match[1]
+        else:
+            continue
+        assert target.exists(), url
+        checked += 1
+    assert checked > len(listed)
 
 
 def test_build_keeps_the_verifier_for_the_next_build() -> None:
@@ -76,7 +153,7 @@ def build_copy(tmp_path: Path, *, publish: bool) -> Path:
     document links the guides, and the site must publish it unchanged, so
     only the site's own pages can be checked for guide links.
     """
-    for name in ("builder", "pages", "overrides"):
+    for name in ("builder", "pages", "overrides", "skills"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(ROOT / "mkdocs.yml", tmp_path / "mkdocs.yml")
     toml = (ROOT / "site.toml").read_text()
