@@ -26,15 +26,14 @@ PILOT_NOTICE = (
 
 def rating_line(format_name: str, rating: Rating) -> str:
     """One rating, with its reliability in the same line."""
-    label = "" if rating.established else " (provisional)"
     text = (
-        f"{format_name} {rating.rating}{label}, "
+        f"{format_name} {rating.rating}, "
         f"reliability {rating.reliability} ({rating.reliability_level})"
     )
     if rating.provisional:
         text += ", may change at the next full replay"
     if rating.demonstration:
-        text += " [pilot rating]"
+        text += " [Pilot rating]"
     return text
 
 

@@ -33,9 +33,7 @@ FAILED = "example-league-4"
 WAITED = "OPEN answered 429: waiting"
 # A printed rating, and the same with its reliability next to it.
 RATING = re.compile(r"^\s+(singles|doubles) [0-9.]+")
-WITH_RELIABILITY = re.compile(
-    r"^\s+(singles|doubles) [0-9.]+( \(provisional\))?, reliability [0-9.]+ \("
-)
+WITH_RELIABILITY = re.compile(r"^\s+(singles|doubles) [0-9.]+, reliability [0-9.]+ \(")
 SANDBOX_PASSES = ("Submitted matches of its own", "Handled a 429")
 
 
@@ -82,6 +80,10 @@ def check_runs(state: dict[str, Any], first: str, second: str) -> list[str]:
                     f"Run {number} printed a rating without its reliability: "
                     f"{shown.group(0).strip()}"
                 )
+        if "provisional" in output.lower():
+            problems.append(
+                f'Run {number} printed the word "provisional", which players should not see.'
+            )
     return problems
 
 
