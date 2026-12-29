@@ -46,6 +46,10 @@ If a moderator later withdraws the approval, or suspends or revokes your applica
 7. [Refresh the access token](#7-refresh-the-access-token)
 8. [Revoke the tokens](#8-revoke-the-tokens)
 
+In steps 2 and 3, the player's browser goes to OPEN and comes back to your server with a code. From step 4 on, your server talks to OPEN directly, and no token passes through the browser.
+
+![The Log in with OPEN flow between your server, the player's browser, and OPEN. The browser carries the player to OPEN and back with a code. Then your server exchanges the code for tokens and makes every later request itself.](images/log-in-with-open.svg){ width="440" height="1084" }
+
 The examples use placeholder values: the client `<client_id>`, the redirect URI `https://league.example/open/callback`, and the made-up OPEN Code `P-7K3M-QX9H`. `OPEN_BASE_URL` is the API host, as in the integration guide.
 
 ## 1. Make a PKCE pair and a state

@@ -20,7 +20,11 @@ Build and test first. You do not need approval, or an OPEN account, to run the [
 4. **Register your application.** You get a `client_id` and a client secret. The secret is shown once, so store it then.
 5. **Ask for production access.**
 6. **Wait for the review.** OPEN emails the account that owns the application when it is approved.
-7. **Get access to Organizers**, if you submit matches. An Organizer's admin grants your application, using your `client_id`.
+7. **Get access to Organizers**, if you submit matches. An Organizer's admin grants your application, using your `client_id`. An Organizer that owns your application does not need to grant it.
+
+The drawing shows the same steps. If your application is not approved, OPEN does not email you yet: [After the decision](#after-the-decision) says how to find out, and how to ask again. Once it is approved, wait for [the pilot](index.md#the-pilot) to open before you send match results.
+
+![From sandbox to production, in seven steps: build in the sandbox, create an account, turn on two-factor authentication, register, ask for production access, wait for the review, and get access to Organizers.](images/sandbox-to-production.svg){ width="440" height="1320" }
 
 The OPEN app has no screen for registration or for the production request. You make both requests through the API.
 

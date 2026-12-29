@@ -41,6 +41,19 @@ The last command builds the site into `site/`. The host runs the same command wi
 - A page that explains the pilot links [The pilot](https://partner.openpb.org/#the-pilot) on Home, which has the full explanation. Say together that matches carry over and that ratings can change. Say "confirmed" matches, because no other match counts. Name the pilot's month on Home only.
 - Do not tell partners to show players the word "provisional". The label "Pilot rating" and the reliability level already say it. Keep the API's `provisional` and `established` fields where a page describes an answer.
 
+## Drawings
+
+A drawing is one hand-written SVG file in `pages/images/`, or in `pages/guides/images/` when a guide shows it, so that it is held with the guides. `tests/test_drawings.py` checks most of these rules.
+
+- Show it with Markdown image syntax, with alt text and with a `width` and `height` in the ratio of its `viewBox`. The words beside it carry the same meaning.
+- Each box and arrow says what its page says. When the page's text changes, change the drawing in the same pull request.
+- One file serves light and dark mode, through `prefers-color-scheme` in its `<style>`. It follows the site's own switch in the browsers we measured (Chrome and Firefox). It paints its own background, so it stays readable in a browser that follows the system setting instead.
+- The `viewBox` is 360 units wide, so one unit is about one pixel on a phone. No text is below 13 units. System fonts differ in width, so leave at least 10 percent of a box's inner width free.
+- Copy the `<style>` and `<defs>` from another drawing, so that all of them look alike. Color never carries a meaning alone.
+- It loads nothing: no script, font, link, or image.
+- Name no month, no release version, and no switch that will change, such as rating cards being off.
+- Look at it at 390 and 1280 pixels wide, in both modes, before you open a pull request.
+
 ## Integration guides
 
 The guides live in `pages/guides/` and are listed under "Guides" in `mkdocs.yml`. They are published, with the owner's sign-off. `guides.publish` in `site.toml` is the one switch. Setting it to `false` holds every guide again: out of the site, its navigation, `/llms.txt`, and `/llms-full.txt`. Changing it either way is a reviewed pull request with the owner's sign-off.
@@ -187,7 +200,7 @@ It downloads and verifies the release's OpenAPI document like the collection che
 
 The repository has two license files, like the developer site:
 
-- The site's text is licensed under CC BY 4.0, in `LICENSE`.
+- The site's text and its drawings (the `.svg` files in `pages/`) are licensed under CC BY 4.0, in `LICENSE`.
 - Apache-2.0, in `LICENSE-APACHE`, covers the code (`builder/`, `collection_check/`, `tests/`, `overrides/`, `.github/`, `mkdocs.yml`, `site.toml`, `collection.toml`, `pyproject.toml`, and `package.json`), the request collection (`collection/`), the example league integration (`examples/`), the agent skill (`skills/`), the published OpenAPI reference (the pages and files the build writes to `api/`), the submission format page (`pages/submission-format.md`), the match results CSV page and template (`pages/match-results-csv.md` and `pages/match-results-template.csv`), and the error codes page (`pages/error-codes.md`), which are API specifications and are published outside the guide gate.
 
 A new script or code file carries an `SPDX-License-Identifier: Apache-2.0` line. Files that cannot hold a comment, such as JSON and the collection's `.bru` files, are covered by the list above instead. A new page that specifies the API, rather than explaining it, says so on the page and is listed above.
