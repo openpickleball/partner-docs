@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+import markdown
 import pytest
 
 from collection_check import config, skill
@@ -219,6 +223,119 @@ def test_the_committed_skill_has_every_code_block_checked() -> None:
         for block in skill.blocks(path.read_text(), path.name)
     ]
     assert len(found) == len(blocks) > 10
+
+
+def answer_to(start: str) -> dict[str, Any]:
+    """The JSON body of the answer to the committed skill's one request with this start."""
+    found = skill.messages(SKILL)
+    [index] = [i for i, item in enumerate(found) if re.match(start, item.start)]
+    body = found[index + 1].body
+    assert body is not None, f"the answer to {found[index].start} has no body"
+    answer = json.loads(body)
+    assert isinstance(answer, dict)
+    return answer
+
+
+def test_the_committed_skill_never_marks_a_refused_match_recorded_unread() -> None:
+    """OPEN refuses a used `external_id` whatever the match's status, voided included."""
+    wrong = [
+        f"{path.name}:{number}"
+        for path in skill.markdown_files(SKILL)
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if re.search(r"mark (it|the match) recorded", line, re.IGNORECASE)
+        or ("duplicate_external_id" in line and not re.search(r"\bstatus\b|\bvoided\b", line))
+    ]
+    assert wrong == []
+
+
+def test_the_committed_skill_shows_the_answer_to_a_submission() -> None:
+    answer = answer_to(r"POST /api/v1/partner/matches HTTP")
+    assert answer["code"] and answer["status"]
+
+
+def test_the_committed_skill_shows_that_a_correction_answers_with_the_new_match() -> None:
+    answer = answer_to(r"PATCH ")
+    [corrected] = [
+        item.start.split()[1].rsplit("/", 1)[1]
+        for item in skill.messages(SKILL)
+        if item.start.startswith("PATCH ")
+    ]
+    assert answer["code"] and answer["status"]
+    assert answer["code"] != corrected
+
+
+def test_the_committed_skill_shows_a_void_with_a_reason() -> None:
+    bodies = [
+        json.loads(item.body)
+        for item in skill.messages(SKILL)
+        if item.start.startswith("DELETE ") and item.body
+    ]
+    assert [body for body in bodies if body.get("reason")], "no DELETE has a reason"
+
+
+def test_the_committed_skill_never_changes_a_match_it_already_corrected_or_voided() -> None:
+    """Read in order: OPEN answers a second correction or void with 409 `conflict`."""
+    changed: set[str] = set()
+    again = []
+    for item in skill.messages(SKILL):
+        if item.start.startswith(("PATCH ", "DELETE ")):
+            code = item.start.split()[1].rsplit("/", 1)[1]
+            if code in changed:
+                again.append(f"{item.where}: {item.start}")
+            changed.add(code)
+    assert changed
+    assert again == []
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "pages/guides/integration.md",
+        "pages/guides/client-libraries.md",
+        "examples/league-python/README.md",
+    ],
+)
+def test_a_page_that_explains_a_used_external_id_names_the_status(page: str) -> None:
+    lines = [
+        line for line in (ROOT / page).read_text().splitlines() if "duplicate_external_id" in line
+    ]
+    assert lines
+    assert [line for line in lines if not re.search(r"\bstatus\b", line)] == []
+
+
+def heading_ids(page: Path) -> set[str]:
+    """The anchors of a page's headings, made with the site's Markdown extensions."""
+    reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
+    reader.convert(re.sub(r"\A---\n.*?\n---\n", "", page.read_text(), flags=re.DOTALL))
+    waiting, ids = list(reader.toc_tokens), set()
+    while waiting:
+        token = waiting.pop()
+        ids.add(token["id"])
+        waiting += token["children"]
+    return ids
+
+
+def test_the_committed_skill_links_real_pages_and_headings_of_this_site() -> None:
+    links = {
+        (path.name, link.rstrip(".,;:"))
+        for path in skill.markdown_files(SKILL)
+        for link in re.findall(r"https://partner\.openpb\.org[^\s)>\]`]*", path.read_text())
+    }
+    assert links
+    wrong = []
+    for name, link in sorted(links):
+        parts = urlsplit(link)
+        if parts.path == "/llms.txt":  # the build writes it
+            continue
+        target = parts.path.strip("/")
+        page = ROOT / "pages" / f"{target or 'index'}.md"
+        if not page.is_file():
+            page = ROOT / "pages" / target / "index.md"
+        if not page.is_file():
+            wrong.append(f"{name}: {link} names no page")
+        elif parts.fragment and parts.fragment not in heading_ids(page):
+            wrong.append(f"{name}: {link} names no heading of {page.name}")
+    assert wrong == []
 
 
 @pytest.mark.parametrize(

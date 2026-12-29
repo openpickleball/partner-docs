@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
   api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.6.0, checked against OPEN API release v0.3.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.7.0, checked against OPEN API release v0.3.0.
 
 No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Never present one to players as an official OPEN rating. [The pilot](https://partner.openpb.org/#the-pilot) says more.
 
@@ -17,8 +17,8 @@ Build and test against the local sandbox first (section 8). It needs no approval
 
 ## Rules you must never break
 
-1. **Show reliability next to every rating.** Wherever the platform shows an OPEN rating, show its `reliability` (or `reliability_level`) next to it. Section 3 lists what each rating field means.
-2. **Give each match one `external_id`, and never resend a failed one unchanged.** Store the ID before you send, and use it for every retry. Two IDs are two matches, and both normally count, even with the same teams, date, and scores, so a retry with a new ID counts the match twice. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day). A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
+1. **Show the label "Pilot rating" and the reliability next to every rating.** Wherever the platform shows an OPEN rating, a peak rating included, show the label and its `reliability` next to it. For a current rating, `reliability_level` can stand in for the number. Section 3 lists what each rating field means.
+2. **Give each match one `external_id`, and never resend a failed one unchanged.** Store the ID before you send, and use it for every retry. Two IDs are two matches, and both normally count, even with the same teams, date, and scores, so a retry with a new ID counts the match twice. OPEN refuses an ID your application already used, even when the earlier match is voided: section 5 says what to do then. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day). A match in the `failed` list of a check or a bulk request failed for a reason that a resend of the same payload will not fix. Send it again, with the same `external_id`, only when one of these holds:
     - Its payload changed, such as a fixed score.
     - It failed only with the field code `unmapped_player`, and the missing links are now confirmed: a ratings lookup finds each platform player ID that failed, or the Organizer tells you it confirmed them. A lookup answers `found: false` for a linked player OPEN does not share with partners, such as a player whose account is not active. Players aged 13 to 17 are shared like adults.
     - It failed with code `forbidden`, and its cause is fixed: the Event's Organizer now owns or granted your application and is verified (`GET /api/v1/partner/organizers` lists it with `verified: true`), and the match's Club, if it names one, allows that Organizer. Ask the Organizer when you cannot tell.
@@ -37,7 +37,11 @@ Also:
 
 ## Reference implementation
 
-The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program that follows the rules above against the sandbox: the bulk check before submitting, failed matches kept with their reasons and never resent unchanged (except a failure with field code `unmapped_player` once every player in the match resolves, a stricter form of rule 2), one wait on `Retry-After` with no retry loop, statuses read again by `external_id`, and reliability printed next to every rating. Read it before you write your own.
+The [example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python) is a small Python program that follows the rules above against the sandbox: the bulk check before submitting, failed matches kept with their reasons and never resent unchanged (except a failure with field code `unmapped_player` once every player in the match resolves, a stricter form of rule 2), one wait on `Retry-After` with no retry loop, statuses read again by `external_id`, and the reliability and the label "Pilot rating" printed next to every rating. Read it before you write your own.
+
+## Client libraries
+
+OPEN publishes a client for Python, `openpickleball-client`, and one for TypeScript, `@openpickleball/client`. Version 0.3.0 of each is built from API release v0.3.0. Each gets and renews the token, waits `Retry-After` once after a 429 when it is at most 60 seconds, the default limit, and raises one error type with OPEN's `code`. Your code still keeps the other rules above. [Client libraries](https://partner.openpb.org/guides/client-libraries/) says how to install and use them. You do not need one: every request in this skill works with any HTTP library.
 
 ## 1. Register and get approved
 
@@ -47,7 +51,10 @@ Production needs an approved Partner Application: an OAuth2 confidential client 
 - Ask for the `results_only` Scope Set to submit matches and read them back, with `matches:write` and `matches:read`. Ask for `submitter` if the platform also reads ratings, looks up which IDs resolve (section 3), or uses webhooks. `read_only` cannot submit. An application cannot move between `read_only` and `results_only` directly: ask for `submitter`.
 - Ask for production access with `POST /api/v1/me/partner-applications/{client_id}/production-request`. OPEN moderators approve each application by hand. Until then, the application gets no token.
 - Do not send match results to production until [the pilot](https://partner.openpb.org/#the-pilot) opens. Build and test in the sandbox until then.
-- The application submits only for the Events of a verified Organizer that owns it or granted it access. `GET /api/v1/partner/organizers` lists them, with `relation` and `verified`.
+- **Matches for an Event.** The application submits only for the Events of a verified Organizer that owns it or granted it access. To ask for a grant, give the Organizer's admin your `client_id`: the admin adds it in the OPEN app. `GET /api/v1/partner/organizers` lists these Organizers, with `relation` and `verified`.
+- **Matches with no Event.** The application may send these only after a second approval, which comes after the production approval. To ask for it, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues), or email `info@openpb.org` if you have no GitHub account. Give the `client_id`, what the application does, and which kinds of matches it would send. Never put a client secret or a player's data in either. Without this approval, a match with no Event gets 403 `forbidden`. [Matches with no Event](https://partner.openpb.org/submission-format/#matches-with-no-event) has the rules.
+
+**The trial period.** Every newly verified Organizer starts in a trial period. So does every application newly approved to send matches with no Event, for those matches only. A match recorded during it has the status `pending`, and does not count until a player on each team confirms it in OPEN or an OPEN moderator releases it. The end of the trial period does not confirm it, and OPEN voids a match that stays `pending` for 30 days. So tell the organizer that the players must confirm or, for a match with no Event, tell the players in your own app. The trial period ends without a request from you, but only once enough of its matches are confirmed and enough days have passed. No partner API read shows it. The `status` of a new match does: `pending` during it, and normally `confirmed` after it. [The trial period](https://partner.openpb.org/submission-format/#the-trial-period) has the rules for an application, and [Who confirms a match](https://partner.openpb.org/submitted-matches/#who-confirms-a-match) covers an Organizer.
 
 These account steps are for a person, not for your platform's code. The sandbox's application is already approved with every scope.
 
@@ -76,7 +83,7 @@ Content-Type: application/json
 | `matches:read` | Read and list the matches your application submitted (section 6). List your Organizers. |
 | `ratings:read` | Read OPEN ratings, and look up which platform player IDs resolve (section 3). |
 
-- Reuse one token for every request until it is close to `expires_in`. Never ask for a token per request: the token endpoint has its own limit.
+- Reuse one token for every request, and get a new one shortly before `expires_in` runs out: 60 seconds early, or a tenth of `expires_in` early when that is shorter. Never ask for a token per request: the token endpoint has its own limit. [Limits](https://partner.openpb.org/limits/) lists every rate limit.
 - There is no refresh token. Ask for a new token the same way.
 - After a 401 from the API, get one new token and send the request once more. A second 401 stops the work.
 - Send the token as `Authorization: Bearer <access token>`.
@@ -120,7 +127,7 @@ Content-Type: application/json
 
 The results keep the request order. An ID that resolves comes back `found: true` with its OPEN Code and its ratings, `singles` and `doubles` only. `found: false` means no confirmed link, or a player OPEN does not share with partners. It never says which. [Field mapping](references/field-mapping.md) maps a typical platform's match data to the payload.
 
-The same lookup gives each player's ratings, and their peak ratings when the body sets `include_peaks` to true (else `peak_ratings` is null). Show each one with its reliability (rule 1):
+The same lookup gives each player's ratings, and their peak ratings when the body sets `include_peaks` to true (else `peak_ratings` is null). Show each one with the label "Pilot rating" and its reliability (rule 1). Each rating in `ratings` has:
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
 - `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The level already says this, so add no other label.
@@ -128,7 +135,8 @@ The same lookup gives each player's ratings, and their peak ratings when the bod
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live.
 - `demonstration`: true for a pilot rating, which is unofficial and can change. Every rating is one today. Show the label "Pilot rating" next to it, and never present it as an official OPEN rating. OPEN recommends its own rating card, on a player's profile, once the player has connected their account: see [What you may show players](https://partner.openpb.org/#what-you-may-show-players).
-- `peak_ratings`: the player's highest singles and doubles ratings, each with its own `reliability`, which you show next to it too. `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
+
+`peak_ratings` holds the player's highest singles and doubles ratings. A peak rating has only `rating`, `reliability`, `spec_version`, `official`, and `demonstration`. It has no `reliability_level`, `established`, `provisional`, or `reliability_path`, so show the number in `reliability` next to it, with the label "Pilot rating". `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
 
 Ratings update after a submission, not in it, so a lookup right after a submission can show the ratings from before it.
 
@@ -182,10 +190,19 @@ Content-Type: application/json
 
 ```http
 HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"code": "M-8T5C-3WZ6-NK1R", "external_id": "league-2026-week1-3", "status": "confirmed", "held": false,
+ "event": "E-7K3M-QX9H", "club": null, "played_on": "2026-01-15", "location": "", "format": "doubles",
+ "scoring_type": "side_out", "best_of": 3, "game_target": 11, "win_by": 2, "score_cap": null,
+ "team_a": [{"code": "P-7K3M-QX9H", "platform_player_id": "sandbox-player-1"}, {"code": "P-3D8N-WT5V", "platform_player_id": "sandbox-player-2"}],
+ "team_b": [{"code": "P-9R2F-CJ6B", "platform_player_id": "sandbox-player-3"}, {"code": "P-5H4X-ZE8M", "platform_player_id": "sandbox-player-4"}],
+ "games": [{"number": 1, "team_a": 11, "team_b": 7}, {"number": 2, "team_a": 9, "team_b": 11}, {"number": 3, "team_a": 11, "team_b": 5}],
+ "event_label": "", "bracket_label": "", "match_type": "league", "created_at": "2026-01-15T18:30:00Z", "correction": null}
 ```
 
 - 200 instead of 201 is only for a repeat of an old submission, from a release before v0.3.0, that confirmed a match the players reported themselves. The answer is the players' match, with an empty `external_id`. Store its `code`: the reads by `external_id` never list it.
-- Read `status` and `held` in the answer to see whether the match counts now. After the trial period, a player's report that the other team has not confirmed normally does not stop your match: it is recorded beside the report and counts. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day) and [After the trial period](https://partner.openpb.org/submission-format/#after-the-trial-period).
+- Read `status` and `held` in the answer to see whether the match counts now. After the trial period (section 1), a player's report that the other team has not confirmed normally does not stop your match: it is recorded beside the report and counts. The full rules are in [Two matches on one day](https://partner.openpb.org/submission-format/#two-matches-on-one-day) and [After the trial period](https://partner.openpb.org/submission-format/#after-the-trial-period).
 - A refused match answers 422 `validation_error`, with one item per problem in `errors`, or 409 `duplicate_match`, with one item. A 403 `forbidden` has an empty `errors` and never says which rule refused the match: check that the Event's Organizer owns or granted your application and is verified, and that the match's Club allows that Organizer.
 
 ### Many matches
@@ -215,9 +232,24 @@ Content-Type: application/json
 - Store each `code` from `succeeded` with your match.
 - Keep each item in `failed` with its reasons (rule 4), and do not send it again unchanged (rule 2).
 - An item that fails with code `duplicate_match` and the field code `duplicate_match` repeats a match OPEN already has, such as one another sender sent ([full rules](https://partner.openpb.org/submission-format/#two-matches-on-one-day)). Keep it as failed, unless rule 2 says to send it once more.
-- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Mark it recorded. With the same IDs, no match is recorded twice.
+- `external_id` is your own ID for the match, unique per application. If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Later than that, a recorded match fails as `too_old` too: list it by `external_id` (section 6) to see whether OPEN has it, and its `status`. Each match already recorded comes back in `failed` with code `duplicate_match` and the field code `duplicate_external_id` and the earlier match's OPEN Code in `existing_code`. Read that match's `status` before you mark yours, as the next part says. With the same IDs, no match is recorded twice.
 - The answer has no `status` and no `held`. List the matches afterwards (section 6) to see whether each one counts.
 - A bulk request counts once against the rate limit, however many matches it holds.
+
+### An `external_id` OPEN already has
+
+OPEN refuses an `external_id` your application already used, whatever the earlier match's status, voided included. One match answers 409 `duplicate_match`. A bulk request or a check lists it in `failed` with code `duplicate_match`. The item in `errors` has the field code `duplicate_external_id`, and the earlier match's OPEN Code in `existing_code`. A check leaves `existing_code` out when the ID repeats inside the same request: then your own batch holds the ID twice, so fix the batch.
+
+This says that OPEN has a match with this ID. It does not say that the match counts. List the refused matches by `external_id`, up to 100 in one request (section 6). For each one, take the row whose `code` is the `existing_code`, store that code, and look at its `status`. If no row has it, keep the match as failed and show it to the organizer.
+
+- `confirmed`: recorded. It counts, unless `held` is true.
+- `pending`: recorded, but it does not count until a player on each team confirms it. An OPEN moderator can release only a match recorded during a trial period.
+- `disputed`: recorded, but it does not count now. Show it to the organizer, and do not send it again. Your code must never settle a dispute on its own: a person decides, and writes the `reason`, unless the trial period leaves it to the players (section 7).
+- `voided`: it does not count, and no match with this ID does. When there is a correction that is not voided, `existing_code` names the correction instead. Show the organizer that the match is voided, and never send it again automatically.
+
+A person can decide to send the result of a voided match as a new match, with a new `external_id`, in two cases only: your own application voided the match by mistake, or it voided the match to move it to another Event. In both cases, no player had disputed the match, and it was played at most 30 days ago. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
+
+When anybody else voided the match, or a player had disputed it, do not send it again, even though OPEN may accept it. The API does not say who voided a match, or why, so your own record of the void decides.
 
 ## 6. Read the statuses again
 
@@ -255,12 +287,23 @@ Content-Type: application/json
 
 ```http
 HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"code": "M-6J9P-2RV4-XE7G", "external_id": "league-2026-week1-1", "status": "confirmed", "held": false,
+ "event": "E-7K3M-QX9H", "club": null, "played_on": "2026-01-15", "location": "", "format": "singles",
+ "scoring_type": "side_out", "best_of": 1, "game_target": 11, "win_by": 2, "score_cap": null,
+ "team_a": [{"code": "P-2V7K-MG4T", "platform_player_id": "sandbox-player-5"}],
+ "team_b": [{"code": "P-8Q6W-RN3C", "platform_player_id": "sandbox-player-6"}],
+ "games": [{"number": 1, "team_a": 11, "team_b": 6}],
+ "event_label": "", "bracket_label": "", "match_type": "league", "created_at": "2026-01-15T19:05:00Z", "correction": null}
 ```
+
+The answer is the new match, not the old one. It has a new `code` and keeps the `external_id`. Store the new code. A read of the old code now shows the `status` `voided`, and the new code in `correction`.
 
 To void a match without a correction:
 
 ```http
-DELETE /api/v1/partner/matches/M-4F7K-9QX2-HB3D HTTP/1.1
+DELETE /api/v1/partner/matches/M-6J9P-2RV4-XE7G HTTP/1.1
 Authorization: Bearer <access token>
 ```
 
@@ -268,24 +311,40 @@ Authorization: Bearer <access token>
 HTTP/1.1 204 No Content
 ```
 
-- A disputed match needs a `reason` in the body to be corrected or voided. Never name a player in it: it is kept in an audit log that cannot be erased. While the Event's Organizer is in its trial period, or for a match recorded during it, a disputed match gets 409 `conflict` instead: its players settle it.
+A disputed match needs a `reason` in the body, to be voided as here or to be corrected:
+
+```http
+DELETE /api/v1/partner/matches/M-3N7D-QG5X-8VJ2 HTTP/1.1
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{"reason": "Score entered for the wrong court."}
+```
+
+```http
+HTTP/1.1 204 No Content
+```
+
+- Send a `reason` only for a disputed match. Without one, a disputed match fails with the field code `reason_required`. With one, a `pending` or `confirmed` match fails with the field code `reason_refused`. A voided match gets 409 `conflict` either way. Never name a player in it: it is kept in an audit log that cannot be erased.
+- The trial period (section 1) limits changes. While the Event's Organizer is in it, or for a match recorded during it, a disputed match gets 409 `conflict`: its players settle it. While your application is in its own, every correction or void of a match with no Event gets 409 `conflict`.
 - A correction or a void is not repeatable. A retry gets 409 `conflict`: read the match to see its `status` and `correction`.
-- To move a match to another Event, void it and submit a new match with a new `external_id`. The new one is refused when the match was played more than 30 days ago.
+- To move a match to another Event, void it and send it as a new match, under the conditions at the end of section 5: a person decides, no player had disputed it, and it was played at most 30 days ago. Check them before you void it.
 
 ## 8. Build against the sandbox
 
-The sandbox is the OPEN backend on your own machine, with made-up data and an application already approved with every scope. Start it as the [sandbox guide](https://github.com/openpickleball/partner-docs/blob/main/pages/guides/sandbox.md) says: Docker Compose, the backend's `sandbox/compose.yaml`, and `OPEN_SANDBOX_IMAGE` set to a published backend image. Keep `OPEN_SANDBOX_IMAGE` set for every `docker compose` command, then print the sandbox's values with `docker compose logs setup`.
+The sandbox is the OPEN backend on your own machine, with made-up data and an application already approved with every scope. Follow three sections of the sandbox guide, in order: [What you need](https://partner.openpb.org/guides/sandbox/#what-you-need), for Docker, `compose.yaml`, and the image to name in `OPEN_SANDBOX_IMAGE`; [Start the sandbox](https://partner.openpb.org/guides/sandbox/#start-the-sandbox); and [Get the credentials](https://partner.openpb.org/guides/sandbox/#get-the-credentials), for the values setup prints. Keep `OPEN_SANDBOX_IMAGE` set for every `docker compose` command.
 
 - The base URL is `http://localhost:8000`. Every path in this skill is relative to it.
 - The `client_id` is `open-sandbox-client`. Setup prints its client secret, a published sandbox value. Read both from the environment, never from code.
 - Setup prints the Organizer's and the Event's OPEN Codes. They change after each reset: never hard-code them. The codes in this skill's examples are made up.
 - `sandbox-player-1` to `sandbox-player-10` are platform player IDs with confirmed links. `not-linked-player` has none, so a match that names it fails with the field code `unmapped_player`. A ratings lookup answers `found: false` for it. `sandbox-player-9` is 15, and is shared like an adult.
+- The application may also [send a match with no Event](https://partner.openpb.org/guides/sandbox/#send-a-match-with-no-event). It stays in its trial period, so these matches are `pending`. Name their players by OPEN Code: the seeded platform player IDs count only for the Event.
 - `played_on` must not be in the future, must fall within the Event's dates, and must be at most 30 days ago. In the sandbox, use today's date.
 - To see a 429 or an expired token sooner, start the sandbox with `API_PARTNER_THROTTLE_PER_MINUTE=4` or `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`.
 - The seed's own matches have external IDs that start with `sandbox-seed-`. Never give your matches that prefix.
 - `docker compose exec web python manage.py sandbox_check --client-id open-sandbox-client` reports whether your integration submitted its own matches, got a 409 `duplicate_match`, handled a 429, and renewed an expired token. Only a 409 from `POST /api/v1/partner/matches` or a correction counts, not a duplicate inside a bulk answer: submit one match twice to see it. The report is advisory.
 
-A working sandbox run does, in order: get one token, look up which IDs resolve, check the batch, submit what passed, keep what failed with its reasons, read the statuses again by `external_id`, and print each rating with its reliability.
+A working sandbox run does, in order: get one token, look up which IDs resolve, check the batch, submit what passed, keep what failed with its reasons, read the statuses again by `external_id`, and print each rating with its reliability and the label "Pilot rating".
 
 ## Where to read more
 
