@@ -205,7 +205,7 @@ curl -s -X PUT -H "Authorization: Bearer <player access token>" \
 ```
 
 - 201 when the link is made, 200 when this player already has this ID. Now put the sign-in's tokens and OPEN Code in the player's record, under the same lock as a refresh (step 7). If the record held an earlier refresh token, [revoke](#8-revoke-the-tokens) that one: the new tokens keep working.
-- After any refusal, revoke the new refresh token, delete the sign-in's tokens and OPEN Code, and leave the record as it was.
+- After any refusal, here or in step 5, revoke the new refresh token, delete the sign-in's tokens and OPEN Code, and leave the record as it was. A 401 is a refusal too: do not refresh. Only a 429 gets one more try first, after its `Retry-After` wait.
 - After no answer or a server error, send the same request once more. If that fails too, end the sign-in as after a refusal, but the link may exist at OPEN. Tell the player only that you could not confirm it, and ask them to sign in again later.
 - `platform_player_id` follows the [submission format's](../submission-format.md) rules: 1 to 128 characters, with no control character and no space at either end.
 - A player has one ID per application, and an ID names one player. Another ID for this player, or an ID another player already linked, is 409 [`platform_link_taken`](../error-codes.md#409-conflict), and nothing changes. Do not retry: check which player the ID belongs to on your platform.
@@ -217,7 +217,7 @@ Once linked, your matches and rating lookups can name the player by `platform_pl
 
 ## 7. Refresh the access token
 
-The access token lasts one hour by default (`expires_in` says how long). Before it ends, or after a 401, get a new one with the refresh token:
+The access token lasts one hour by default (`expires_in` says how long). For a linked player, before it ends or after a 401, get a new one with the refresh token:
 
 ```bash
 curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \

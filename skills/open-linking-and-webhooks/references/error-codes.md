@@ -8,7 +8,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 
 | Where | Code | Retry? | What to do |
 | --- | --- | --- | --- |
-| 401 | `unauthorized` | Yes, with a new access token. | For a player's token, refresh it once and send the request once more. If the refresh gets `invalid_grant`, treat the player as unlinked, as section 3 of the skill says. For the client's token, get one new token. |
+| 401 | `unauthorized` | Yes, with a new access token. | During a new sign-in, end the sign-in (section 2 of the skill). For a linked player's token, refresh it once and send the request once more. If the refresh gets `invalid_grant`, treat the player as unlinked, as section 3 of the skill says. For the client's token, get one new token. |
 | 403 | `insufficient_scope` | Yes, with a new access token. | The token lacks the scope. A refresh never adds one: send the player through Log in with OPEN again, or ask for a client token with the scope the operation needs. |
 | 403 | `player_token_required` | No. | You used the client's token where a player's token is needed, or OPEN no longer shares this player. It never says which. |
 | 404 | `not_found` | No. | No endpoint of yours has this code. A test event gets it for every code outside the sandbox. |

@@ -122,14 +122,14 @@ Content-Type: application/json
 ```
 
 - **201, or 200 when this player already has this ID:** linked. Take the player's lock (section 3). Inside it, read the record's refresh token, if any, put this sign-in's tokens and OPEN Code in the record, and revoke the one you read (section 4). The new tokens keep working.
-- **A refusal, also of `GET /api/v1/me`:** revoke this sign-in's refresh token, delete its tokens and OPEN Code, and leave the record as it was. Do not retry. A 409 `platform_link_taken` means that this player has another ID with you, or that another player has this ID.
+- **A refusal, also of `GET /api/v1/me`:** revoke this sign-in's refresh token, delete its tokens and OPEN Code, and leave the record as it was. Do not retry, and do not refresh after a 401. Only a 429 gets one more try first, after its wait (rule 7). A 409 `platform_link_taken` means that this player has another ID with you, or that another player has this ID.
 - **No answer or a 5xx:** send the same request once more. If that fails too, end the sign-in as after a refusal. The link may exist at OPEN, so tell the player only that you could not confirm it, and to sign in again later. That gets 200 if it was made.
 
 Once linked, `rating.updated` events come for this player, and matches and rating lookups can name them by `platform_player_id`. A lookup by it also needs `organizer`, an Organizer that owns or granted your application. With none, use the OPEN Code.
 
 ## 3. Keep the tokens
 
-Before the access token ends, or after a 401, use the refresh token:
+For a linked player, before the access token ends or after a 401, use the refresh token:
 
 ```http
 POST /oauth/token/ HTTP/1.1
