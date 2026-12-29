@@ -14,7 +14,7 @@ Many platforms build their integration with an AI coding assistant. The OPEN mat
 
 In order: registering and approval, the client credentials token and scopes, mapping platform player IDs, checking a batch, submitting single and bulk matches, reading statuses again, corrections and voids, and the [sandbox](sandbox.md). It states these rules plainly:
 
-- Show a rating's reliability next to it, wherever the rating is shown.
+- Show the label "Pilot rating" and the rating's reliability next to it, wherever a rating is shown.
 - Give each match one `external_id`, and use the same one for every retry.
 - Never resend a failed match's `external_id` unchanged.
 - A bulk check result is advisory.

@@ -491,9 +491,9 @@ A bulk request or check answers 200 and reports each refused match in `failed`, 
 OPEN has no idempotency header. Your `external_id` does the job:
 
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
-- So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means your first request was recorded. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
+- So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means OPEN already has a match with that ID, normally from your first request. It can be voided, so read its `status` before you count on it. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
 - **A retry must use the same `external_id`.** OPEN reads a new one as another match, and normally counts both, even with the same teams, date, and scores (see [Two matches on one day](../submission-format.md#two-matches-on-one-day)). To fix a score, send a correction, never a new match.
-- Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction.
+- Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction. A voided match does not count. If it was voided by mistake, its organizer can decide to send the result as a new match with a new `external_id`, within the same 30 days. Your code must never do this on its own.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
 ## Showing OPEN ratings

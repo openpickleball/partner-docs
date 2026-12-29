@@ -145,7 +145,7 @@ The `event` note: "The OPEN Code of an Event of a verified Organizer that owns o
 
 - `pages/guides/integration.md` "Idempotency": "then means your first request was recorded" becomes "then means OPEN already has a match with that ID, normally from your first request. It can be voided, so read its `status` before you count on it." The bullet "Never reuse an `external_id` for a different match..." gains: "A voided match does not count. If it was voided by mistake, its organizer can decide to send the result as a new match with a new `external_id`, within the same 30 days. Your code must never do this on its own."
 - `pages/guides/agent-skill.md`: the first rule becomes "Show the label "Pilot rating" and the rating's reliability next to it, wherever a rating is shown."
-- `examples/league-python/README.md` "Idempotent recovery" gains: "The program then reads its status, because the earlier match may be voided." (True today: step 6 reads every recorded match.)
+- `examples/league-python/README.md` "Idempotent recovery" gains: "The program then reads its status, because the earlier match may be voided." (True today: step 5 of the program's `sync.py` reads every recorded match.)
 
 ### `tests/test_skill.py`
 
