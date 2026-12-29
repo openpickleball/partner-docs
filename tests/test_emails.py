@@ -50,6 +50,26 @@ ON = "<!--/email_off-->"
             f'<abbr title="a > b@example.com">{OFF}help@example.com{ON}</abbr>',
             id="tag with > in an attribute",
         ),
+        pytest.param(
+            '<a title="</a>" href="mailto:a@b.example">m</a>',
+            f'{OFF}<a title="</a>" href="mailto:a@b.example">m</a>{ON}',
+            id="link with an end tag in an attribute",
+        ),
+        pytest.param(
+            '<a href="/x/"><img alt="</a> a@b.example"></a>',
+            f'{OFF}<a href="/x/"><img alt="</a> a@b.example"></a>{ON}',
+            id="link with an end tag in an attribute of its content",
+        ),
+        pytest.param(
+            '<a href="mailto:a%40b.example">mail</a>',
+            f'{OFF}<a href="mailto:a%40b.example">mail</a>{ON}',
+            id="mailto link with an escaped at sign",
+        ),
+        pytest.param(
+            "<a class='x' HREF='&#109;ailto&#58;a%40b.example'>mail</a>",
+            f"{OFF}<a class='x' HREF='&#109;ailto&#58;a%40b.example'>mail</a>{ON}",
+            id="mailto link as character references with an escaped at sign",
+        ),
     ],
 )
 def test_an_address_is_wrapped(html: str, expected: str) -> None:
@@ -71,6 +91,8 @@ def test_an_address_is_wrapped(html: str, expected: str) -> None:
         "<TEXTAREA>help@example.com</TEXTAREA>",
         "<!-- <p>help@example.com</p> -->",
         '<a href="/support/">Support</a>',
+        '<a href="/support/">A mailto: link</a>',
+        '<a title=" href=mailto:x" href="/support/">Support</a>',
     ],
 )
 def test_the_rest_of_the_page_is_unchanged(html: str) -> None:
