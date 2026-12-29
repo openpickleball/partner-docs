@@ -14,7 +14,7 @@ You need no partner application, no API key, and no developer to do this. You do
 
 !!! warning "Set up now, and send results when the pilot opens"
 
-    You can do these steps now. Wait for [the pilot](index.md#the-pilot) to open before you send match results. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do.
+    You can do these steps now. Wait for [the pilot](index.md#the-pilot) to open before you send match results. OPEN cannot take a match more than 30 days after it was played, so do not save up older results while you wait. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do.
 
 Do these steps once, in this order. After that, you only create Events and upload files.
 

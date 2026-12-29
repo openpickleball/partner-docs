@@ -508,7 +508,7 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live. Partner reads return only these two.
 - `demonstration`: true for a pilot rating, which is unofficial and can change. Every rating is one today. Show the label "Pilot rating" next to it, and never present it as an official OPEN rating.
 
-We recommend OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) on a player's profile, once the player has connected their account. The card shows the reliability and the label for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on. [What you may show players](../index.md#what-you-may-show-players) says more.
+We recommend OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) on a player's profile, once the player has connected their account. The card shows the reliability and the label "Pilot rating" for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on. [What you may show players](../index.md#what-you-may-show-players) says more.
 
 A [peak rating](#peak-ratings) follows the same rule: show its own reliability next to it.
 
