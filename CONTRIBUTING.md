@@ -25,7 +25,8 @@ The last command builds the site into `site/`. The host runs the same command wi
 3. Writes the API reference into `build/docs/api/`. With no release in `api.releases`, that is one page that says no API release is published yet. Otherwise, for each release, it downloads `openapi.json` and `openapi.sigstore.json` from the backend's GitHub release, checks them with [cosign](https://github.com/sigstore/cosign) against the backend's release workflow at that tag, and renders one page from the document. It also publishes both files next to the page. A failed check fails the build.
 4. Writes `build.mkdocs.yml` from `mkdocs.yml`, with one entry per release and without the guides when the switch holds them, and fails when a page and the navigation disagree.
 5. Runs `zensical build --strict` into `site/`, which fails on a link to a missing page or anchor.
-6. Writes `site/llms.txt` and `site/llms-full.txt` from the staged pages, in navigation order. A held page is never in them.
+6. Puts `<!--email_off-->` and `<!--/email_off-->` around each email address in the built pages, or around the whole link that holds it. Without them, the host's Cloudflare edge hides the address from a reader with no JavaScript. The build finds the addresses itself: a new address needs no markup.
+7. Writes `site/llms.txt` and `site/llms-full.txt` from the staged pages, in navigation order. A held page is never in them.
 
 ## Writing pages
 

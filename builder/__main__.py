@@ -7,8 +7,9 @@ Run it from the repository root:
 
 It reads site.toml, stages the published pages in build/docs, fetches
 and verifies each listed backend release's OpenAPI document, renders one
-reference page per release, runs a strict Zensical build, and writes
-/llms.txt and /llms-full.txt into site/.
+reference page per release, runs a strict Zensical build, marks each
+email address in the pages so that the host leaves it readable, and
+writes /llms.txt and /llms-full.txt into site/.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from builder import config, openapi_markdown, pages, releases
+from builder import config, emails, openapi_markdown, pages, releases
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -81,6 +82,7 @@ def build() -> None:
         check=True,
         cwd=ROOT,
     )
+    emails.keep_site_readable(SITE)
 
     site_config = yaml.safe_load(generated.read_text(encoding="utf-8"))
     name = site_config["site_name"]

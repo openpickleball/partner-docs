@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -197,3 +198,82 @@ def test_build_publishes_the_partner_pages(tmp_path: Path, publish: bool) -> Non
         assert f"<!-- Source: {url} -->" in full, name
         assert f'href="{name}/"' in article, name
         assert f'href="./{name}/"' in navigation, name
+
+
+EMAIL_OFF = "<!--email_off-->"
+EMAIL_ON = "<!--/email_off-->"
+
+
+class EmailReader(HTMLParser):
+    """Read one page, and sort its addresses by whether an email_off pair holds them."""
+
+    HIDDEN = ("head", "script", "style", "noscript", "textarea")
+
+    def __init__(self, html: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.inside = False
+        self.hidden: list[str] = []
+        self.wrapped: list[str] = []
+        self.bare: list[str] = []
+        self.content: list[tuple[object, ...]] = []
+        self.feed(html)
+        self.close()
+
+    def handle_comment(self, data: str) -> None:
+        if data in ("email_off", "/email_off"):
+            opens = data == "email_off"
+            assert opens is not self.inside, "The email_off comments are not in pairs."
+            assert not self.hidden, f"An email_off comment is in {self.hidden}."
+            self.inside = opens
+        else:
+            self.content.append(("comment", data))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.content.append(("start", tag, attrs))
+        if tag in self.HIDDEN:
+            self.hidden.append(tag)
+        href = dict(attrs).get("href") or ""
+        if tag == "a" and href.lower().startswith("mailto:"):
+            self.sort(href)
+
+    def handle_endtag(self, tag: str) -> None:
+        self.content.append(("end", tag))
+        if self.hidden and self.hidden[-1] == tag:
+            self.hidden.pop()
+
+    def handle_data(self, data: str) -> None:
+        if self.content and self.content[-1][0] == "text":
+            data_before = self.content.pop()[1]
+            self.content.append(("text", f"{data_before}{data}"))
+        else:
+            self.content.append(("text", data))
+        if not self.hidden:
+            for address in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]*\w", data):
+                self.sort(address)
+
+    def sort(self, address: str) -> None:
+        (self.wrapped if self.inside else self.bare).append(address)
+
+
+def test_every_email_address_is_readable_without_javascript() -> None:
+    """The host's edge rewrites an address unless an email_off pair holds it."""
+    subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
+    site = ROOT / "site"
+    pages = {
+        str(path.relative_to(site)): path.read_text(encoding="utf-8")
+        for path in site.rglob("*.html")
+    }
+    read = {name: EmailReader(html) for name, html in pages.items()}
+    assert {name: page.bare for name, page in read.items() if page.bare} == {}
+    assert "security@openpb.org" in read["support/index.html"].wrapped
+    if config.load(ROOT / "site.toml").publish_guides:
+        # This one is in a highlighted code block.
+        assert "security@example.com" in read["guides/integration/index.html"].wrapped
+
+    # The comments are the only addition: none is inside a tag or an attribute.
+    for name, html in pages.items():
+        plain = html.replace(EMAIL_OFF, "").replace(EMAIL_ON, "")
+        assert read[name].content == EmailReader(plain).content, name
+    for path in site.rglob("*"):
+        if path.is_file() and path.suffix != ".html":
+            assert b"email_off" not in path.read_bytes(), path
