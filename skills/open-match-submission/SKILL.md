@@ -3,15 +3,15 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.4.0, checked against OPEN API release v0.3.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.5.0, checked against OPEN API release v0.3.0.
 
-No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Never show one to players as an OPEN rating.
+No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Never present one to players as an official OPEN rating. [The pilot](https://partner.openpb.org/#the-pilot) says more.
 
 Build and test against the local sandbox first (section 8). It needs no approval and no account.
 
@@ -46,6 +46,7 @@ Production needs an approved Partner Application: an OAuth2 confidential client 
 - An OPEN account with a verified login address registers the application with `POST /api/v1/me/partner-applications`. The answer shows the client secret once. Store it in a secret store.
 - Ask for the `results_only` Scope Set to submit matches and read them back, with `matches:write` and `matches:read`. Ask for `submitter` if the platform also reads ratings, looks up which IDs resolve (section 3), or uses webhooks. `read_only` cannot submit. An application cannot move between `read_only` and `results_only` directly: ask for `submitter`.
 - Ask for production access with `POST /api/v1/me/partner-applications/{client_id}/production-request`. OPEN moderators approve each application by hand. Until then, the application gets no token.
+- Do not send match results to production until [the pilot](https://partner.openpb.org/#the-pilot) opens. Build and test in the sandbox until then.
 - The application submits only for the Events of a verified Organizer that owns it or granted it access. `GET /api/v1/partner/organizers` lists them, with `relation` and `verified`.
 
 These account steps are for a person, not for your platform's code. The sandbox's application is already approved with every scope.
@@ -126,7 +127,7 @@ The same lookup gives each player's ratings, and their peak ratings when the bod
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live.
-- `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Never show a pilot rating to players as an OPEN rating.
+- `demonstration`: true for a pilot rating, which is unofficial and can change. Every rating is one today. Show the label "Pilot rating" next to it, and never present it as an official OPEN rating. OPEN recommends its own rating card, on a player's profile, once the player has connected their account: see [What you may show players](https://partner.openpb.org/#what-you-may-show-players).
 - `peak_ratings`: the player's highest singles and doubles ratings, each with its own `reliability`, which you show next to it too. `peaks` holds only matches that left the player with `minimum_reliability` or more: show that number from the answer. A missing format means not enough reliable matches yet, never a low rating. `window_peak` is for checking divisions, together with the current rating. `lifetime_high` is not.
 
 Ratings update after a submission, not in it, so a lookup right after a submission can show the ratings from before it.

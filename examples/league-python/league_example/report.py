@@ -17,8 +17,10 @@ from league_example.sync import SyncResult, describe
 # Official formats, in the order they are shown.
 FORMATS = ("singles", "doubles")
 PILOT_NOTICE = (
-    "No OPEN rating is live. Every rating below is a pilot rating: it is for testing "
-    "and can change. Do not show it to players as an OPEN rating."
+    "No official OPEN rating is live. Pilot ratings are unofficial and can change. "
+    "Confirmed matches sent during the pilot carry over and count toward official ratings. "
+    "Sandbox matches never do. Every rating below is a pilot rating: never present one "
+    "to players as an official OPEN rating."
 )
 
 

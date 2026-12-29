@@ -8,9 +8,32 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 
 ## Current status
 
-!!! warning "No OPEN rating is live"
+!!! warning "Pilot ratings only"
 
-    OPEN is in early development and publishes no OPEN ratings yet. Any rating the API serves is a pilot rating: it is for testing and can change. Do not show it to players as an OPEN rating.
+    OPEN is in early development. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. [What the pilot means](#the-pilot) says more.
+
+## The pilot
+
+OPEN's pilot launches in January 2027. A few leagues and partner platforms will send in real match results. The [pilot notice](https://github.com/openpickleball/.github/blob/main/PILOT.md) has the details, and [Announcements](https://github.com/openpickleball/.github/discussions/categories/announcements) will give the opening date.
+
+- **Matches carry over, and ratings can change.** Confirmed matches sent during the pilot count toward official OPEN ratings once those start. The ratings you see until then are pilot ratings: they are unofficial and can change.
+- **Only confirmed matches count.** Pending, disputed, and voided matches do not. [Match statuses](submitted-matches.md#match-statuses) explains each one.
+- **Wait for the pilot to open before you send match results to production.** You can build and test in the sandbox now.
+- **Sandbox matches never carry over.** They are made up.
+- **Nothing is erased when the pilot opens.** Accounts and matches already in OPEN stay.
+
+### What you may show players
+
+We recommend OPEN's rating card, on a player's profile in your app, once the player has signed in with OPEN and connected their account to your app. [Log in with OPEN](getting-approved.md#approvals-you-ask-for-separately) makes that connection.
+
+- **Before a player connects,** show no card. Offer them a way to connect.
+- **The card** already shows the label "Pilot rating" and how reliable each rating is. In production, every card says "Rating not available" until OPEN turns rating cards on.
+- **If you show the number yourself,** put the label "Pilot rating" and the rating's reliability next to it.
+- **Never present a pilot rating as an official OPEN rating.**
+
+<!-- guides:start -->
+The quick start shows how to [add the rating card](guides/quick-start.md#step-2-show-the-rating-card).
+<!-- guides:end -->
 
 ## Why partner with OPEN
 
@@ -32,7 +55,7 @@ OPEN, the Open Pickleball Evaluation Network, is a free, open-source, community-
 - **Less work after an event.** Your application can send an Organizer's results once the Organizer grants it access.
 - **The same match counts once.** OPEN [checks for duplicates](submitted-matches.md#duplicates) when a match also arrives from a player or another platform.
 
-No OPEN rating is live yet. Today you can build and test your integration, but you cannot show players a real OPEN rating.
+No official OPEN rating is live yet. You can build and test your integration in the sandbox now. Before you send match results or show a rating, read [what the pilot means](#the-pilot).
 
 To start, read [Getting approved](getting-approved.md).
 

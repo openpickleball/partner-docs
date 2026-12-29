@@ -10,7 +10,7 @@ This guide covers the authorization request, PKCE, consent, the token exchange, 
 
 !!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
+    No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Read [what you may show players](../index.md#what-you-may-show-players).
 
 ## What linking gives you
 

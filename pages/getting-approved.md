@@ -64,7 +64,7 @@ Reviewers grant the Scope Set you asked for, or a narrower one. Ask only for wha
 
 A moderator cannot review an application they own, or one owned by an Organizer they are a member of.
 
-The reviewers are volunteers. During the pilot we expect to review a request within a few days. That is an estimate, not a promise.
+The reviewers are volunteers. During [the pilot](index.md#the-pilot) we expect to review a request within a few days. That is an estimate, not a promise.
 
 ## Approvals you ask for separately
 
@@ -82,7 +82,7 @@ If you have no GitHub account, email `info@openpb.org` for either one, with the 
 
 ## After the decision
 
-- **Approved.** You get an email, and your application can get tokens at once.
+- **Approved.** You get an email, and your application can get tokens at once. Wait for [the pilot](index.md#the-pilot) to open before you send match results.
 - **Not approved.** The moderator records a reason. OPEN does not email you about it yet, and the API does not show the reason. Read your application with `GET /api/v1/me/partner-applications/{client_id}`: if `approved` is false and `production_requested_at` is null again, the request was closed. Ask about the reason in GitHub Discussions, or email `info@openpb.org`. You can fix the problem and ask for production access again.
 - **A wider Scope Set later.** Moving from `read_only` or `results_only` to `submitter` goes back to review. You cannot move between `read_only` and `results_only` directly: ask for `submitter`, and moderators can narrow it after they approve it. Your application keeps its current Scope Set while you wait.
 

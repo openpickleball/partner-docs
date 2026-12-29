@@ -4,7 +4,7 @@ A ready-made collection of the partner API requests, in the order the integratio
 
 It is a [Bruno](https://www.usebruno.com) collection, stored as plain `.bru` files. It is licensed under Apache-2.0 (`LICENSE-APACHE` at the top of this repository).
 
-> No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change.
+> No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating.
 
 ## The requests
 
