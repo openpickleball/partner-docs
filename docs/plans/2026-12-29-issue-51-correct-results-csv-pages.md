@@ -63,6 +63,14 @@ If a step cannot be driven after three honest attempts, read it in the source an
 
 If the drive shows a defect in the app, do not work around it on the page. Report it to the coordinator.
 
+What the drive changed in this plan:
+
+- After the first sign-in the app offers a passkey. The script chose "Not now". The page does not mention it.
+- The app asked to confirm "it's you" once, for the password, when two-factor was turned on. It did not ask for a code at "Send for review", "Record", or "Void the upload", because the last confirmation was minutes old. So those prompts are read, not followed, and the page keeps its sentence that OPEN "may" ask again.
+- The page names what needs two-factor sign-in (apply, create Events, upload) instead of "everything an organizer does after that". The club's admin needs it too, and the page says so.
+- The verification form also asks the organizer to confirm three statements, and needs the club's OPEN Code, which starts with `C`. The page lists both.
+- The check happens on the upload form, so the quick start has one more step: check, review and record, then the report.
+
 ### 2. Tests first
 
 In `tests/test_results_csv.py`:

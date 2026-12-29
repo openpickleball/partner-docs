@@ -31,9 +31,14 @@ ERROR_TABLE = "What went wrong"
 BACKEND_SECTION = "Common errors"
 BACKEND_TABLE = "Problem"
 # Codes the backend returns for a row but its "Common errors" table omits.
-# The page must explain them too. not_won_by_two: _game_issue in
-# apps/matches/services.py, for a game such as 11-10 with a target of 11.
-CODES_BACKEND_TABLE_OMITS = frozenset({"not_won_by_two"})
+# The page must explain them too. All come from _game_issue in
+# apps/matches/services.py. not_won_by_two: a game such as 11-10 with a
+# target of 11. The other two only for a file uploaded with a score cap:
+# with a cap of 15, above_score_cap for 16-14 and capped_score_unreachable
+# for 15-12.
+CODES_BACKEND_TABLE_OMITS = frozenset(
+    {"not_won_by_two", "above_score_cap", "capped_score_unreachable"}
+)
 # One code, and a note in parentheses or none: `match_number_used` (the row
 # is a `duplicate`).
 CODE_CELL = re.compile(rf"{skill.BACKTICKED.pattern}(?: \([^()]*\))?")
