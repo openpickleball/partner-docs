@@ -273,6 +273,36 @@ def test_the_committed_skill_shows_a_void_with_a_reason() -> None:
     assert [body for body in bodies if body.get("reason")], "no DELETE has a reason"
 
 
+def test_the_committed_skill_never_changes_a_match_it_already_corrected_or_voided() -> None:
+    """Read in order: OPEN answers a second correction or void with 409 `conflict`."""
+    changed: set[str] = set()
+    again = []
+    for item in skill.messages(SKILL):
+        if item.start.startswith(("PATCH ", "DELETE ")):
+            code = item.start.split()[1].rsplit("/", 1)[1]
+            if code in changed:
+                again.append(f"{item.where}: {item.start}")
+            changed.add(code)
+    assert changed
+    assert again == []
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "pages/guides/integration.md",
+        "pages/guides/client-libraries.md",
+        "examples/league-python/README.md",
+    ],
+)
+def test_a_page_that_explains_a_used_external_id_names_the_status(page: str) -> None:
+    lines = [
+        line for line in (ROOT / page).read_text().splitlines() if "duplicate_external_id" in line
+    ]
+    assert lines
+    assert [line for line in lines if not re.search(r"\bstatus\b", line)] == []
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
