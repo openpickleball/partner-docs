@@ -280,8 +280,8 @@ def check_structure(folder: Path, release: str) -> list[str]:
                 ]
             elif block.info != "http":
                 problems.append(
-                    f"{relative}:{block.line}: every code block is an http block,"
-                    f" so the check reads it (got {block.info or 'none'!r})"
+                    f"{relative}:{block.line}: a code block is an http block,"
+                    f" or a card's html block, so the check reads it (got {block.info or 'none'!r})"
                 )
     for path in sorted(folder.rglob("*")):
         if not path.is_file():

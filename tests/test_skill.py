@@ -388,7 +388,11 @@ def test_a_committed_skill_links_real_pages_and_headings_of_this_site(folder: Pa
         ("GET /api/v1/partner/matches/M-", "GET /api/v1/partner/match/M-", "no operation GET"),
         ('"<access token>", "expires_in"', '"abc", "expires_in"', "the placeholder"),
         ('Content-Type: application/json\n\n{"external_id"', '\n{"external_id"', "Content-Type"),
-        ("```http\nGET /api", "```bash\nGET /api", "every code block is an http block"),
+        (
+            "```http\nGET /api",
+            "```bash\nGET /api",
+            "a code block is an http block",
+        ),
         ("Authorization: Bearer <access token>\n```", "Cookie: a=b\n```", "not cookie"),
     ],
 )

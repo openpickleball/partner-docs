@@ -331,7 +331,12 @@ BASIC_LINE = "Authorization: Basic <base64 of client_id:client_secret>\n"
         (CARDS, 'theme="dark"', 'theme="black"', "an html block shows only"),
         (CARDS, 'size="full"', 'size="big"', "an html block shows only"),
         (CARDS, "```html\n", "```html\n<p>A rating</p>\n", "an html block shows only"),
-        (CARDS, "```html", "```js", "every code block is an http block"),
+        (
+            CARDS,
+            "```html",
+            "```js",
+            "a code block is an http block",
+        ),
         # The delivery.
         (delivery(), "webhook-id: 0b", "webhook-id: 1b", "webhook-id is the body's id"),
         (delivery(), "timestamp: 1768500000", "timestamp: 1768500000.5", "whole seconds"),
