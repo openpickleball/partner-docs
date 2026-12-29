@@ -16,7 +16,7 @@ import json
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qsl, quote, unquote, urlsplit
+from urllib.parse import SplitResult, parse_qsl, quote, unquote, urlsplit
 
 if TYPE_CHECKING:
     from collection_check.skill import Block, Message
@@ -57,6 +57,19 @@ EXAMPLE_KEY = b"made-up-secret-for-this-example!"
 WHOLE_SECRET = re.compile(r"whsec_[A-Za-z0-9+/=]{8,}")
 SIGNED_FORM = "{webhook-id}.{webhook-timestamp}.{body}"
 DELIVERY_HEADERS = ("webhook-id", "webhook-timestamp", "webhook-signature")
+# The data fields the backend's page says can be null, by event type.
+NULLABLE = {
+    "rating.updated": {
+        "old_rating",
+        "old_reliability",
+        "rating",
+        "reliability",
+        "reliability_level",
+        "provisional",
+        "established",
+        "match",
+    }
+}
 JSON_FENCE = re.compile(r"^```json\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 CARD_SCRIPT = '<script src="https://api.openpb.org/embed/v2/card.js" async></script>'
@@ -83,8 +96,16 @@ class Shown:
     @property
     def redirect(self) -> tuple[str, str]:
         """The path and host of the redirect URI."""
-        parts = urlsplit(self.authorize.get("redirect_uri", ""))
+        parts = _split(self.authorize.get("redirect_uri", ""))
         return parts.path, parts.netloc
+
+
+def _split(url: str) -> SplitResult:
+    """The parts of a URL, all empty when it is malformed."""
+    try:
+        return urlsplit(url)
+    except ValueError:
+        return SplitResult("", "", "", "", "")
 
 
 def form(item: Message) -> dict[str, str]:
@@ -139,7 +160,7 @@ def _check_client_form(item: Message, method: str, query: str, name: str) -> lis
     if item.headers.get("content-type") != FORM:
         problems.append(f"the {name} request sends Content-Type: {FORM}")
     try:
-        pairs = parse_qsl(item.body or "", strict_parsing=True)
+        pairs = parse_qsl(item.body or "", keep_blank_values=True, strict_parsing=True)
     except ValueError:
         return [*problems, f"the {name} request's body is not a form"]
     if len(dict(pairs)) != len(pairs):
@@ -235,7 +256,7 @@ def check_authorize(item: Message, method: str, query: str, all_shown: Shown) ->
         problems.append(f"{name} has no body")
     problems += _check_target(query, AUTHORIZE_FIELDS, name)
     fields = dict(_query(query))
-    redirect = urlsplit(fields.get("redirect_uri", ""))
+    redirect = _split(fields.get("redirect_uri", ""))
     if redirect.scheme != "https" or not redirect.netloc or not redirect.path.strip("/"):
         problems.append("the redirect_uri is an https URL with a path")
     if redirect.query or redirect.fragment:
@@ -285,6 +306,41 @@ def _event_examples(page: str) -> dict[str, dict[str, Any]]:
     return found
 
 
+def _json_type(value: object) -> str:
+    match value:
+        case bool():
+            return "boolean"
+        case int() | float():
+            return "number"
+        case str() | None:
+            # The one null in an example is `match`, which holds an OPEN Code.
+            return "string"
+        case list():
+            return "array"
+        case _:
+            return "object"
+
+
+def _check_types(values: dict[str, Any], example: dict[str, Any], nullable: set[str]) -> list[str]:
+    problems = []
+    for name in example.keys() & values.keys():
+        want = _json_type(example[name])
+        value = values[name]
+        fits = name in nullable if value is None else _json_type(value) == want
+        if not fits:
+            problems.append(f"{name} is a {want}")
+    return sorted(problems)
+
+
+def _once(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """A JSON object, refused when a key repeats."""
+    names = [name for name, _ in pairs]
+    for name in names:
+        if names.count(name) > 1:
+            raise ValueError(f"{name} is there twice")
+    return dict(pairs)
+
+
 def _check_event(event: dict[str, Any], page: str) -> list[str]:
     kind = event.get("type")
     example = _event_examples(page).get(str(kind))
@@ -295,9 +351,12 @@ def _check_event(event: dict[str, Any], page: str) -> list[str]:
         problems.append(f"an event has exactly {', '.join(example)}")
     if event.get("version") != example["version"]:
         problems.append(f"the event's version is {example['version']}")
+    problems += _check_types(event, example, set())
     data = event.get("data")
     if not isinstance(data, dict) or set(data) != set(example["data"]):
         problems.append(f"the event's data has exactly {', '.join(example['data'])}")
+    if isinstance(data, dict):
+        problems += _check_types(data, example["data"], NULLABLE.get(str(kind), set()))
     return problems
 
 
@@ -316,7 +375,7 @@ def check_delivery(item: Message, host: str, page: str | None) -> list[str]:
     if missing:
         return [*problems, f"the delivery needs the headers {', '.join(missing)}"]
     event_id, timestamp, signature = (item.headers[name] for name in DELIVERY_HEADERS)
-    if re.fullmatch(r"\d+", timestamp) is None:
+    if re.fullmatch(r"[0-9]+", timestamp) is None:
         problems.append("webhook-timestamp is in whole seconds")
     body = item.body or ""
     if "\n" in body or not item.block.text.endswith(f"\n{body}"):
@@ -326,9 +385,9 @@ def check_delivery(item: Message, host: str, page: str | None) -> list[str]:
     if signature != "v1," + base64.b64encode(digest).decode():
         problems.append("the signature is not the one the example's key makes")
     try:
-        event = json.loads(body)
+        event = json.loads(body, object_pairs_hook=_once)
     except ValueError as error:
-        return [*problems, f"the body is not JSON: {error}"]
+        return [*problems, f"the body is not JSON the check takes: {error}"]
     if not isinstance(event, dict):
         return [*problems, "an event is a JSON object"]
     if event.get("id") != event_id:
