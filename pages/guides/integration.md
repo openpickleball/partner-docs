@@ -34,7 +34,7 @@ The [API reference](../api/index.md) lists every operation and schema. The [erro
 11. [Get access to Organizers and their players](#11-get-access-to-organizers-and-their-players)
 12. [Rotate your client secret](#12-rotate-your-client-secret)
 
-After the steps, the guide covers [errors, throttling, and idempotency](#errors-throttling-and-idempotency), [showing OPEN ratings](#showing-open-ratings), the [read-only integration](#read-only-integration), [moving an existing integration](#moving-an-integration-from-a-standard-external-rating-system), [sending each match to both systems](#sending-each-match-to-both-systems), and [webhooks](#webhooks).
+After the steps, the guide covers [errors, throttling, and idempotency](#errors-throttling-and-idempotency), [showing OPEN ratings](#showing-open-ratings), the [read-only integration](#read-only-integration), [adding OPEN to an existing integration](#adding-open-to-an-existing-integration), [sending each match to both systems](#sending-each-match-to-both-systems), and [webhooks](#webhooks).
 
 ## 1. Start the sandbox
 
@@ -533,7 +533,7 @@ A platform that only shows ratings asks for the `read_only` Scope Set: `ratings:
 - It cannot list its Organizers: `GET /api/v1/partner/organizers` needs `matches:read` or `matches:write`. Get each Organizer's OPEN Code from the Organizer.
 - It cannot get `matches:write`: a token request for it gets [`invalid_scope`](../error-codes.md#token-endpoint-errors). To submit matches later, ask for production access again with `submitter`, which goes back to review.
 
-## Moving an integration from a standard external rating system
+## Adding OPEN to an existing integration
 
 If your platform already sends matches to a standard external rating system, you have most of what OPEN needs. Map each field of your existing payload to the [submission format](../submission-format.md):
 

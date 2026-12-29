@@ -444,6 +444,7 @@ NOTICE_COPIES = [
     "collection/README.md",
     "examples/league-python/README.md",
     "examples/league-python/league_example/report.py",
+    "pages/glossary.md",
     "pages/guides/account-linking.md",
     "pages/guides/agent-skill.md",
     "pages/guides/client-libraries.md",
@@ -487,3 +488,21 @@ def test_the_pilot_month_is_in_one_place() -> None:
     """Home names the month, so a new date is one edit. Plans are records, not pages."""
     files = [name for name in tracked() if not name.startswith("docs/plans/")]
     assert holding(re.compile(r"January\s+2027"), files) == ["pages/index.md"]
+
+
+def test_the_glossary_is_in_alphabetical_order() -> None:
+    text = (ROOT / "pages" / "glossary.md").read_text()
+    terms = re.findall(r"^## (.+)$", text, re.MULTILINE)
+    assert terms
+    assert terms == sorted(terms, key=str.casefold)
+    assert len({term.casefold() for term in terms}) == len(terms)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["pages/getting-approved.md", "pages/match-results-csv.md", "pages/submitted-matches.md"],
+)
+def test_a_plain_page_names_the_trial_period_once(name: str) -> None:
+    """These pages say "review period", and name the API's term once. Link targets keep it."""
+    text = re.sub(r"\]\([^)]*\)", "]", one_line(name))
+    assert re.findall(r"trial(?: period)?", text, re.IGNORECASE) == ["trial period"]
