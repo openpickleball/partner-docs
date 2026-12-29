@@ -40,7 +40,7 @@ The sandbox runs only on your own machine. Its credentials never work in product
 - The [Scope Set](scopes.md#scope-sets) it needs: `read_only` to show ratings, `results_only` to send matches and nothing more, or `submitter` for both.
 - A security contact: an email address where OPEN can write about a security problem. Use a shared mailbox that more than one person reads.
 - [Redirect URIs](glossary.md#redirect-uri), if you will use [Log in with OPEN](glossary.md#log-in-with-open). Each must use https.
-- The websites that will show OPEN's rating cards, if any, as `card_origins`: at most 10 exact https [origins](glossary.md#origin), such as `https://www.example.org`, with no path. In production, every card says "Rating not available" until OPEN turns rating cards on.
+- The websites that will show OPEN's [rating cards](glossary.md#rating-card), if any, as `card_origins`: at most 10 exact https [origins](glossary.md#origin), such as `https://www.example.org`, with no path. In production, every card says "Rating not available" until OPEN turns rating cards on.
 - Your agreement to the [sharing rules](scopes.md#what-open-never-shares).
 
 Check these before you register. Later, the API lets you change only `card_origins`, with `PUT /api/v1/me/partner-applications/{client_id}/card-origins`, and ask for a wider Scope Set. A change to `card_origins` needs two-factor authentication and no review.
@@ -93,4 +93,4 @@ A moderator can stop an application that is misused, or whose secret leaked.
 - **Suspension** can be undone.
 - **Revocation** is permanent. You would have to register a new application.
 
-Both end every token of the application at once, players' tokens included, and block new ones. Confirmed matches stay in OPEN. A revocation also voids your matches with no Event that still wait for the players.
+Both end every token of the application at once, players' tokens included, and block new ones. [Confirmed](glossary.md#confirmed) matches stay in OPEN. A revocation also [voids](glossary.md#void) your matches with no Event that still wait for the players.

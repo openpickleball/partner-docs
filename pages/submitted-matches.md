@@ -33,7 +33,7 @@ Voided is final. A voided match never comes back.
 
 Every newly verified Organizer has a review period, and so does every application newly approved to submit matches directly. The submission format calls it the trial period. It is the same step for everyone and not a penalty.
 
-OPEN normally emails each player of a pending match a link to it, where they confirm or dispute the score. The match is also in their matches in the OPEN app, marked **Needs your confirmation**, until somebody on their team confirms it.
+When a match that an Organizer or an application sent has to wait for its players, OPEN normally emails each of them a link to it, where they confirm or dispute the score. The match is also in their matches in the OPEN app, marked **Needs your confirmation**, until somebody on their team confirms it.
 
 If nobody confirms a pending match within 30 days of when OPEN recorded it, OPEN voids it. By then it is usually too old to send again: OPEN takes a match only [within 30 days](submission-format.md#how-old-a-match-may-be) of the day it was played.
 
@@ -65,7 +65,7 @@ OPEN's moderators do not rule on single disputes. The people closest to the matc
 
 OPEN never edits or deletes a match.
 
-- **A correction** voids the old match and records a new one with its own OPEN Code. When your application made the correction, the old match's `correction` field names the new one.
+- **A correction** voids the old match and records a new one with its own [OPEN Code](glossary.md#open-code). When your application made the correction, the old match's `correction` field names the new one.
 - **A void** keeps the match on record, and it no longer counts.
 
 You can correct or void only matches your application submitted, and only while it may still [act for that match](submission-format.md#who-may-change-a-match). During your application's review period, you cannot correct or void a match with no Event.

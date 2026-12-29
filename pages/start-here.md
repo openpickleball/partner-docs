@@ -44,7 +44,7 @@ You can use more than one. If you have no developer, upload a CSV file. Home [co
 
 **For every option, each player needs their own OPEN account.** OPEN cannot take a match when one of its players has none, and it has no rating for somebody without an account. Players [sign up](https://app.openpb.org/account/signup) for free and must be 13 or older. Each player then has an [OPEN Code](glossary.md#open-code), such as `P-7K3M-QX9H`, which tells OPEN who played.
 
-**To upload a CSV file,** you also need an [organizer](glossary.md#organizer) that OPEN has verified. An organizer is the league, club, or group that runs the events. A club on OPEN must also allow your organizer. If you run the club too, you create both and allow it yourself. You create your organizer in the OPEN app, and [Before you start](match-results-csv.md#before-you-start) has each step. One rule to know early: no player in your events may be under 13.
+**To upload a CSV file,** you also need an [organizer](glossary.md#organizer) that OPEN has verified. An organizer is the league, club, or group that runs the events. A [club](glossary.md#club) on OPEN must also allow your organizer. If you run the club too, you create both and allow it yourself. You create your organizer in the OPEN app, and [Before you start](match-results-csv.md#before-you-start) has each step. One rule to know early: no player in your events may be under 13.
 
 **For the other three options,** you also need a developer, and OPEN's approval for your app. [Getting approved](getting-approved.md) is written for your developer. To send matches, you also need permission from each organizer whose results you send.
 

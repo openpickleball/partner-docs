@@ -61,7 +61,7 @@ The build always removes the markers. When the guides are held, it removes the t
 
 ## The glossary
 
-`pages/glossary.md` says what the site's words mean, in plain sentences and in alphabetical order. Each term is a heading, and other pages link to it, so keep the headings. Keep an entry short and link the page that has the full rule. When a page for non-technical readers uses a new term, explain it there or link its entry on first use. Say "new organizer review period" at first use on those pages, then "review period", so that nobody takes it for the moderators' review, and name the API's term, "trial period", once: `pages/submission-format.md` and `pages/error-codes.md` follow the backend's words. Do not link a guide from the glossary, except inside a guide block.
+`pages/glossary.md` says what the site's words mean, in plain sentences and in alphabetical order. Each term is a heading, and other pages link to it, so keep the headings. Keep an entry short and link the page that has the full rule. When a page for non-technical readers uses a new term, explain it there or link its entry on first use. Say "new organizer review period" or "new application review period" at first use on those pages, then "review period", so that nobody takes it for the moderators' review. Name "trial period" once (the API's term; the OPEN app says "trial"): `pages/submission-format.md` and `pages/error-codes.md` follow the backend's words. Do not link a guide from the glossary, except inside a guide block.
 
 ## The submission format
 
@@ -113,7 +113,7 @@ It downloads and verifies the release's OpenAPI document like the collection che
 
 CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
 
-The pages' sentences are not checked. Some numbers on the limits page are in sentences and are checked by review only, such as the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
+The sentences on these pages and in the glossary are not checked. Some numbers on the limits page are in sentences and are checked by review only, such as the body size (2.5 MiB), the request line (8190 bytes), and the number of IDs in the `external_id` filter (100). When `collection.toml` moves to a new release, read what changed in these backend files since the last one, and update the pages in the same pull request:
 
 | Page | Backend files to reread |
 | --- | --- |
@@ -123,6 +123,7 @@ The pages' sentences are not checked. Some numbers on the limits page are in sen
 | Getting approved | `apps/partners/registration.py`, `apps/partners/approval.py`, and `docs/adr/0064-organizer-and-application-vetting.md` |
 | Security | `config/settings.py`, and the organization's `SECURITY.md` and `docs/security/incident-response.md` |
 | Submitted matches | `docs/partners/match-payload.md`, `apps/matches/`, and `docs/adr/0034-lowest-level-resolution.md` |
+| Glossary | `apps/public_ids/codes.py` and `apps/matches/notices.py` |
 | Support | the organization's `SUPPORT.md`, and the operations under `/api/v1/status/` |
 
 An ADR can be amended later or differ from the code. The code at the tag wins. Some of these files hold thresholds that protect ratings, such as how long a trial period lasts or what marks a submission as unusual. Never copy one to a page.

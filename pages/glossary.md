@@ -40,7 +40,7 @@ A place or group where people play. On OPEN, a club does not send results: it al
 
 ## Confirmed
 
-A confirmed match is one that players on both teams agree with, or that OPEN trusts. When a match waits for its players, OPEN normally emails each of them a link to it, and they confirm the score there. See [Who confirms a match](submitted-matches.md#who-confirms-a-match).
+A confirmed match is one that players on both teams agree with, or that OPEN trusts. When a match that an organizer or an application sent waits for its players, OPEN normally emails each of them a link to it. A match that waits for a player's team is also in that player's matches in the OPEN app, marked **Needs your confirmation**. See [Who confirms a match](submitted-matches.md#who-confirms-a-match).
 
 ## CSV file
 
@@ -48,7 +48,7 @@ A spreadsheet saved as plain text. OPEN's has [one row for each match](match-res
 
 ## Dispute
 
-A player's statement that a match they are in is wrong. The match does not count until the dispute ends.
+A player's statement that a match they are in is wrong. The match does not count until the dispute ends. See [Disputes](submitted-matches.md#disputes).
 
 ## Endpoint
 
@@ -60,7 +60,7 @@ A tournament, a league, or other organized play, with a start date and an end da
 
 ## Held
 
-A held match may be a copy of another one. It does not count until that question is settled.
+A held match may be a copy of another one. It does not count until that question is settled. See [Duplicates](submitted-matches.md#duplicates).
 
 ## Log in with OPEN
 
@@ -132,7 +132,7 @@ Working out the ratings again from every match that counts, for example after a 
 
 ## Review period
 
-The time after OPEN verifies an organizer, or approves an application to send matches with no Event, when its matches wait for the players to confirm them. The API calls it the trial period. It is neither [the pilot](#pilot) nor the moderators' review of a request.
+The time after OPEN verifies an organizer, or approves an application to send matches with no Event. In that time, the organizer's matches, or the application's matches with no Event, wait for the players to confirm them. The OPEN app calls it a trial, and the API calls it a trial period. It is neither [the pilot](#pilot) nor the moderators' review of a request. See [Who confirms a match](submitted-matches.md#who-confirms-a-match).
 
 ## Sandbox
 
@@ -164,7 +164,7 @@ To void a match is to cancel it. It stays on record and does not count. To take 
 
 ## Vouch
 
-To tell OPEN that a [held](#held) match really happened.
+To tell OPEN that a [held](#held) match is a separate match, not a repeat of another one. A vouch cannot be undone.
 
 ## Webhook
 

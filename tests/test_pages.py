@@ -444,10 +444,10 @@ NOTICE_COPIES = [
     "collection/README.md",
     "examples/league-python/README.md",
     "examples/league-python/league_example/report.py",
+    "pages/glossary.md",
     "pages/guides/account-linking.md",
     "pages/guides/agent-skill.md",
     "pages/guides/client-libraries.md",
-    "pages/glossary.md",
     "pages/guides/integration.md",
     "pages/guides/quick-start.md",
     "pages/index.md",
@@ -495,6 +495,7 @@ def test_the_glossary_is_in_alphabetical_order() -> None:
     terms = re.findall(r"^## (.+)$", text, re.MULTILINE)
     assert terms
     assert terms == sorted(terms, key=str.casefold)
+    assert len({term.casefold() for term in terms}) == len(terms)
 
 
 @pytest.mark.parametrize(
