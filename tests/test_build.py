@@ -263,7 +263,8 @@ def test_the_home_page_compares_every_option(tmp_path: Path) -> None:
     section = home_section(site, "compare-the-options", "the-pilot")
     rows = re.findall(r"<tr>\s*<td>(.*?)</td>", section, flags=re.S)
     names = [re.match(r"<strong>(.*?)</strong>", row) for row in rows]
-    assert [name and name.group(1) for name in names] == OPTIONS
+    # A name may link a glossary entry, so compare its text.
+    assert [name and re.sub(r"<[^>]+>", "", name.group(1)) for name in names] == OPTIONS
 
 
 RESOURCE_GUIDES = [
@@ -289,6 +290,8 @@ def test_the_home_page_links_every_resource(tmp_path: Path, publish: bool) -> No
     assert section.count("<ul>") == 1
     items = section[section.index("<ul>") : section.index("</ul>")]
     links = re.findall(r'<a\b[^>]*href="([^"]+)"', items)
+    # A link that explains a word is not a resource.
+    links = [link for link in links if not link.startswith("glossary/#")]
     assert links == (RESOURCE_GUIDES if publish else []) + RESOURCES
     template = re.search(r'<a\b[^>]*href="match-results-template\.csv"[^>]*>', items)
     assert template is not None
@@ -305,6 +308,22 @@ def test_build_publishes_the_match_results_csv_page(tmp_path: Path, publish: boo
     home = (site / "index.html").read_text()
     article = home[home.index("<article") : home.index("</article>")]
     assert 'href="match-results-csv/"' in article
+
+
+def test_the_csv_page_shows_each_setup_step_in_its_own_item(tmp_path: Path) -> None:
+    """A paragraph inside a step must not swallow the step after it."""
+    site = build_copy(tmp_path, publish=True)
+    page = (site / "match-results-csv" / "index.html").read_text()
+    section = page[page.index('id="before-you-start"') : page.index('id="your-players"')]
+    steps = re.findall(r"<li>\s*(?:<p>)?<strong>(.*?)</strong>", section, flags=re.S)
+    assert [re.sub(r"<[^>]+>", "", step) for step in steps] == [
+        "Create an account.",
+        "Create your organizer.",
+        "Turn on two-factor sign-in.",
+        "Have a club allow your organizer.",
+        "Apply for verification.",
+        "Create the Event.",
+    ]
 
 
 def test_the_template_link_downloads_the_template(tmp_path: Path) -> None:
