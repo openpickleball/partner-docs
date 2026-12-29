@@ -44,7 +44,7 @@ key, secret = os.environ["CLIENT_ID"], os.environ["CLIENT_SECRET"]
 client = OpenClient(client_id=key, client_secret=secret, scopes=["ratings:read"], base_url=url)
 player = get_partner_player_ratings.sync(os.environ["PLAYER"], client=client)
 for name, rating in player.ratings.additional_properties.items():
-    print(name, rating.rating, "reliability", rating.reliability, "(pilot rating)")
+    print(name, rating.rating, "reliability", rating.reliability, "(Pilot rating)")
 ```
 
 Each operation is a module with its operation ID as its name. The modules are in `openpickleball_client.api.partner`, and the three for a player's token (such as `get_linked_player`) are in `openpickleball_client.api.log_in_with_open`. `sync` returns the answer, and `asyncio` does the same for `await`.
@@ -81,7 +81,7 @@ const open = createOpenClient({ ...credentials, baseUrl: OPEN_BASE_URL });
 const params = { path: { code: PLAYER } };
 const { data } = await open.GET("/api/v1/partner/players/{code}/ratings", { params });
 for (const [format, rating] of Object.entries(data.ratings)) {
-  console.log(format, rating.rating, "reliability", rating.reliability, "(pilot rating)");
+  console.log(format, rating.rating, "reliability", rating.reliability, "(Pilot rating)");
 }
 ```
 

@@ -4,6 +4,8 @@ Risk tier: High. Starts at Low: prose, a console line in an example, and the che
 
 Approval: Brad approved this plan as written on 2026-12-29, as a High risk plan, with the four additions to the issue's list: "[Pilot rating]", dropping `Rating.established`, the wording test, and the `CONTRIBUTING.md` line.
 
+The lines marked "(review change)" came after that approval. They do not change the rule.
+
 Domain skills: test-driven-development: invoke, for the example, its check, and the wording test. Django, API, authentication, payments, email, and UI skills: not applicable because no such code changes.
 
 ## Decisions
@@ -34,6 +36,7 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
   - After the sample answer: > Show `rating` with the label "Pilot rating" and its `reliability` (or `reliability_level`) next to it. This player is not `established`. The level `new` already says so, so add no other label.
 - `pages/guides/integration.md`, "Showing OPEN ratings": the same two bullets as the quick start.
 - `pages/guides/client-libraries.md`, "Before you start": > - Any app that shows an OPEN rating must show its reliability next to it, and the label "Pilot rating" while ratings are pilot ratings. See [Showing OPEN ratings](integration.md#showing-open-ratings).
+  - (review change) The Python and TypeScript samples print "(Pilot rating)", not "(pilot rating)".
 - `skills/open-match-submission/SKILL.md`: the same two bullets. The sentence about saying it "in other words than 'provisional'" goes, because there are no longer two labels to keep apart. Version 0.6.0 in both places.
 - `examples/league-python/league_example/report.py`: `rating_line` without the label, and "[Pilot rating]".
 - `examples/league-python/league_example/ratings.py`: no `established`.
@@ -41,7 +44,7 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
 - `examples/league-python/tests/test_report.py`: see Proof.
 - `collection_check/example.py`: `WITH_RELIABILITY` loses the optional label. `check_runs` reports `Run N printed the word "provisional", which players should not see.` when a run's output holds it, in any case.
 - `tests/test_collection_check.py`: the sample runs in the new format, and a new test for that problem.
-- `tests/test_pages.py`: the wording test.
+- `tests/test_pages.py`: the wording test. (review change) Also a test that a printed label reads "Pilot rating".
 - `CONTRIBUTING.md`, "Writing pages": > - Do not tell partners to show players the word "provisional". The label "Pilot rating" and the reliability already say it. Keep the API's `provisional` and `established` fields where a page describes an answer.
 
 ## Order of work
@@ -62,6 +65,7 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
 ## Proof
 
 - Criteria 1 and 7: `test_no_place_labels_a_rating_provisional` in `tests/test_pages.py` searches the tracked files of `READER_PLACES` for `as provisional`, `labeled provisional`, or `(provisional)`, whitespace and case ignored.
+- (review change) `test_a_printed_label_reads_as_home_gives_it` searches the same files for "pilot rating" in brackets, in small letters.
 - Criterion 2: read the three places in the built site and the skill.
 - Criterion 3: the diff removes no field from a sample answer or table, and `collection_check pages` passes.
 - Criterion 4: `test_report.py`: a rating line is the same for `established` true and false, holds no "provisional" in either `provisional` state, and ends with "[Pilot rating]".
