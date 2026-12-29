@@ -36,7 +36,7 @@ Two fixes can work:
 2. `keep_readable`: one `re.sub` with an alternation, tried in this order at each position:
    - an HTML comment: returned as is;
    - a whole `head`, `script`, `style`, `noscript`, `textarea` or `xmp` element: returned as is;
-   - a whole `<a ...>...</a>` element: wrapped when `html.unescape` of it matches the address pattern, else returned as is;
+   - a whole `<a ...>...</a>` element: wrapped when its unescaped `href` starts with `mailto:` or `html.unescape` of it matches the address pattern, else returned as is. Its tags allow `>` and `</a>` inside quoted attribute values;
    - any other tag, allowing `>` inside quoted attribute values: returned as is;
    - an address in text: wrapped.
    Address pattern: `[\w.%+-]+@[\w-]+(?:\.[\w-]+)+`. It is loose on purpose. A match that is not an address, such as `package@1.2.3`, gets a harmless comment, and the edge can rewrite those too.

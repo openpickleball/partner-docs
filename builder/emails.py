@@ -19,18 +19,41 @@ ON = "<!--/email_off-->"
 # Loose on purpose: an extra pair of comments around other text does no harm.
 ADDRESS = r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+"
 
+# The rest of a tag after its name. A quoted attribute value can hold ">" or "</a>".
+ATTRIBUTES = r"""(?:[^>"']|"[^"]*"|'[^']*')"""
+
 # The first alternative that matches at a position wins, so an address is
 # found as text only outside every tag and every element named here.
 PARTS = re.compile(
     rf"""
       <!--.*?-->
     | <(?P<raw>head|script|style|noscript|textarea|xmp)(?=[\s/>]).*?</(?P=raw)\s*>
-    | (?P<link><a(?=[\s>]).*?</a\s*>)
-    | </?[a-z](?:[^>"']|"[^"]*"|'[^']*')*+>
+    | (?P<link>
+        <a(?=[\s>]){ATTRIBUTES}*+>
+        (?:<!--.*?-->|<(?!/a[\s>])/?[a-z]{ATTRIBUTES}*+>|(?!</a[\s>]).)*+
+        </a\s*>
+      )
+    | </?[a-z]{ATTRIBUTES}*+>
     | (?P<address>(?<![\w.%+-]){ADDRESS})
     """,
     re.DOTALL | re.IGNORECASE | re.VERBOSE,
 )
+
+HREF = re.compile(
+    rf"""<a{ATTRIBUTES}*?\shref\s*=\s*(?P<value>"[^"]*"|'[^']*'|[^\s>"']+)""", re.IGNORECASE
+)
+
+
+def is_email_link(link: str) -> bool:
+    """Whether the link goes to a mailto: address, or holds an address anywhere."""
+    # Markdown writes the address in a link as character references.
+    if re.search(ADDRESS, html_text.unescape(link)):
+        return True
+    href = HREF.match(link)
+    if href is None:
+        return False
+    value = html_text.unescape(href["value"].strip("\"'"))
+    return value.strip().lower().startswith("mailto:")
 
 
 def keep_readable(html: str) -> str:
@@ -39,8 +62,7 @@ def keep_readable(html: str) -> str:
     def wrap(match: re.Match[str]) -> str:
         part = match.group()
         link = match["link"]
-        # Markdown writes the address in a link as character references.
-        if match["address"] or (link and re.search(ADDRESS, html_text.unescape(link))):
+        if match["address"] or (link and is_email_link(link)):
             return f"{OFF}{part}{ON}"
         return part
 
