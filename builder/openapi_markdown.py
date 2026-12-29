@@ -15,7 +15,20 @@ from typing import Any
 METHODS = ("get", "post", "put", "patch", "delete")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1", re.DOTALL)
 SAFE_NAME = re.compile(r"[A-Za-z0-9_.-]+")
+# The operations a partner uses, for /llms-full.txt: those that accept a
+# partner's token, and those under two tags that take a person's OPEN login.
+PARTNER_AUTH = "PartnerAuth"
+SETUP_TAGS = (
+    # Register an application, ask for production access, and rotate the secret.
+    "partner applications",
+    # Link a platform's player IDs. The OPEN app has no screen for these calls.
+    "platform player links",
+)
 HTML = str.maketrans({"<": "&lt;", ">": "&gt;", "&": "&amp;"})
+LICENSE_NOTE = (
+    "This reference is part of the OPEN API specification and is licensed under "
+    "[Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE)."
+)
 
 Schema = dict[str, Any]
 
@@ -131,8 +144,13 @@ def body_type(content: dict[str, Any]) -> str:
     return "; ".join(items)
 
 
+def security_of(operation: dict[str, Any], document: dict[str, Any]) -> list[dict[str, Any]]:
+    """The operation's security requirements, or the document's when it sets none."""
+    return operation.get("security", document.get("security")) or []
+
+
 def auth_of(operation: dict[str, Any], document: dict[str, Any]) -> str:
-    security = operation.get("security", document.get("security"))
+    security = security_of(operation, document)
     if not security:
         return "None"
     options = []
@@ -246,6 +264,32 @@ def render_auth(document: dict[str, Any]) -> list[str]:
     return lines
 
 
+def render_contents(document: dict[str, Any]) -> list[str]:
+    """The authentication, operations, and schemas of a document."""
+    lines = render_auth(document)
+
+    by_tag: dict[str, list[tuple[str, str, dict[str, Any]]]] = {}
+    for path, item in document.get("paths", {}).items():
+        for method in METHODS:
+            if method in item:
+                operation = item[method]
+                group = (operation.get("tags") or ["other"])[0]
+                by_tag.setdefault(group, []).append((path, method, operation))
+    for group in sorted(by_tag, key=str.lower):
+        lines += [f"## Operations: {escape(group)}", ""]
+        for path, method, operation in by_tag[group]:
+            lines += render_operation(path, method, operation, document)
+
+    schemas = document.get("components", {}).get("schemas", {})
+    if schemas:
+        lines += ["## Schemas", ""]
+        for name in sorted(schemas, key=str.lower):
+            if SAFE_NAME.fullmatch(name) is None:
+                raise ValueError(f"Unexpected schema name: {name!r}")
+            lines += render_schema(name, schemas[name])
+    return lines
+
+
 def render(document: dict[str, Any], tag: str) -> str:
     """The reference page for one release, as Markdown."""
     info = document.get("info", {})
@@ -267,31 +311,93 @@ def render(document: dict[str, Any], tag: str) -> str:
         "attestation before publishing this page. To check it yourself, see the "
         "[API reference overview](../index.md#check-a-document).",
         "",
-        "This reference is part of the OPEN API specification and is licensed under "
-        "[Apache-2.0](https://github.com/openpickleball/partner-docs/blob/main/LICENSE-APACHE).",
+        LICENSE_NOTE,
         "",
     ]
     if info.get("description"):
         lines += [escape(info["description"]), ""]
-    lines += render_auth(document)
+    lines += render_contents(document)
+    return "\n".join(lines).rstrip() + "\n"
 
-    by_tag: dict[str, list[tuple[str, str, dict[str, Any]]]] = {}
-    for path, item in document.get("paths", {}).items():
+
+def refs_in(node: object) -> set[str]:
+    """The names of the schemas that a part of the document refers to."""
+    if isinstance(node, list):
+        return set().union(*(refs_in(value) for value in node))
+    if not isinstance(node, dict):
+        return set()
+    names = set().union(*(refs_in(value) for value in node.values()))
+    if isinstance(node.get("$ref"), str):
+        names.add(ref_name(node["$ref"]))
+    return names
+
+
+def partner_document(document: dict[str, Any]) -> dict[str, Any]:
+    """The document with only the operations a partner uses, and what they reach.
+
+    It fails when a rule selects no operation, such as after a tag is
+    renamed, so that the build never drops operations without a word.
+    """
+    paths: dict[str, dict[str, Any]] = {}
+    schemes: set[str] = set()
+    matched: set[str] = set()
+    for path, item in document["paths"].items():
         for method in METHODS:
-            if method in item:
-                operation = item[method]
-                group = (operation.get("tags") or ["other"])[0]
-                by_tag.setdefault(group, []).append((path, method, operation))
-    for group in sorted(by_tag, key=str.lower):
-        lines += [f"## Operations: {escape(group)}", ""]
-        for path, method, operation in by_tag[group]:
-            lines += render_operation(path, method, operation, document)
+            if method not in item:
+                continue
+            operation = item[method]
+            names = {name for option in security_of(operation, document) for name in option}
+            first_tag = (operation.get("tags") or ["other"])[0]
+            rules = (names & {PARTNER_AUTH}) | ({first_tag} & set(SETUP_TAGS))
+            if rules:
+                paths.setdefault(path, {})[method] = operation
+                schemes |= names
+                matched |= rules
+    for rule in (PARTNER_AUTH, *SETUP_TAGS):
+        if rule not in matched:
+            raise ValueError(f"The API document has no operation for {rule!r}.")
 
-    schemas = document.get("components", {}).get("schemas", {})
-    if schemas:
-        lines += ["## Schemas", ""]
-        for name in sorted(schemas, key=str.lower):
-            if SAFE_NAME.fullmatch(name) is None:
-                raise ValueError(f"Unexpected schema name: {name!r}")
-            lines += render_schema(name, schemas[name])
+    components = document["components"]
+    schemas: dict[str, Schema] = {}
+    waiting = refs_in(paths)
+    while waiting:
+        name = waiting.pop()
+        schemas[name] = components["schemas"][name]
+        waiting |= refs_in(schemas[name]) - schemas.keys()
+    security_schemes = {name: components["securitySchemes"][name] for name in schemes}
+    return {
+        **document,
+        "paths": paths,
+        "components": {"schemas": schemas, "securitySchemes": security_schemes},
+    }
+
+
+def render_partner(document: dict[str, Any], tags: tuple[str, ...], api_url: str) -> str:
+    """The partner operations of the latest release, for /llms-full.txt.
+
+    document is the latest release's. tags are the listed releases, latest
+    first, and api_url is the published URL of the API reference.
+    """
+    tag = tags[0]
+    setup = " or ".join(f'"{name}"' for name in SETUP_TAGS)
+    lines = [
+        f"# API reference {tag}: partner operations",
+        "",
+        f"This section is from backend release [{tag}]"
+        f"(https://github.com/openpickleball/backend/releases/tag/{tag}). It holds only the "
+        f"operations that accept {code(PARTNER_AUTH)} or are tagged {setup}, and the schemas "
+        "they use. Every other operation is left out. The full reference of each listed "
+        "release has all of that release's operations:",
+        "",
+    ]
+    lines += [
+        f"- {name}: [full reference]({api_url}{name}/) and "
+        f"[openapi.json]({api_url}{name}/openapi.json)"
+        for name in tags
+    ]
+    lines += ["", LICENSE_NOTE, ""]
+    description = document.get("info", {}).get("description")
+    if description:
+        lines += [escape(description), ""]
+    lines += render_contents(partner_document(document))
     return "\n".join(lines).rstrip() + "\n"
