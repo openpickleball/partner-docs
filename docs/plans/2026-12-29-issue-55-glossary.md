@@ -8,7 +8,7 @@ Domain skills:
 
 - humanizer: invoke, on the new sentences, within the wording rules below.
 - frontend-design, impeccable, a11y-debugging: not applicable, because the page uses the site's theme and adds no new markup. The live drive checks the page at phone width.
-- Django, Celery, allauth, FastAPI, React, Expo, email, and Claude API skills: not applicable, because only Markdown and one Python test file change.
+- Django, Celery, allauth, FastAPI, React, Expo, email, and Claude API skills: not applicable, because only Markdown, the navigation, and two Python test files change.
 
 ## Acceptance criteria
 
@@ -37,6 +37,7 @@ Domain skills:
 - `pages/index.md`, `pages/start-here.md`, `pages/getting-approved.md`, `pages/match-results-csv.md`, `pages/submitted-matches.md`, `pages/guides/integration.md`
 - `mkdocs.yml` (navigation)
 - `tests/test_pages.py`
+- `tests/test_build.py` (two Home tests, see "Tests")
 - `CONTRIBUTING.md` (one short section)
 
 Not `CLAUDE.md`: its list of pages is the owner's to change, and the run's report proposes the wording.
@@ -58,6 +59,7 @@ Not `CLAUDE.md`: its list of pages is the owner's to change, and the run's repor
 
 - `test_the_glossary_is_in_alphabetical_order`: the `## ` headings of `pages/glossary.md`, compared with `str.casefold`, are sorted and not empty.
 - `test_a_plain_page_names_the_trial_period_once`: for each of `pages/getting-approved.md`, `pages/match-results-csv.md`, and `pages/submitted-matches.md`, remove link targets (`\]\([^)]*\)`), then the word `trial` (any case) appears exactly once, in "trial period".
+- Found by the gate: `test_the_home_page_compares_every_option` and `test_the_home_page_links_every_resource` in `tests/test_build.py` read the HTML of Home, where the options table and the resource list now hold glossary links. The first now compares the text of each option's name, and the second leaves out links to glossary entries. What they check stays the same: the options, and the resources, in order.
 
 ### Edits
 

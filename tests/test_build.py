@@ -247,7 +247,8 @@ def test_the_home_page_compares_every_option(tmp_path: Path) -> None:
     section = home_section(site, "compare-the-options", "the-pilot")
     rows = re.findall(r"<tr>\s*<td>(.*?)</td>", section, flags=re.S)
     names = [re.match(r"<strong>(.*?)</strong>", row) for row in rows]
-    assert [name and name.group(1) for name in names] == OPTIONS
+    # A name may link a glossary entry, so compare its text.
+    assert [name and re.sub(r"<[^>]+>", "", name.group(1)) for name in names] == OPTIONS
 
 
 RESOURCE_GUIDES = [
@@ -273,6 +274,8 @@ def test_the_home_page_links_every_resource(tmp_path: Path, publish: bool) -> No
     assert section.count("<ul>") == 1
     items = section[section.index("<ul>") : section.index("</ul>")]
     links = re.findall(r'<a\b[^>]*href="([^"]+)"', items)
+    # A link that explains a word is not a resource.
+    links = [link for link in links if not link.startswith("glossary/#")]
     assert links == (RESOURCE_GUIDES if publish else []) + RESOURCES
     template = re.search(r'<a\b[^>]*href="match-results-template\.csv"[^>]*>', items)
     assert template is not None
