@@ -544,3 +544,4 @@ Then you can delete the `open-quick-start` folder.
 - [Partner sandbox](sandbox.md): limits you can lower, a check of your integration, and reset.
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): the partner requests, ready to run against the sandbox.
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches and reads ratings.
+- [Agent skills](agent-skill.md): each step of this page as a skill for an AI coding assistant.

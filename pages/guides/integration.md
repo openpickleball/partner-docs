@@ -403,7 +403,7 @@ It answers 200. The token then gets 401 [`unauthorized`](../error-codes.md#401-u
 
 Steps 9 to 12 are for production. They need an OPEN account, and an OPEN moderator approves each application by hand.
 
-The OPEN app has no screen for registration. You register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints (documented at `/_allauth/openapi.html` on the API host) and send the session token they return in the `X-Session-Token` header.
+The OPEN app has no screen for registration. You register through the API while signed in to your OPEN account: sign in through OPEN's account endpoints ([documented as JSON](https://api.openpb.org/_allauth/openapi.json)) and send the session token they return in the `X-Session-Token` header. If a request gets 403 `agreements_required`, read `GET /api/v1/accounts/me/agreements` and the documents it lists as `pending`. If you accept them, send `{"accepted_terms": true, "accepted_privacy": true}` to `POST /api/v1/accounts/me/agreements`, then send the first request again.
 
 `POST /api/v1/me/partner-applications`, from an account whose login address is verified:
 
@@ -603,4 +603,4 @@ Treat an event as a hint, not as your only source. Events can be lost if your se
 - [Request collection](https://github.com/openpickleball/partner-docs/tree/main/collection): steps 2 to 8 as ready-made requests.
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a Python program that submits a league's matches to the sandbox and reads ratings, following the rules of this guide.
 - [Client libraries](client-libraries.md): a Python and a TypeScript client that handle tokens, waiting, and errors for you.
-- [Agent skill](agent-skill.md): this guide's path and rules as a skill for an AI coding assistant.
+- [Agent skills](agent-skill.md): this guide's path and rules as skills for an AI coding assistant, one for each job.

@@ -19,7 +19,7 @@ The site is then in `site/`. Preview it with `python -m http.server -d site`. Se
 
 - [`collection/`](collection/): the partner API requests as a Bruno collection, for the local sandbox.
 - [`examples/league-python/`](examples/league-python/): a small Python program for a made-up league that submits matches to the local sandbox and reads ratings, following the integration guide's rules.
-- [`skills/open-match-submission/`](skills/open-match-submission/): an agent skill that teaches an AI coding assistant the integration guide's path and rules for match submission.
+- [`skills/`](skills/): agent skills that teach an AI coding assistant the guides' steps and rules: [match submission](skills/open-match-submission/), [ratings and rating cards](skills/open-ratings-and-cards/), and [account linking and webhooks](skills/open-linking-and-webhooks/).
 
 ## Security
 
@@ -27,4 +27,4 @@ Please report security problems privately, as the [security policy](https://gith
 
 ## License
 
-The site's text is licensed under CC BY 4.0, in `LICENSE`. The build code, workflows, and configuration, the published OpenAPI reference, the submission format page (`pages/submission-format.md`), the match results CSV page and template (`pages/match-results-csv.md` and `pages/match-results-template.csv`), and the error codes page (`pages/error-codes.md`), all API specifications published outside the guide gate, the request collection (`collection/`), the example league integration (`examples/`), and the agent skill (`skills/`) are licensed under Apache-2.0, in `LICENSE-APACHE`. [CONTRIBUTING.md](CONTRIBUTING.md#licenses) lists which files are which. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).
+The site's text is licensed under CC BY 4.0, in `LICENSE`. The build code, workflows, and configuration, the published OpenAPI reference, the submission format page (`pages/submission-format.md`), the match results CSV page and template (`pages/match-results-csv.md` and `pages/match-results-template.csv`), and the error codes page (`pages/error-codes.md`), all API specifications published outside the guide gate, the request collection (`collection/`), the example league integration (`examples/`), and the agent skills (`skills/`) are licensed under Apache-2.0, in `LICENSE-APACHE`. [CONTRIBUTING.md](CONTRIBUTING.md#licenses) lists which files are which. See [how OPEN is licensed](https://github.com/openpickleball/.github/blob/main/LICENSING.md).

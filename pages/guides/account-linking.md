@@ -275,5 +275,6 @@ Treat a 401 that a refresh cannot fix as an unlinked player. Offer Log in with O
 
 - [Integration guide](integration.md): client credentials, matches, rating reads, and production access.
 - [Error codes](../error-codes.md): every error, with whether to retry.
+- [Agent skills](agent-skill.md): this guide as a skill for an AI coding assistant.
 - [API reference](../api/index.md): `GET /api/v1/me`, `GET /api/v1/me/eligibility`, and `PUT /api/v1/me/platform-link`, under "log in with open".
 - [Example league integration](https://github.com/openpickleball/partner-docs/tree/main/examples/league-python): a league program that names its players by platform player ID. It uses the client credentials grant only, but each ID it sends resolves through a player's own link from this guide just as through an Organizer's.
