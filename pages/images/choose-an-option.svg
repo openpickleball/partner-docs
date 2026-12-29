@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 899" width="360" height="899">
+  <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+  <title>Choose an option</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2430; text-anchor: middle; }
+    .title { font-weight: 700; }
+    .name { font-weight: 600; }
+    .note { font-size: 13px; fill: #4a5162; }
+    .who { font-size: 13px; font-weight: 600; fill: #2a56b5; }
+    .page { fill: #ffffff; stroke: #757d8f; }
+    .group { fill: none; stroke: #757d8f; }
+    .box { fill: #ffffff; stroke: #757d8f; stroke-width: 1.25; }
+    .case { fill: #f0f2f6; stroke: #757d8f; }
+    .result { fill: #e9effc; stroke: #2a56b5; stroke-width: 2; }
+    .stop { fill: #ffffff; stroke: #757d8f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #5c6475; stroke-width: 1.5; }
+    .back { stroke-dasharray: 5 4; }
+    .life { fill: none; stroke: #757d8f; }
+    .head { fill: #5c6475; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eaf0; }
+      .note { fill: #bcc2cf; }
+      .who { fill: #9dbbff; }
+      .page { fill: #1e2129; stroke: #8a92a4; }
+      .group { stroke: #8a92a4; }
+      .box { fill: #1e2129; stroke: #8a92a4; }
+      .case { fill: #2b303c; stroke: #8a92a4; }
+      .result { fill: #25314d; stroke: #9dbbff; }
+      .stop { fill: #1e2129; stroke: #8a92a4; }
+      .line { stroke: #a9b0c0; }
+      .life { stroke: #8a92a4; }
+      .head { fill: #a9b0c0; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="page" x="0.5" y="0.5" width="359" height="898" rx="10"/>
+
+  <rect class="box" x="16" y="16" width="328" height="39" rx="6"/>
+  <text class="title" x="180" y="40">What do you want to do?</text>
+  <path class="line" d="M30 55 V101 H48" marker-end="url(#arrow)"/>
+  <path class="line" d="M30 101 V506 H48" marker-end="url(#arrow)"/>
+
+  <rect class="group" x="48" y="79" width="296" height="385" rx="8"/>
+  <text class="title" x="196" y="106">Send match results to OPEN</text>
+
+  <rect class="case" x="62" y="121" width="268" height="58" rx="14"/>
+  <text x="196" y="145"><tspan x="196">You run a club or a league,</tspan><tspan x="196" y="164">with results in a spreadsheet</tspan></text>
+  <path class="line" d="M196 179 V203" marker-end="url(#arrow)"/>
+  <rect class="result" x="62" y="203" width="268" height="58" rx="6"/>
+  <text class="name" x="196" y="227">Upload a CSV file</text>
+  <text class="note" x="196" y="246">No developer needed</text>
+
+  <rect class="case" x="62" y="289" width="268" height="58" rx="14"/>
+  <text x="196" y="313"><tspan x="196">Your software already</tspan><tspan x="196" y="332">holds the results</tspan></text>
+  <path class="line" d="M196 347 V371" marker-end="url(#arrow)"/>
+  <rect class="result" x="62" y="371" width="268" height="77" rx="6"/>
+  <text class="name" x="196" y="395"><tspan x="196">Send matches</tspan><tspan x="196" y="414">from your software</tspan></text>
+  <text class="note" x="196" y="433">A developer. The most work.</text>
+
+  <rect class="group" x="48" y="484" width="296" height="366" rx="8"/>
+  <text class="title" x="196" y="511">Show ratings</text>
+
+  <rect class="case" x="62" y="526" width="268" height="58" rx="14"/>
+  <text x="196" y="550"><tspan x="196">Players have a profile</tspan><tspan x="196" y="569">in your app or website</tspan></text>
+  <path class="line" d="M196 584 V608" marker-end="url(#arrow)"/>
+  <rect class="result" x="62" y="608" width="268" height="58" rx="6"/>
+  <text class="name" x="196" y="632">Show a rating card</text>
+  <text class="note" x="196" y="651">A web developer</text>
+
+  <rect class="case" x="62" y="694" width="268" height="58" rx="14"/>
+  <text x="196" y="718"><tspan x="196">You want the numbers</tspan><tspan x="196" y="737">inside your own screens</tspan></text>
+  <path class="line" d="M196 752 V776" marker-end="url(#arrow)"/>
+  <rect class="result" x="62" y="776" width="268" height="58" rx="6"/>
+  <text class="name" x="196" y="800">Read ratings</text>
+  <text class="note" x="196" y="819">A developer</text>
+
+  <text x="180" y="879">You can use more than one.</text>
+</svg>

@@ -80,7 +80,7 @@ Then the result, drawn differently: "Once OPEN has verified it, you can upload r
 - `confirmed` leads to "It counts, unless it is held", then "OPEN updates the players' ratings".
 - Below, a separate step, "Later, a match can change", with two lines: "Disputed, held, or voided: it stops counting." and "Corrected: a new match takes its place." Both lead to "OPEN calculates the ratings again". It does not say that the new match counts at once, and the text beside it links who may correct a match, because a newly verified Organizer cannot.
 
-**4. `sandbox-to-production.svg`.** The numbers are the page's step numbers. Three bands, each with a label:
+**4. `sandbox-to-production.svg`.** The numbers are the page's step numbers. Four bands, each with a label:
 
 - "On your own machine": 1 "Build against the sandbox", "No approval or account needed"
 - "With your OPEN account": 2 "Create an account and verify its email address", 3 "Turn on two-factor authentication", 4 "Register your application", 5 "Ask for production access"
@@ -156,7 +156,7 @@ Not done: no diagram library, which would add a script. No second file for each 
 
 ## Proof
 
-- `tests/test_drawings.py`, for every `.svg` under `pages/`: it parses, uses only the elements listed, and has no `href`, no event attribute, no `@import`, no `@font-face`, and no `url(` other than `url(#...)` (criterion 3); the `viewBox` is 360 wide, every font size is 13 or more, and a dark mode block is there (4); exactly one page shows it, with alt text, and with a width and height in its ratio (1, 5); its text holds none of the words in criterion 6.
+- `tests/test_drawings.py`, for every `.svg` under `pages/`: it parses, uses only the elements listed, and has no `href`, no event attribute, no `@import`, no `@font-face`, and no `url(` other than `url(#...)` (criterion 3); the `viewBox` is 360 wide, every font size is 13 or more, and a dark mode block is there (4); exactly one page shows it, with alt text, and with a width and height in its ratio (1, 5); its text holds none of the words in criterion 6; the five share one `<style>`.
 - `tests/test_build.py`: each drawing that a built page shows is in `site/`, at the address the page gives (1), and `llms-full.txt` has no `<svg` (8). The existing size test covers the rest of 8.
 - Live drive: serve `site/` and look at each drawing at 390 and 1280 pixels, in light and dark mode with the site's own switch, and with the system setting opposite to the switch. A script checks that each line of text fits its box with 10 percent free and overlaps no other text, and that the page has no sideways scrolling. The network log shows no request to another host. Report the size of `llms-full.txt` against 469,408 before.
 - Each box and arrow against its page: a finder and the verifier.

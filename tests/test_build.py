@@ -36,6 +36,22 @@ def test_build_publishes_the_listed_releases_and_follows_the_switch() -> None:
     assert (site / "guides").exists() is cfg.publish_guides
     assert "https://partner.openpb.org/api/" in (site / "llms.txt").read_text()
 
+    # Each drawing a page shows is at the address the page gives, and an
+    # assistant reads its alt text and never its markup.
+    shown = {
+        page.parent / source
+        for page in site.rglob("*.html")
+        for source in re.findall(r'<img[^>]* src="([^":]+\.svg)"', page.read_text())
+    }
+    drawings = [
+        path.relative_to(ROOT / "pages")
+        for path in (ROOT / "pages").rglob("*.svg")
+        if cfg.publish_guides or "guides" not in path.relative_to(ROOT / "pages").parts
+    ]
+    assert {path.resolve() for path in shown} == {site / path for path in drawings}
+    assert all((site / path).exists() for path in drawings)
+    assert "<svg" not in (site / "llms-full.txt").read_text()
+
 
 # Keeps the file small enough for an assistant to read. Raising it is a reviewed
 # edit. Look first for text that a partner does not need.

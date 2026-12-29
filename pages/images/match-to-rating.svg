@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 940" width="360" height="940">
+  <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+  <title>How a match becomes a rating</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2430; text-anchor: middle; }
+    .title { font-weight: 700; }
+    .name { font-weight: 600; }
+    .note { font-size: 13px; fill: #4a5162; }
+    .who { font-size: 13px; font-weight: 600; fill: #2a56b5; }
+    .page { fill: #ffffff; stroke: #757d8f; }
+    .group { fill: none; stroke: #757d8f; }
+    .box { fill: #ffffff; stroke: #757d8f; stroke-width: 1.25; }
+    .case { fill: #f0f2f6; stroke: #757d8f; }
+    .result { fill: #e9effc; stroke: #2a56b5; stroke-width: 2; }
+    .stop { fill: #ffffff; stroke: #757d8f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #5c6475; stroke-width: 1.5; }
+    .back { stroke-dasharray: 5 4; }
+    .life { fill: none; stroke: #757d8f; }
+    .head { fill: #5c6475; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eaf0; }
+      .note { fill: #bcc2cf; }
+      .who { fill: #9dbbff; }
+      .page { fill: #1e2129; stroke: #8a92a4; }
+      .group { stroke: #8a92a4; }
+      .box { fill: #1e2129; stroke: #8a92a4; }
+      .case { fill: #2b303c; stroke: #8a92a4; }
+      .result { fill: #25314d; stroke: #9dbbff; }
+      .stop { fill: #1e2129; stroke: #8a92a4; }
+      .line { stroke: #a9b0c0; }
+      .life { stroke: #8a92a4; }
+      .head { fill: #a9b0c0; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="page" x="0.5" y="0.5" width="359" height="939" rx="10"/>
+
+  <text class="title" x="180" y="37">A match for an Organizer's Event</text>
+
+  <rect class="box" x="90" y="54" width="180" height="39" rx="6"/>
+  <text class="name" x="180" y="78">You send a match</text>
+  <path class="line" d="M180 93 V117" marker-end="url(#arrow)"/>
+  <rect class="box" x="90" y="117" width="180" height="39" rx="6"/>
+  <text class="name" x="180" y="141">OPEN records it</text>
+  <path class="line" d="M180 156 V176 H94 V196" marker-end="url(#arrow)"/>
+  <path class="line" d="M180 176 H266 V196" marker-end="url(#arrow)"/>
+
+  <rect class="case" x="16" y="196" width="156" height="58" rx="14"/>
+  <text x="94" y="220"><tspan x="94">Established</tspan><tspan x="94" y="239">Organizer</tspan></text>
+  <rect class="case" x="188" y="196" width="156" height="58" rx="14"/>
+  <text x="266" y="220"><tspan x="266">Newly verified</tspan><tspan x="266" y="239">Organizer</tspan></text>
+  <path class="line" d="M32 254 V480" marker-end="url(#arrow)"/>
+  <path class="line" d="M266 254 V278" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="48" y="278" width="296" height="58" rx="6"/>
+  <text class="name" x="196" y="302">pending</text>
+  <text class="note" x="196" y="321">Waits for the players</text>
+  <path class="line" d="M119 336 V360" marker-end="url(#arrow)"/>
+  <path class="line" d="M274 336 V360" marker-end="url(#arrow)"/>
+
+  <rect class="case" x="48" y="360" width="142" height="96" rx="14"/>
+  <text class="note" x="119" y="384"><tspan x="119">A player on each</tspan><tspan x="119" y="403">team confirms it,</tspan><tspan x="119" y="422">or a moderator</tspan><tspan x="119" y="441">releases it</tspan></text>
+  <rect class="case" x="204" y="360" width="140" height="96" rx="14"/>
+  <text class="note" x="274" y="403"><tspan x="274">Nobody confirms</tspan><tspan x="274" y="422">it within 30 days</tspan></text>
+  <path class="line" d="M119 456 V480" marker-end="url(#arrow)"/>
+  <path class="line" d="M274 456 V480" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="16" y="480" width="174" height="58" rx="6"/>
+  <text class="name" x="103" y="514">confirmed</text>
+  <rect class="stop" x="204" y="480" width="140" height="58" rx="6"/>
+  <text class="name" x="274" y="504">voided</text>
+  <text class="note" x="274" y="523">Does not count</text>
+  <path class="line" d="M103 538 V562" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="16" y="562" width="174" height="58" rx="6"/>
+  <text x="103" y="586"><tspan x="103">It counts,</tspan><tspan x="103" y="605">unless it is held</tspan></text>
+  <path class="line" d="M103 620 V644" marker-end="url(#arrow)"/>
+  <rect class="result" x="16" y="644" width="174" height="58" rx="6"/>
+  <text x="103" y="668"><tspan x="103">OPEN updates the</tspan><tspan x="103" y="687">players' ratings</tspan></text>
+
+  <line class="life" x1="16" y1="726" x2="344" y2="726"/>
+  <text class="title" x="180" y="754">Later, a match can change</text>
+  <rect class="case" x="16" y="771" width="156" height="77" rx="14"/>
+  <text x="94" y="795"><tspan x="94">Disputed, held,</tspan><tspan x="94" y="814">or voided:</tspan><tspan x="94" y="833">it stops counting.</tspan></text>
+  <rect class="case" x="188" y="771" width="156" height="77" rx="14"/>
+  <text x="266" y="795"><tspan x="266">Corrected:</tspan><tspan x="266" y="814">a new match</tspan><tspan x="266" y="833">takes its place.</tspan></text>
+  <path class="line" d="M266 848 V866 H180"/>
+  <path class="line" d="M94 848 V866 H180 V885" marker-end="url(#arrow)"/>
+  <rect class="result" x="40" y="885" width="280" height="39" rx="6"/>
+  <text x="180" y="909">OPEN calculates the ratings again</text>
+</svg>

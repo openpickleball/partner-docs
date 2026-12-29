@@ -25,6 +25,10 @@ The [submission format](submission-format.md) has the exact rules for each reque
 
 Voided is final. A voided match never comes back.
 
+The drawing shows the usual path of a match for an Organizer's Event. An established Organizer's match is confirmed when OPEN records it. A newly verified Organizer's match waits for the players first. [Who confirms a match](#who-confirms-a-match) and [What happens to ratings](#what-happens-to-ratings) say the rest in words, and [Corrections and voids](#corrections-and-voids) says what you may change later.
+
+![How a match becomes a rating. OPEN records the match. It is confirmed at once, or it waits as pending until players confirm it or a moderator releases it. A confirmed match counts, unless it is held, and OPEN updates the ratings.](images/match-to-rating.svg){ width="440" height="1149" }
+
 ## Who confirms a match
 
 - **A match for a verified Organizer's Event** is confirmed when OPEN records it. The Organizer stands behind the result.

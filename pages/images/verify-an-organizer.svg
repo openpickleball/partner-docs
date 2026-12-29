@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 513" width="360" height="513">
+  <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+  <title>How an organizer gets verified</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2430; text-anchor: middle; }
+    .title { font-weight: 700; }
+    .name { font-weight: 600; }
+    .note { font-size: 13px; fill: #4a5162; }
+    .who { font-size: 13px; font-weight: 600; fill: #2a56b5; }
+    .page { fill: #ffffff; stroke: #757d8f; }
+    .group { fill: none; stroke: #757d8f; }
+    .box { fill: #ffffff; stroke: #757d8f; stroke-width: 1.25; }
+    .case { fill: #f0f2f6; stroke: #757d8f; }
+    .result { fill: #e9effc; stroke: #2a56b5; stroke-width: 2; }
+    .stop { fill: #ffffff; stroke: #757d8f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #5c6475; stroke-width: 1.5; }
+    .back { stroke-dasharray: 5 4; }
+    .life { fill: none; stroke: #757d8f; }
+    .head { fill: #5c6475; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eaf0; }
+      .note { fill: #bcc2cf; }
+      .who { fill: #9dbbff; }
+      .page { fill: #1e2129; stroke: #8a92a4; }
+      .group { stroke: #8a92a4; }
+      .box { fill: #1e2129; stroke: #8a92a4; }
+      .case { fill: #2b303c; stroke: #8a92a4; }
+      .result { fill: #25314d; stroke: #9dbbff; }
+      .stop { fill: #1e2129; stroke: #8a92a4; }
+      .line { stroke: #a9b0c0; }
+      .life { stroke: #8a92a4; }
+      .head { fill: #a9b0c0; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="page" x="0.5" y="0.5" width="359" height="512" rx="10"/>
+
+  <rect class="box" x="16" y="16" width="328" height="96" rx="6"/>
+  <text class="who" x="180" y="40">You</text>
+  <text class="name" x="180" y="59">Create your organizer</text>
+  <text class="note" x="180" y="78"><tspan x="180">The league, club, or group</tspan><tspan x="180" y="97">that runs the events</tspan></text>
+  <path class="line" d="M180 112 V136" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="16" y="136" width="328" height="96" rx="6"/>
+  <text class="who" x="180" y="160">A club on OPEN</text>
+  <text class="name" x="180" y="179">Allows your organizer</text>
+  <text class="note" x="180" y="198"><tspan x="180">If you run the club too,</tspan><tspan x="180" y="217">you do this yourself</tspan></text>
+  <path class="line" d="M180 232 V256" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="16" y="256" width="328" height="58" rx="6"/>
+  <text class="who" x="180" y="280">You</text>
+  <text class="name" x="180" y="299">Ask OPEN to verify your organizer</text>
+  <path class="line" d="M180 314 V338" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="16" y="338" width="328" height="58" rx="6"/>
+  <text class="who" x="180" y="362">OPEN</text>
+  <text class="name" x="180" y="381">A moderator reviews your request</text>
+  <path class="line" d="M180 396 V420" marker-end="url(#arrow)"/>
+
+  <rect class="result" x="16" y="420" width="328" height="77" rx="6"/>
+  <text x="180" y="444"><tspan x="180">Once OPEN has verified it,</tspan><tspan x="180" y="463">you can upload results</tspan><tspan x="180" y="482">when the pilot opens</tspan></text>
+</svg>

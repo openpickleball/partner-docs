@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 1042" width="360" height="1042">
+  <!-- SPDX-License-Identifier: CC-BY-4.0 -->
+  <title>From sandbox to production</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2430; text-anchor: middle; }
+    .title { font-weight: 700; }
+    .name { font-weight: 600; }
+    .note { font-size: 13px; fill: #4a5162; }
+    .who { font-size: 13px; font-weight: 600; fill: #2a56b5; }
+    .page { fill: #ffffff; stroke: #757d8f; }
+    .group { fill: none; stroke: #757d8f; }
+    .box { fill: #ffffff; stroke: #757d8f; stroke-width: 1.25; }
+    .case { fill: #f0f2f6; stroke: #757d8f; }
+    .result { fill: #e9effc; stroke: #2a56b5; stroke-width: 2; }
+    .stop { fill: #ffffff; stroke: #757d8f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #5c6475; stroke-width: 1.5; }
+    .back { stroke-dasharray: 5 4; }
+    .life { fill: none; stroke: #757d8f; }
+    .head { fill: #5c6475; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e8eaf0; }
+      .note { fill: #bcc2cf; }
+      .who { fill: #9dbbff; }
+      .page { fill: #1e2129; stroke: #8a92a4; }
+      .group { stroke: #8a92a4; }
+      .box { fill: #1e2129; stroke: #8a92a4; }
+      .case { fill: #2b303c; stroke: #8a92a4; }
+      .result { fill: #25314d; stroke: #9dbbff; }
+      .stop { fill: #1e2129; stroke: #8a92a4; }
+      .line { stroke: #a9b0c0; }
+      .life { stroke: #8a92a4; }
+      .head { fill: #a9b0c0; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0 0 L8 4 L0 8 Z"/>
+    </marker>
+  </defs>
+  <rect class="page" x="0.5" y="0.5" width="359" height="1041" rx="10"/>
+
+  <rect class="group" x="16" y="16" width="300" height="110" rx="8"/>
+  <text class="title" x="166" y="40">On your own machine</text>
+  <rect class="box" x="28" y="54" width="276" height="58" rx="6"/>
+  <text class="name" x="166" y="78">1. Build against the sandbox</text>
+  <text class="note" x="166" y="97">No approval or account needed</text>
+  <path class="line" d="M166 126 V150" marker-end="url(#arrow)"/>
+
+  <rect class="group" x="16" y="150" width="300" height="318" rx="8"/>
+  <text class="title" x="166" y="174">With your OPEN account</text>
+  <rect class="box" x="28" y="188" width="276" height="58" rx="6"/>
+  <text class="name" x="166" y="212"><tspan x="166">2. Create an account and</tspan><tspan x="166" y="231">verify its email address</tspan></text>
+  <path class="line" d="M166 246 V270" marker-end="url(#arrow)"/>
+  <rect class="box" x="28" y="270" width="276" height="58" rx="6"/>
+  <text class="name" x="166" y="294"><tspan x="166">3. Turn on two-factor</tspan><tspan x="166" y="313">authentication</tspan></text>
+  <path class="line" d="M166 328 V352" marker-end="url(#arrow)"/>
+  <rect class="box" x="28" y="352" width="276" height="39" rx="6"/>
+  <text class="name" x="166" y="376">4. Register your application</text>
+  <path class="line" d="M166 391 V415" marker-end="url(#arrow)"/>
+  <rect class="box" x="28" y="415" width="276" height="39" rx="6"/>
+  <text class="name" x="166" y="439">5. Ask for production access</text>
+  <path class="line" d="M166 468 V492" marker-end="url(#arrow)"/>
+
+  <rect class="group" x="16" y="492" width="300" height="299" rx="8"/>
+  <text class="title" x="166" y="516">OPEN reviews</text>
+  <rect class="box" x="28" y="530" width="276" height="96" rx="6"/>
+  <text class="name" x="166" y="554"><tspan x="166">6. Moderators</tspan><tspan x="166" y="573">review your request</tspan></text>
+  <text class="note" x="166" y="592"><tspan x="166">One if a verified Organizer owns the</tspan><tspan x="166" y="611">application, two for a platform</tspan></text>
+  <path class="line" d="M166 626 V644 H94 V662" marker-end="url(#arrow)"/>
+  <path class="line" d="M166 644 H238 V662" marker-end="url(#arrow)"/>
+  <rect class="box" x="28" y="662" width="132" height="115" rx="6"/>
+  <text class="name" x="94" y="686">Approved:</text>
+  <text class="note" x="94" y="705"><tspan x="94">OPEN emails</tspan><tspan x="94" y="724">you, and your</tspan><tspan x="94" y="743">application can</tspan><tspan x="94" y="762">get tokens</tspan></text>
+  <rect class="stop" x="172" y="662" width="132" height="115" rx="6"/>
+  <text class="name" x="238" y="705">Not approved:</text>
+  <text class="note" x="238" y="724"><tspan x="238">fix the problem</tspan><tspan x="238" y="743">and ask again</tspan></text>
+  <path class="line" d="M304 719 H334 V434 H304" marker-end="url(#arrow)"/>
+  <path class="line" d="M94 777 V815" marker-end="url(#arrow)"/>
+
+  <rect class="group" x="16" y="815" width="300" height="211" rx="8"/>
+  <text class="title" x="166" y="839">In production</text>
+  <rect class="box" x="28" y="853" width="276" height="77" rx="6"/>
+  <text class="name" x="166" y="877"><tspan x="166">7. If you submit matches, each</tspan><tspan x="166" y="896">Organizer's admin grants your</tspan><tspan x="166" y="915">application access</tspan></text>
+  <path class="line" d="M166 930 V954" marker-end="url(#arrow)"/>
+  <rect class="result" x="28" y="954" width="276" height="58" rx="6"/>
+  <text x="166" y="978"><tspan x="166">Send match results</tspan><tspan x="166" y="997">once the pilot is open</tspan></text>
+</svg>
