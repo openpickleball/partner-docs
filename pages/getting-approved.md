@@ -8,7 +8,7 @@ OPEN's moderators approve every application by hand before it can use the produc
 
 This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an Organizer that OPEN has verified.
 
-If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Report a security problem to `security@openpb.org` only, as [Security and data handling](security.md#report-a-vulnerability) says.
+If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Do not send a security problem there: [report it privately](security.md#report-a-vulnerability) instead.
 
 Build and test first. You do not need approval, or an OPEN account, to run the sandbox on your own machine.
 

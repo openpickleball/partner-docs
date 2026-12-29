@@ -1,8 +1,8 @@
 # Plan: Give partners a contact without GitHub, and an approval estimate (issue #52)
 
-Risk tier: Medium. Copy on four pages and no code, but one raise from Low: it replaces a published statement about reviews with an estimate and publishes a new contact address, and no unit test can show that such text is true and clear. It touches no authentication code, so High is not forced.
+Risk tier: Medium. Copy on four pages (three when approved; review change) and no code, but one raise from Low: it replaces a published statement about reviews with an estimate and publishes a new contact address, and no unit test can show that such text is true and clear. It touches no authentication code, so High is not forced.
 
-Approval: approved as written on 2026-12-29 by the orchestrator of the backlog run, under the delegation the owner gave it for Medium plans.
+Approval: the plan at eb7676e was approved as written on 2026-12-29 by the orchestrator of the backlog run, under the delegation the owner gave it for Medium plans. The review changes marked below came after that approval.
 
 Domain skills: humanizer, not applicable, because the wording is a few plain sentences set below and in the issue. Django, React, Expo, API, payments, email sending, authentication, and design skills are not applicable: only Markdown prose changes.
 
@@ -20,7 +20,7 @@ Domain skills: humanizer, not applicable, because the wording is a few plain sen
 - `pages/support.md`
 - `pages/getting-approved.md`
 - `pages/guides/account-linking.md`
-- `pages/submission-format.md` ("Approval to submit directly" only)
+- `pages/submission-format.md` ("Approval to submit directly" only; review change)
 
 ## Order of work
 
@@ -31,25 +31,24 @@ Write each address in backticks, as the site already does. Do not work around Cl
    - Replace "Discussions and issues are public. Never post:" with "Discussions and issues are public, and email is not a safe place for a secret. Never post or email:". The list stays as it is.
    - Replace "If you posted a client secret by mistake, deleting the post is not enough:" with "If you posted or emailed a client secret by mistake, deleting the message is not enough:". The link stays.
 2. `pages/getting-approved.md`
-   - New paragraph after the first one: "This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an Organizer that OPEN has verified."
-   - New paragraph after that: "If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Report a security problem to `security@openpb.org` only, as [Security and data handling](security.md#report-a-vulnerability) says."
+   - New paragraph after the first one: "This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an Organizer that OPEN has verified." (Review change: "partner" and the words after "application".)
+   - New paragraph after that: "If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Do not send a security problem there: [report it privately](security.md#report-a-vulnerability) instead." (Review change: the last sentence.)
    - Under "Who approves", the last paragraph becomes: "The reviewers are volunteers. During the pilot we expect to review a request within a few days. That is an estimate, not a promise."
-   - Under "Approvals you ask for separately", after the two list items on where to ask: "If you have no GitHub account, email `info@openpb.org` for either one, with the same details." The sentence before the list already says never to post the client secret: make it "never post or email".
+   - Under "Approvals you ask for separately", after the two list items on where to ask: "If you have no GitHub account, email `info@openpb.org` for either one, with the same details." (Review change: "with the same details".) The sentence before the list already says never to post the client secret: make it "never post or email".
    - Under "After the decision", "Not approved": "Ask about the reason in GitHub Discussions, or email `info@openpb.org`."
 3. `pages/guides/account-linking.md`, "Before you start", item 4: the last sentence becomes "Until there is, [ask as Getting approved says](../getting-approved.md#approvals-you-ask-for-separately)."
-
-4. `pages/submission-format.md`, "Approval to submit directly", the "To ask for it" paragraph only:
+4. (Review change: all of this step.) `pages/submission-format.md`, "Approval to submit directly", the "To ask for it" paragraph only:
    - After the link to the partner docs repository, add ", or email `info@openpb.org` if you have no GitHub account".
    - The last sentence becomes: "The issue is public, and email is not a safe place for a secret: never put a client secret or any player's data in either."
 
-Commit the first three together, with sign-off. Step 4, and the wording in step 2 about a verified Organizer, security reports, and "the same details", come in a second commit. Reason: review found that the first wording was incomplete and that the submission format page disagreed with it.
+Commit the first three together, with sign-off. The changes marked "review change" come in later commits. Reason: review found that the first wording was incomplete and that the submission format page disagreed with it. It then found that naming only the security address was narrower than the security page, which also offers GitHub's private form.
 
 ## Risks
 
 - **The address must work.** `openpb.org` has mail routing (MX records), but whether `info@openpb.org` reaches someone cannot be checked from here. The pull request asks the owner to confirm it.
 - **The address is hidden from readers without JavaScript until #60 is fixed.** The pull request must not merge before then (merge hold).
 - **Overpromising.** The estimate is the issue's wording, limited to the pilot, and says it is not a promise.
-- **Other branches.** #49 later edits line 13 of the account linking guide, and #51 edits the CSV page and lines near 515 of the submission format page. Neither touches these lines.
+- **Other branches.** #49 later edits line 13 of the account linking guide, and #51 edits the CSV page and lines near 515 of the submission format page (review change). Neither touches these lines.
 
 Not done here:
 
@@ -60,7 +59,7 @@ Not done here:
 
 ## Proof
 
-- Criteria 1, 2, 3, 5, and 6: read the built `support`, `getting-approved`, and `submission-format` pages in `site/`, and see each sentence there, and the security row unchanged. `grep -rn "does not promise how long" pages site` finds nothing.
+- Criteria 1, 2, 3, 5, and 6: read the built `support`, `getting-approved`, and `submission-format` (review change) pages in `site/`, and see each sentence there, and the security row unchanged. `grep -rn "does not promise how long" pages site` finds nothing.
 - Criterion 4: the build passes with `invalid_links` and `invalid_link_anchors` on, and in the served site the link in "Before you start" opens "Approvals you ask for separately".
 - `uv run python -m collection_check pages` passes: it covers the two "Working with OPEN" pages.
 - The full gate passes: ruff check, ruff format check, pytest, the build, and `collection_check` `openapi`, `skill`, `csv`, `pages`, `sandbox`, and `example`.
