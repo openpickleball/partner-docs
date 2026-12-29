@@ -18,7 +18,7 @@ Domain skills:
 4. Home answers the test readers' questions on #54: roughly what each option takes to build, with no invented number of hours or days; what works before cards are on; and what to do in a phone app.
 5. Home has a resources list near the top: sandbox, quick start, client libraries, example app, request collection, CSV template, agent skill, llms files, API reference, status page, and support.
 6. Links to guides are inside guide blocks. The page builds and reads well with the guides held too.
-7. Everything already below stays. The pilot section, the status notice, and "What you may show players" keep their text and their anchors.
+7. Everything already below stays. The pilot section, the status notice, and "What you may show players" keep their text and their anchors. The one exception is a sentence in "For tools and agents", about what llms-full.txt holds.
 8. The new text never says "provisional", names no other rating system, and names the pilot's month nowhere new. `builder/` does not change.
 
 ## Files that change
@@ -107,6 +107,10 @@ The last line of "Why partner with OPEN" becomes:
 
 > - [Start here](start-here.md): OPEN and its pilot in plain words, for clubs, leagues, and founders, with which option fits you and what to do next.
 
+In "For tools and agents", the words about llms-full.txt change from "the full text of every page, the API reference included." to these, which are true before and after #57 merges:
+
+> the text of the site's pages with the API operations that partners use.
+
 ### `pages/start-here.md`
 
 After "You can use more than one. If you have no developer, upload a CSV file.", in the same paragraph:
@@ -121,14 +125,14 @@ After "You can use more than one. If you have no developer, upload a CSV file.",
 - **The options and resources go above "The pilot".** The status notice stays above both and links to the pilot section.
 - **"Compare the options"**, because Home already has a section "Working with OPEN" and Start here has "Choose an option".
 - **The resources repeat links from lower sections.** The issue asks for the list and for the detail below to stay.
-- **The llms line does not describe the files**, because #57 is changing that now.
+- **The llms line in Resources does not describe the files**, because #57 is changing that now.
 
 Checked at v0.3.0 (7e9f316): `docs/partners/rating-card.md` (needs, origins, a server, iframe), `docs/partners/webhooks.md` ("Which events you get"), `apps/partners/scopes.py` (Scope Sets), `apps/players/sharing.py` (who a partner can read), and `config/settings.py` (`RATING_CARDS_ENABLED` is off by default).
 
 ## Risks
 
 - A cell goes wrong at the next release. #61 already lists this table. A comment there will add the bullet about cards.
-- #57 edits "For tools and agents" on Home at the same time. This plan does not touch that section.
+- #57 changes what llms-full.txt holds, and does not touch Home. This plan rewords the one sentence in "For tools and agents" that describes the file, so that it is true whichever merges first.
 - A five-column table is wide for a phone. The theme scrolls a wide table inside its own box. The live drive checks that the page itself does not scroll sideways and that the text can be read.
 - The guide block markers sit inside a list. The build removes marker lines, so the list must come out as one list in both modes. The live drive checks both.
 
