@@ -2,7 +2,7 @@
 
 Risk tier: Medium. Copy on four pages (three when approved; review change) and no code, but one raise from Low: it replaces a published statement about reviews with an estimate and publishes a new contact address, and no unit test can show that such text is true and clear. It touches no authentication code, so High is not forced.
 
-Approval: the plan at eb7676e was approved as written on 2026-12-29 by the orchestrator of the backlog run, under the delegation the owner gave it for Medium plans. The review changes marked below came after that approval.
+Approval: the plan as first committed ("Add the plan for issue 52") was approved as written on 2026-12-29 by the orchestrator of the backlog run, under the delegation the owner gave it for Medium plans. The review changes marked below came after that approval.
 
 Domain skills: humanizer, not applicable, because the wording is a few plain sentences set below and in the issue. Django, React, Expo, API, payments, email sending, authentication, and design skills are not applicable: only Markdown prose changes.
 
@@ -46,7 +46,7 @@ Commit the first three together, with sign-off. The changes marked "review chang
 ## Risks
 
 - **The address must work.** `openpb.org` has mail routing (MX records), but whether `info@openpb.org` reaches someone cannot be checked from here. The pull request asks the owner to confirm it.
-- **The address is hidden from readers without JavaScript until #60 is fixed.** The pull request must not merge before then (merge hold).
+- **The address is hidden from readers without JavaScript until #60 is fixed.** The merge was held for this. The build now marks every address so that Cloudflare should leave it readable (pull request #63, merged on 2026-12-29), so the hold ended. #60 stays open until the live site is deployed and checked.
 - **Overpromising.** The estimate is the issue's wording, limited to the pilot, and says it is not a promise.
 - **Other branches.** #49 later edits line 13 of the account linking guide, and #51 edits the CSV page and lines near 515 of the submission format page (review change). Neither touches these lines.
 
