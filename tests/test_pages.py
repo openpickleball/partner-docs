@@ -455,7 +455,9 @@ NOTICE_COPIES = [
     "pages/scopes.md",
     "pages/start-here.md",
     "pages/submitted-matches.md",
+    "skills/open-linking-and-webhooks/SKILL.md",
     "skills/open-match-submission/SKILL.md",
+    "skills/open-ratings-and-cards/SKILL.md",
 ]
 
 
