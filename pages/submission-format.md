@@ -512,8 +512,8 @@ The file does not carry these. The upload sets them for the whole file.
 - **Event.** The organizer picks the Event for the upload. The Event sets the Match Type. The `event` column is stored only as the event label.
 - **Location.** Optional, a place's name such as a court or park.
 - **Game target.** 11, 15, or 21 points. The default is 11.
-- **Win by.** 1 or 2 points. The default is 2. OPEN's upload form does not offer this choice yet, so a file uploaded there is checked as win by 2.
-- **Score cap.** Optional, a score above the game target where a game ends whatever the margin, such as 15 for games to 11. The default is no cap. OPEN's upload form does not offer this choice yet.
+- **Win by.** 1 or 2 points. The default is 2.
+- **Score cap.** Optional, a score above the game target where a game ends whatever the margin, such as 15 for games to 11. The default is no cap.
 
 The upload is refused with 409 `change_window_closed`, and nothing is stored, when the Event ended more than 30 days ago, by the UTC date. Each row also has its own 30 day limit (see "Dates").
 

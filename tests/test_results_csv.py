@@ -36,6 +36,8 @@ S,2026-04-12,Avery Example,P-4N8D-2VQB,11,9
 | The date is wrong. | Enter `2026-04-11`. | `invalid_date` |
 | The game is a tie. | Check the score. | `tie` |
 | The game was won by one point. | Check the score. | `not_won_by_two` |
+| The game went past the cap. | Check the score. | `above_score_cap` |
+| The game could not end at the cap. | Check the score. | `capped_score_unreachable` |
 
 | Problem with the file | How to fix it | Code |
 | --- | --- | --- |
@@ -60,6 +62,10 @@ FORMAT = """# CSV results format
 
 ## How the upload works
 """
+
+
+# The codes _game_issue returns that the backend's Common errors table omits.
+OMITTED_CODES = ("not_won_by_two", "above_score_cap", "capped_score_unreachable")
 
 
 def offline(page: str = PAGE, template: str = TEMPLATE) -> list[str]:
@@ -166,12 +172,12 @@ def test_a_code_the_backend_lacks_fails() -> None:
     ]
 
 
-def test_a_page_without_a_code_the_backend_table_omits_fails() -> None:
-    """The backend returns not_won_by_two, but its Common errors table omits it."""
-    row = "| The game was won by one point. | Check the score. | `not_won_by_two` |\n"
-    assert online(PAGE.replace(row, "")) == [
-        "the page's row error table lacks the code `not_won_by_two`"
-    ]
+@pytest.mark.parametrize("code", OMITTED_CODES)
+def test_a_page_without_a_code_the_backend_table_omits_fails(code: str) -> None:
+    """The backend returns the code, but its Common errors table omits it."""
+    page = "".join(line for line in PAGE.splitlines(keepends=True) if f"`{code}`" not in line)
+    assert page != PAGE
+    assert online(page) == [f"the page's row error table lacks the code `{code}`"]
 
 
 def test_an_omitted_code_passes_once_the_backend_lists_it() -> None:
@@ -183,11 +189,19 @@ def test_an_omitted_code_passes_once_the_backend_lists_it() -> None:
     assert online(backend_format=changed, reviewed=changed) == []
 
 
-def test_the_real_page_explains_a_game_not_won_by_two() -> None:
-    """11-10 with a target of 11: the backend's validate_match returns this code."""
+@pytest.mark.parametrize("code", OMITTED_CODES)
+def test_the_real_page_explains_each_game_score_code(code: str) -> None:
+    """With a target of 11: 11-10 at win by 2, and 16-14 and 15-12 with a cap of 15."""
     page = (ROOT / "pages" / "match-results-csv.md").read_text(encoding="utf-8")
     codes = [row["Code"] for row in skill.table(page, "What went wrong")]
-    assert "`not_won_by_two`" in codes
+    assert f"`{code}`" in codes
+
+
+@pytest.mark.parametrize("name", ["match-results-csv.md", "submission-format.md"])
+def test_no_page_says_the_upload_form_lacks_win_by_or_a_score_cap(name: str) -> None:
+    page = (ROOT / "pages" / name).read_text(encoding="utf-8")
+    assert "no choice yet" not in page
+    assert "does not offer this choice yet" not in page
 
 
 def test_an_error_row_without_one_code_fails() -> None:

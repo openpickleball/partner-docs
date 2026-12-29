@@ -1,20 +1,57 @@
 ---
-description: How an organizer fills in and uploads a CSV file of match results, with a template, the columns, the rules, how to check a file first, and how to fix or void one.
+description: How an organizer fills in and uploads a CSV file of match results, with what to set up first, a template, the columns, the rules, how to check a file first, and how to fix or void one.
 ---
 
 # Match results CSV
 
 Organizers can send match results to OPEN in one CSV file, with one row for each match. You can make the file in any spreadsheet program.
 
+You need no partner application, no API key, and no developer to do this. You do need an organizer that OPEN has verified: [Before you start](#before-you-start) has the steps. You upload the file on a screen in the OPEN app. A [partner application](getting-approved.md) is only for software that sends matches or reads ratings through the API.
+
 [Download the template](match-results-template.csv){ download="match-results-template.csv" }. It has the header row and four made-up matches.
+
+## Before you start
+
+Do these steps once, in this order. After that, you only create Events and upload files.
+
+1. **Create an account.** [Sign up](https://app.openpb.org/account/signup), open the link in the email OPEN sends you, and sign in.
+2. **Create your organizer.** [Open the form](https://app.openpb.org/organizer/new), or choose **Settings**, then **Become an organizer**. An organizer is the league, club, or group that runs the events. Enter its name and choose **Create organizer**.
+3. **Turn on two-factor sign-in.** [Open the page](https://app.openpb.org/profile/two-factor), or choose **Settings**, **Password and security**, then **Two-factor authentication**. Scan the QR code with an authenticator app, enter the code it shows, and choose **Turn on**. Save the recovery codes: OPEN shows them only once. You need two-factor sign-in to apply for verification, create Events, and upload results.
+4. **Have a club allow your organizer.** OPEN can verify you only when a club you run events for has allowed your organizer.
+    - Give the club your organizer's OPEN Code. It starts with `G`, and is on [Organize](https://app.openpb.org/organizer) under **Your organizers**.
+    - An admin of the club opens the club from **Organize**, chooses **Manage organizers**, enters your code, and chooses **Allow organizer**. The admin needs two-factor sign-in too.
+    - If the club is not on OPEN yet, somebody who runs it [creates it](https://app.openpb.org/clubs/new). That can be you.
+    - Ask for the club's OPEN Code, which starts with `C`. You need it in the next step.
+5. **Apply for verification.** On [Organize](https://app.openpb.org/organizer), choose **Apply** next to your organizer's name. Fill in the form and choose **Send for review**. A moderator reads it and may ask you a question. There is no set time for a decision. The form asks for:
+    - links to public pages that list your events, at least one,
+    - about how many events and matches you have in a month,
+    - how you will send results: choose **A CSV results file, uploaded here**,
+    - the OPEN Code of each club you run events for,
+    - your word on three things: every result is real, no player in your events is under 13, and OPEN may void your results and take away verification if these are not true.
+6. **Create the Event.** Once OPEN has verified your organizer, open [Organize](https://app.openpb.org/organizer) and choose **New Event**. Enter its name, kind, start date, and end date, and choose **Create Event**. Every match in your file must fall within those dates.
+
+A newly verified organizer starts in a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
+
+If you join an organizer that is already on OPEN, one of its admins invites you. Turn on two-factor sign-in. You may also have to wait before you can upload.
+
+If you are stuck, email `info@openpb.org`, and never put a player's details or a password in the email.
+
+### Your players
+
+Every player in your file needs their own OPEN account. OPEN cannot take a row for a player who has none, so ask your players to [sign up](https://app.openpb.org/account/signup) before you send results.
+
+This page says "OPEN player ID". The app calls it the player's **OPEN Code**. A player finds it on [Home](https://app.openpb.org/) after signing in, next to a button that copies it. It starts with `P`, as in `P-Z06Z-RMX0`.
+
+Simple view does not show the code. A player who uses Simple view first chooses **Use the standard view** at the bottom of Home. That opens **Settings**, so the player then goes back to **Home**.
 
 ## Quick start
 
-1. Get the OPEN player ID of every player in your results. It looks like `P-Z06Z-RMX0`.
+1. Get the OPEN player ID of every player in your results. It looks like `P-Z06Z-RMX0`. [Your players](#your-players) says where they find it.
 2. Open the template. Keep the header row, and replace the made-up matches with yours, in the order they were played.
 3. Save the file as CSV, with UTF-8 encoding.
-4. In OPEN, open the Event the matches belong to and upload the file.
-5. Read the report. It lists every row and says what to fix.
+4. In the app, open [Organize](https://app.openpb.org/organizer) and choose **Upload results** on the Event the matches belong to. Choose your file and [the options](#what-you-choose-when-you-upload), then choose **Check the file**.
+5. Read the review. Nothing is recorded yet. To record the matches under **Ready**, choose the button that starts with **Record**, such as **Record 12 matches**.
+6. Read the report. It lists every row and says what to fix.
 
 OPEN records the rows that pass, even when other rows fail. Fix the failed rows and upload the same file again: the rows already recorded show as duplicates and are not recorded twice. If you changed a match on OPEN since then, [change the file first](#before-you-upload-a-file-again).
 
@@ -81,7 +118,9 @@ A standard external rating system's export uses the first 22 columns, so you can
 - Enter whole numbers, using digits only.
 - Enter games in the order they were played, starting with game 1. Leave the cells for games not played empty.
 - Enter both teams' points for every game played.
-- A game is won by 2 or more points at the game target, or by exactly 2 points past it. With a target of 11, 11-4, 11-9, and 13-11 are valid. 11-10 and 15-10 are not. The upload form has no choice yet for games won by 1 point or games with a score cap.
+- A game is won by 2 or more points at the game target, or by exactly 2 points past it. With a target of 11, 11-4, 11-9, and 13-11 are valid. 11-10 and 15-10 are not.
+- If you play to win by 1, choose **Win by** 1 when you upload. A game is then won by 1 or more points at the game target, or by exactly 1 point past it. With a target of 11, 11-10 and 12-11 are valid. 13-11 is not.
+- If your games have a score cap, enter it when you upload. A game then ends at the cap, even when the winner leads by only 1 point. With a target of 11, win by 2, and a cap of 15, 15-14 and 15-13 are valid. 16-14 is not, because it goes past the cap. 15-12 is not, because that game would have ended before 15.
 - Enter the whole match. The winner must have won 1, 2, or 3 games, more than the other team, and must have won the last game. OPEN works out from the games whether the match was best of 1, 3, or 5.
 
 ### Two matches on one day
@@ -119,6 +158,10 @@ These apply to every match in the file:
 - **Event**: the OPEN Event the matches belong to. The `event` column is only a label and does not choose it.
 - **Location**: optional, such as a court or park.
 - **Game target**: the points a game is played to: 11, 15, or 21. It is 11 unless you change it. If your matches used different targets, upload one file for each target.
+- **Win by**: the points a team must lead by to win a game: 2 or 1. It is 2 unless you change it.
+- **Score cap**: optional, a score above the game target where a game ends, even without the win by margin. Leave it empty if your games have no cap.
+
+**Win by** and **Score cap** are behind **Win by and score cap** on the form. Choose that line to open them. Matches played by different rules need a file each.
 
 OPEN may also ask you to confirm your two-factor sign-in again before it takes the file.
 
@@ -128,18 +171,25 @@ You can upload matches you played in yourself.
 
 ## Check a file first
 
-OPEN can check a file and record nothing. The answer is the report the upload would give now, with the same results, reasons, and warnings. OPEN does not keep the file, so upload it afterward to record the matches.
+The app always checks a file before it records anything:
 
-"Recorded" in a check means that the row would be recorded. A match, a player, or the Event can change before you upload, so the upload's own report is the one that counts.
+1. On [Organize](https://app.openpb.org/organizer), choose **Upload results** on the Event.
+2. Choose the file and the options, then choose **Check the file**.
+3. Read the review. **Ready** lists the rows that would be recorded. **Duplicates** lists the rows that would not be recorded because the report would call them a duplicate, each with the reason. [What the report says](#what-the-report-says) explains duplicates. **Can't record** lists the rows that failed, each with the reason.
+4. To record the rows under **Ready**, choose the button that starts with **Record**. To record nothing, choose **Cancel**, fix the file, and check it again. When no row is ready, there is no **Record** button, and the app says that the file has nothing to record.
 
-The operation is `POST /api/v1/organizer/events/{code}/results-files/preview`. It takes the same file and choices as the upload, from the same people, until the same day.
+The review shows what the report would say now, with the same results, reasons, and warnings. OPEN does not keep a file that you only check.
+
+A match, a player, or the Event can change between the check and the upload, so the upload's own report is the one that counts.
+
+For developers: the operation is `POST /api/v1/organizer/events/{code}/results-files/preview`. It takes the same file and choices as the upload, from the same people, until the same day. In its answer, "recorded" means that the row would be recorded.
 
 ## What the report says
 
 Each match row gets one result:
 
 - **Recorded**: the match is in OPEN. The report gives its OPEN Code.
-- **Duplicate**: the same match is already in OPEN, or is waiting for players to confirm it. Nothing new is recorded. When the row may be a second match with the same scores, the message says how to use `matchNumber`. A match played more than 30 days before the upload shows as failed instead (`too_old`), even when OPEN already has it.
+- **Duplicate**: nothing new is recorded, for one of two reasons. Either the same match is already in OPEN, is waiting for players to confirm it, or is in an earlier row of the file. Or the row's `matchNumber` already belongs to a match of the same teams on the same date with other scores: see `match_number_used` under [Fix a row that failed](#fix-a-row-that-failed). When the row may be a second match with the same scores, the message says how to use `matchNumber`. A match played more than 30 days before the upload shows as failed instead (`too_old`), even when OPEN already has it.
 - **Failed**: the match was not recorded. The report gives the reasons and names the columns to look at.
 
 A recorded row can still have a warning:
@@ -154,6 +204,8 @@ While an organizer is in its trial period, its recorded matches wait until a pla
 ## Fix a row that failed
 
 Row numbers match your spreadsheet's, so the first match under the header is normally row 2. In a text editor, a cell with a line break takes up more than one line but is still one row, so the row numbers after it are lower than the line numbers.
+
+The app gives each reason in words and does not show the code. The codes are for developers.
 
 | What went wrong | How to fix it | Code |
 | --- | --- | --- |
@@ -171,8 +223,10 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | A score is below zero. | Enter the points the team scored. | `negative_score` |
 | A game is tied, such as 11-11. | Enter the final score. | `tie` |
 | The winner of a game did not reach the game target, such as 9-7 with a target of 11. | Correct the score, or choose the right game target. | `target_not_reached` |
-| The winner of a game reached the game target but won by only 1 point, such as 11-10 with a target of 11. | Enter the final score. | `not_won_by_two` |
-| A game went past the game target, but the winner did not win by exactly 2 points, such as 15-10 or 12-11 with a target of 11. | Correct the score, or choose the right game target. | `played_past_target` |
+| The winner of a game reached the game target but won by only 1 point, such as 11-10 with a target of 11. This fails only when win by is 2. | Enter the final score, or choose the right options. | `not_won_by_two` |
+| A game went past the game target and did not end at a score cap, but the winner did not win by exactly the win by margin. With a target of 11, 15-10 and 12-11 fail when win by is 2, and 13-11 fails when win by is 1. | Correct the score, or choose the right options. | `played_past_target` |
+| A game went past the score cap, such as 16-14 with a cap of 15. | Correct the score, or choose the right options. | `above_score_cap` |
+| A game ended at the score cap, but the winner won by more than the win by margin, such as 15-12 with a target of 11, win by 2, and a cap of 15. | Correct the score, or choose the right options. | `capped_score_unreachable` |
 | A game has only one team's score. | Enter the other team's score. | `incomplete_game` |
 | A game is empty, but a later game has scores. | Enter the missing game, or move the later games up. | `missing_game` |
 | The row has no scores. | Enter the games. | `no_games` |
@@ -221,19 +275,24 @@ With the first five codes, no row was recorded. With `expired`, the rows handled
 
 ## See an Event's files
 
+1. On [Organize](https://app.openpb.org/organizer), choose the Event's name.
+2. Find **Uploads** at the end of the page, and choose an upload.
+3. The upload's page shows its matches as they are now, and how many rows failed. If you uploaded the file, it also shows each failed row with the reasons, and **Report** opens the report. Other members see only the number of failed rows.
+
 OPEN keeps a list of the results files of each Event, newest first, with each file's status and how many of its rows were recorded, were duplicates, or failed. Every member of the organizer who may manage the Event's matches can see it, also after the upload closes. Only the member who uploaded a file can read its report.
 
 You can also list the matches a file recorded, as they are now, in the order of the file. A match that was corrected later shows as voided, and the match that replaced it is not listed with the file.
 
-The operations are `GET /api/v1/organizer/events/{code}/results-files` and, with `results_file` set to the file's OPEN Code, `GET /api/v1/organizer/events/{code}/matches`.
+For developers: the operations are `GET /api/v1/organizer/events/{code}/results-files` and, with `results_file` set to the file's OPEN Code, `GET /api/v1/organizer/events/{code}/matches`.
 
 ## Void a file
 
 If you uploaded the wrong file, OPEN can void all the matches it recorded at once. Any member who may manage the Event's matches can do it, until 30 days after the Event's end date, counted in UTC. It needs a reason and a recent two-factor sign-in. Never name a player in the reason: it is kept in a log that cannot be erased. A voided match stays on record and no longer counts.
 
-1. Void the file. If OPEN is still reading it, OPEN stops first and records no more rows.
-2. Wait until the void has finished. Until then, a row of your new file can still be a duplicate of an old match.
-3. Upload the right file.
+1. [Open the upload](#see-an-events-files) and choose **Void this upload**.
+2. Enter the reason and choose **Void the upload**. If OPEN is still reading the file, OPEN stops first and records no more rows.
+3. Wait until the page says **The void finished**. Until then, a row of your new file can still be a duplicate of an old match.
+4. Choose **upload the right file** on the same page, and upload it.
 
 Check these first:
 
@@ -243,7 +302,7 @@ Check these first:
 
 Each player gets one email about all their matches in the file. A player can dispute the void of a match for 30 days, unless the void settled a dispute.
 
-The operation is `POST /api/v1/organizer/results-files/{code}/void`. A `GET` on the same path shows how far the void is.
+For developers: the operation is `POST /api/v1/organizer/results-files/{code}/void`. A `GET` on the same path shows how far the void is.
 
 ## For developers
 

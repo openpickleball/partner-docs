@@ -72,7 +72,9 @@ It downloads the backend's template and `docs/csv-format.md` at the commit in `c
 - the codes in the page's "What went wrong" table differ from the backend's "Common errors" table plus the codes that table omits (`CODES_BACKEND_TABLE_OMITS` in `collection_check/results_csv.py`),
 - `docs/csv-format.md` is not the version in `csv_format_sha256`, the one the page was last reviewed against.
 
-The page's other text is not checked. When the last check fails, read the changes in the backend's file, update the page (and "CSV columns" in the submission format), and only then change `csv_format_sha256`. CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
+The page's other text is not checked. That includes the OPEN app's screens and labels it describes: when a screen the page describes changes, follow the changed steps in the app, run locally against the sandbox, and update the page. If you can only read a step in the app's source, say so in the pull request. Read the app at the commit that is live, which can be newer than its latest `v*` tag, because a backend release deploys the app too.
+
+When the `csv_format_sha256` check fails, read the changes in the backend's file, update the page (and "CSV columns" in the submission format), and only then change `csv_format_sha256`. CI runs the check in `.github/workflows/collection.yml`. The offline parts also run in `uv run pytest`.
 
 ## The error codes
 
