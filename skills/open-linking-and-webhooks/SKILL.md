@@ -3,13 +3,13 @@ name: open-linking-and-webhooks
 description: Link players' accounts to a platform with Log in with OPEN, and receive OPEN's webhooks. Covers the OAuth2 authorization code grant with PKCE, state and issuer checks, the token exchange, recording your own player ID, refresh token rotation and reuse, unlinking and revoking, registering a webhook endpoint, checking its signature, duplicate and late events, rotating the signing secret, and the local partner sandbox. Use when writing or reviewing code that connects a player's OPEN account, stores or refreshes OPEN tokens, or handles events such as rating.updated from OPEN, the Open Pickleball Evaluation Network.
 license: Apache-2.0
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   api-release: "v0.3.0"
 ---
 
 # Link OPEN accounts and receive webhooks
 
-This skill helps you connect players' accounts on OPEN, the Open Pickleball Evaluation Network, to a platform, and receive OPEN's events. Version 0.1.0, checked against OPEN API release v0.3.0.
+This skill helps you connect players' accounts on OPEN, the Open Pickleball Evaluation Network, to a platform, and receive OPEN's events. Version 0.1.1, checked against OPEN API release v0.3.0.
 
 No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). [The pilot](https://partner.openpb.org/#the-pilot) says more.
 
@@ -122,7 +122,7 @@ Content-Type: application/json
 ```
 
 - **201, or 200 when this player already has this ID:** linked. Take the player's lock (section 3). Inside it, read the record's refresh token, if any, put this sign-in's tokens and OPEN Code in the record, and revoke the one you read (section 4). The new tokens keep working.
-- **A refusal, also of `GET /api/v1/me`:** revoke this sign-in's refresh token, delete its tokens and OPEN Code, and leave the record as it was. Do not retry, and do not refresh after a 401. Only a 429 gets one more try first, after its wait (rule 7). A 409 `platform_link_taken` means that this player has another ID with you, or that another player has this ID.
+- **A refusal, also of `GET /api/v1/me`:** revoke this sign-in's refresh token, delete its tokens and OPEN Code, and leave the record as it was. Do not retry, and do not refresh after a 401. Only a 429 gets one more try first, after its wait (rule 7). A 409 `platform_link_taken` means that this player has another ID with you, or that another player has this ID. To change to another OPEN account, the player first removes your app from the linked one (section 4), then signs in with the other.
 - **No answer or a 5xx:** send the same request once more. If that fails too, end the sign-in as after a refusal. The link may exist at OPEN, so tell the player only that you could not confirm it, and to sign in again later. That gets 200 if it was made.
 
 Once linked, `rating.updated` events come for this player, and matches and rating lookups can name them by `platform_player_id`. A lookup by it also needs `organizer`, an Organizer that owns or granted your application. With none, use the OPEN Code.

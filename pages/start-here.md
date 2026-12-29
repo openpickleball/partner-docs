@@ -77,7 +77,7 @@ Clubs, leagues, and apps are welcome to ask to join the pilot. OPEN's [moderator
 1. Email `info@openpb.org` and say that you would like to join the pilot.
 2. Ask your players to sign up, and share the pilot notice's [sign-up note](https://github.com/openpickleball/.github/blob/main/PILOT.md#sign-up-note-for-leagues-and-partners) with them. It says what happens to their data.
 3. [Set up your organizer](match-results-csv.md#before-you-start). One of the steps asks OPEN to verify it. Your email does not replace that step. You can do all of this now.
-4. When [the pilot](index.md#the-pilot) opens, upload your results. At first, each match waits until a player on each team confirms it or a moderator releases it. A match that nobody confirms within 30 days does not count.
+4. When [the pilot](index.md#the-pilot) opens, upload your results. At first, each match waits until a player on each team confirms it or a moderator [releases](glossary.md#release-a-match) it. A match that nobody confirms within 30 days does not count.
 
 **If you have an app:**
 

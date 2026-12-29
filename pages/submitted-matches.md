@@ -34,7 +34,7 @@ For a match recorded while its Organizer was newly verified, your application's 
 ## Who confirms a match
 
 - **A match for a verified Organizer's [Event](glossary.md#event)** is confirmed when OPEN records it. The Organizer stands behind the result.
-- **A match for an Organizer in its [new organizer review period](glossary.md#review-period)**, which begins when OPEN verifies it, starts as `pending`. It counts once at least one player on each team confirms it, or an OPEN [moderator](glossary.md#moderator) releases it. Neither the Organizer nor your application can confirm it.
+- **A match for an Organizer in its [new organizer review period](glossary.md#review-period)**, which begins when OPEN verifies it, starts as `pending`. It counts once at least one player on each team confirms it, or an OPEN [moderator](glossary.md#moderator) [releases](glossary.md#release-a-match) it. Neither the Organizer nor your application can confirm it.
 - **A match with no Event** starts as `pending` while your application is in its own review period, and counts once at least one player on each team confirms it, or an OPEN moderator releases it. After that period, most are confirmed when OPEN records them. The submission format says [which ones still wait for the players](submission-format.md#after-the-trial-period). Only applications approved to [submit matches directly](submission-format.md#matches-with-no-event) can send one.
 
 Every newly verified Organizer has a review period, and so does every application newly approved to submit matches directly. The submission format calls it the trial period. It is the same step for everyone and not a penalty.
