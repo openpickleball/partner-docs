@@ -291,6 +291,38 @@ def test_a_rating_is_called_a_pilot_rating() -> None:
     assert holding(OLD_WORDS, files) == []
 
 
+def test_a_printed_label_reads_as_home_gives_it() -> None:
+    """The label is "Pilot rating", capital included. Prose may say "pilot rating"."""
+    assert holding(re.compile(r"[(\[]pilot rating[)\]]"), tracked(*READER_PLACES)) == []
+
+
+# The old instruction to label a rating. The API field `provisional` is allowed.
+PROVISIONAL_LABEL = re.compile(
+    r"\bas\s+provisional|labeled\s+provisional|\(\s*provisional\s*\)", re.IGNORECASE
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "old"),
+    [
+        ("label the rating as provisional", True),
+        ("Labeled\nprovisional when it is not established", True),
+        ("doubles 3.569 (Provisional), reliability 13.8", True),
+        ("- `provisional`: true means the rating can change", False),
+        ('"provisional": false,', False),
+        ('Do not show players the word "provisional".', False),
+        ("if rating.provisional:", False),
+    ],
+)
+def test_the_provisional_label_is_told_from_the_api_field(text: str, old: bool) -> None:
+    assert bool(PROVISIONAL_LABEL.search(text)) is old
+
+
+def test_no_place_labels_a_rating_provisional() -> None:
+    """The label "Pilot rating" and the reliability level already say it."""
+    assert holding(PROVISIONAL_LABEL, tracked(*READER_PLACES)) == []
+
+
 # The status notice. overrides/main.html holds it, and shows it on every page.
 STATUS_NOTICE = (
     "No official OPEN rating is live. "

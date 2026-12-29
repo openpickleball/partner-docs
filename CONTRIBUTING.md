@@ -37,6 +37,7 @@ The last command builds the site into `site/`. The host runs the same command wi
 - Describe the pinned release: the backend release in `api.releases` and `collection.toml`. Never describe unreleased backend `main`. Check a rule against the code at that tag.
 - Keep the status notice, word for word: "No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do." `overrides/main.html` holds it, and a test in `tests/test_pages.py` compares every copy with it. When a new page repeats the notice, add the page to the list in that test.
 - A page that explains the pilot links [The pilot](https://partner.openpb.org/#the-pilot) on Home, which has the full explanation. Say together that matches carry over and that ratings can change. Say "confirmed" matches, because no other match counts. Name the pilot's month on Home only.
+- Do not tell partners to show players the word "provisional". The label "Pilot rating" and the reliability level already say it. Keep the API's `provisional` and `established` fields where a page describes an answer.
 
 ## Integration guides
 
@@ -148,7 +149,7 @@ uv run mypy .
 uv run pytest
 ```
 
-The tests need no network: they run against a fake OPEN. From the repository root, with Docker, `uv run python -m collection_check example` runs the program twice against a fresh sandbox of the release in `collection.toml`, with `API_PARTNER_THROTTLE_PER_MINUTE=4` and `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`. It checks that the failed match is kept with its reasons and skipped on the second run, that a 429 was waited for, and that every rating prints with its reliability, then runs the sandbox's `sandbox_check` and removes the sandbox. CI runs both in `.github/workflows/example.yml`. Moving `collection.toml` to a new release checks the example against it too.
+The tests need no network: they run against a fake OPEN. From the repository root, with Docker, `uv run python -m collection_check example` runs the program twice against a fresh sandbox of the release in `collection.toml`, with `API_PARTNER_THROTTLE_PER_MINUTE=4` and `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS=60`. It checks that the failed match is kept with its reasons and skipped on the second run, that a 429 was waited for, that every rating prints with its reliability, and that neither run prints the word "provisional", then runs the sandbox's `sandbox_check` and removes the sandbox. CI runs both in `.github/workflows/example.yml`. Moving `collection.toml` to a new release checks the example against it too.
 
 ## The agent skill
 

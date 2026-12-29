@@ -559,13 +559,13 @@ WARNING example-league-4: failed, kept with its reasons: validation_error
 INFO OPEN answered 429: waiting 41 seconds as Retry-After asks.
 Ratings:
   sandbox-player-1 (P-7K3M-QX9H):
-    doubles 3.569 (provisional), reliability 13.8 (new) [pilot rating]
+    doubles 3.569, reliability 13.8 (new) [Pilot rating]
 """
 RUN_2 = """INFO Got a new access token, valid for 60 seconds.
 WARNING example-league-4: not sent. It failed before and has not changed: validation_error
 Ratings:
   sandbox-player-1 (P-7K3M-QX9H):
-    doubles 3.569 (provisional), reliability 13.8 (new) [pilot rating]
+    doubles 3.569, reliability 13.8 (new) [Pilot rating]
 """
 
 
@@ -637,6 +637,20 @@ def test_example_limits_reach_compose(monkeypatch: pytest.MonkeyPatch) -> None:
     assert example.PROJECT != sandbox.PROJECT
 
 
+@pytest.mark.parametrize("word", ["provisional", "Provisional"])
+def test_example_a_run_that_prints_provisional_fails(word: str) -> None:
+    first = RUN_1 + f"    singles 3.1, reliability 5.0 (new), {word} [Pilot rating]\n"
+    problems = example.check_runs(example_state(), first, RUN_2)
+    assert problems == ['Run 1 printed the word "provisional", which players should not see.']
+
+
+def test_example_the_old_label_before_the_reliability_fails() -> None:
+    second = RUN_2.replace("3.569,", "3.569 (provisional),")
+    problems = example.check_runs(example_state(), RUN_1, second)
+    assert "Run 2 printed a rating without its reliability: doubles 3.569" in problems
+    assert 'Run 2 printed the word "provisional", which players should not see.' in problems
+
+
 def test_example_environment_holds_the_five_values() -> None:
     values = sandbox.setup_values(SETUP_LOG)
     env = example.example_env(values, {"PATH": "/bin", "VIRTUAL_ENV": "/elsewhere"})
@@ -650,6 +664,6 @@ def test_example_environment_holds_the_five_values() -> None:
 
 
 def test_example_any_rating_line_without_reliability_fails() -> None:
-    second = RUN_2 + "    singles 3.1 (provisional) [pilot rating]\n"
+    second = RUN_2 + "    singles 3.1 [Pilot rating]\n"
     problems = example.check_runs(example_state(), RUN_1, second)
     assert problems == ["Run 2 printed a rating without its reliability: singles 3.1"]

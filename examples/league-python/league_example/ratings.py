@@ -12,7 +12,6 @@ class Rating:
     rating: float
     reliability: float
     reliability_level: str
-    established: bool
     provisional: bool
     demonstration: bool
 
@@ -26,7 +25,6 @@ class Rating:
             rating=float(data["rating"]),
             reliability=float(data["reliability"]),
             reliability_level=str(data["reliability_level"]),
-            established=bool(data.get("established", False)),
             provisional=bool(data.get("provisional", True)),
             demonstration=bool(data.get("demonstration", True)),
         )
