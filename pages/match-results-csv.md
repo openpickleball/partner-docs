@@ -30,6 +30,8 @@ Do these steps once, in this order. After that, you only create Events and uploa
     - your word on three things: every result is real, no player in your events is under 13, and OPEN may void your results and take away verification if these are not true.
 6. **Create the Event.** Once OPEN has verified your organizer, open [Organize](https://app.openpb.org/organizer) and choose **New Event**. Enter its name, kind, start date, and end date, and choose **Create Event**. Every match in your file must fall within those dates.
 
+A newly verified organizer starts in a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
+
 If you join an organizer that is already on OPEN, one of its admins invites you. Turn on two-factor sign-in. You may also have to wait before you can upload.
 
 ### Your players
@@ -37,6 +39,8 @@ If you join an organizer that is already on OPEN, one of its admins invites you.
 Every player in your file needs their own OPEN account. OPEN cannot take a row for a player who has none, so ask your players to [sign up](https://app.openpb.org/account/signup) before you send results.
 
 This page says "OPEN player ID". The app calls it the player's **OPEN Code**. A player finds it on [Home](https://app.openpb.org/) after signing in, next to a button that copies it. It starts with `P`, as in `P-Z06Z-RMX0`.
+
+Simple view does not show the code. A player who uses Simple view first chooses **Use the standard view** at the bottom of Home. That opens **Settings**, so the player then goes back to **Home**.
 
 ## Quick start
 
@@ -170,7 +174,7 @@ The app always checks a file before it records anything:
 1. On [Organize](https://app.openpb.org/organizer), choose **Upload results** on the Event.
 2. Choose the file and the options, then choose **Check the file**.
 3. Read the review. **Ready** lists the rows that would be recorded, **Duplicates** the matches OPEN already has, and **Can't record** the rows that failed, each with the reason.
-4. To record the rows under **Ready**, choose the button that starts with **Record**. To record nothing, choose **Cancel**, fix the file, and check it again.
+4. To record the rows under **Ready**, choose the button that starts with **Record**. To record nothing, choose **Cancel**, fix the file, and check it again. When no row is ready, there is no **Record** button, and the app says that the file has nothing to record.
 
 The review shows what the report would say now, with the same results, reasons, and warnings. OPEN does not keep a file that you only check.
 
@@ -199,6 +203,8 @@ While an organizer is in its trial period, its recorded matches wait until a pla
 
 Row numbers match your spreadsheet's, so the first match under the header is normally row 2. In a text editor, a cell with a line break takes up more than one line but is still one row, so the row numbers after it are lower than the line numbers.
 
+The app gives each reason in words and does not show the code. The codes are for developers.
+
 | What went wrong | How to fix it | Code |
 | --- | --- | --- |
 | `matchType` or `scoreType` has a value OPEN does not know. | Enter `S` or `D` in `matchType`, and `SIDEOUT` or `RALLY` in `scoreType`. | `invalid_choice` |
@@ -216,7 +222,7 @@ Row numbers match your spreadsheet's, so the first match under the header is nor
 | A game is tied, such as 11-11. | Enter the final score. | `tie` |
 | The winner of a game did not reach the game target, such as 9-7 with a target of 11. | Correct the score, or choose the right game target. | `target_not_reached` |
 | The winner of a game reached the game target but won by only 1 point, such as 11-10 with a target of 11. This fails only when win by is 2. | Enter the final score, or choose the right options. | `not_won_by_two` |
-| A game went past the game target, but the winner did not win by exactly the win by margin. With a target of 11, 15-10 and 12-11 fail when win by is 2, and 13-11 fails when win by is 1. | Correct the score, or choose the right options. | `played_past_target` |
+| A game went past the game target and did not end at a score cap, but the winner did not win by exactly the win by margin. With a target of 11, 15-10 and 12-11 fail when win by is 2, and 13-11 fails when win by is 1. | Correct the score, or choose the right options. | `played_past_target` |
 | A game went past the score cap, such as 16-14 with a cap of 15. | Correct the score, or choose the right options. | `above_score_cap` |
 | A game ended at the score cap, but the winner won by more than the win by margin, such as 15-12 with a target of 11, win by 2, and a cap of 15. | Correct the score, or choose the right options. | `capped_score_unreachable` |
 | A game has only one team's score. | Enter the other team's score. | `incomplete_game` |
@@ -269,7 +275,7 @@ With the first five codes, no row was recorded. With `expired`, the rows handled
 
 1. On [Organize](https://app.openpb.org/organizer), choose the Event's name.
 2. Find **Uploads** at the end of the page, and choose an upload.
-3. The upload's page shows its matches as they are now, and the rows that failed. If you uploaded the file, **Report** opens its report.
+3. The upload's page shows its matches as they are now, and how many rows failed. If you uploaded the file, it also shows each failed row with the reasons, and **Report** opens the report. Other members see only the number of failed rows.
 
 OPEN keeps a list of the results files of each Event, newest first, with each file's status and how many of its rows were recorded, were duplicates, or failed. Every member of the organizer who may manage the Event's matches can see it, also after the upload closes. Only the member who uploaded a file can read its report.
 
