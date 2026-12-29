@@ -294,6 +294,22 @@ def test_build_publishes_the_match_results_csv_page(tmp_path: Path, publish: boo
     assert 'href="match-results-csv/"' in article
 
 
+def test_the_csv_page_shows_each_setup_step_in_its_own_item(tmp_path: Path) -> None:
+    """A paragraph inside a step must not swallow the step after it."""
+    site = build_copy(tmp_path, publish=True)
+    page = (site / "match-results-csv" / "index.html").read_text()
+    section = page[page.index('id="before-you-start"') : page.index('id="your-players"')]
+    steps = re.findall(r"<li>\s*(?:<p>)?<strong>(.*?)</strong>", section, flags=re.S)
+    assert [re.sub(r"<[^>]+>", "", step) for step in steps] == [
+        "Create an account.",
+        "Create your organizer.",
+        "Turn on two-factor sign-in.",
+        "Have a club allow your organizer.",
+        "Apply for verification.",
+        "Create the Event.",
+    ]
+
+
 def test_the_template_link_downloads_the_template(tmp_path: Path) -> None:
     """The strict build does not catch a broken link to a CSV file."""
     site = build_copy(tmp_path, publish=True)
