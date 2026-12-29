@@ -266,14 +266,89 @@ def test_the_old_words_are_told_from_the_api_field(text: str, old: bool) -> None
     assert bool(OLD_WORDS.search(text)) is old
 
 
-def test_a_rating_is_called_a_pilot_rating() -> None:
-    """Readers see "pilot rating". Only the API field is named `demonstration`."""
-    places = ["pages", "overrides", "skills", "collection", "examples/league-python"]
-    places += ["README.md", "CONTRIBUTING.md", "CLAUDE.md"]
-    # Only the files git tracks, so not a virtual environment.
+# Where a reader meets OPEN's words about ratings.
+READER_PLACES = ("pages", "overrides", "skills", "collection", "examples/league-python")
+READER_PLACES += ("README.md", "CONTRIBUTING.md")
+
+
+def tracked(*places: str) -> list[str]:
+    """The files git tracks in these places, so not a virtual environment."""
     listed = subprocess.run(
         ["git", "ls-files", "-z", "--", *places], cwd=ROOT, check=True, capture_output=True
     ).stdout.decode()
-    files = [name for name in listed.split("\0") if name]
+    return [name for name in listed.split("\0") if name]
+
+
+def holding(pattern: re.Pattern[str], names: list[str]) -> list[str]:
+    """The named files whose text matches the pattern."""
+    return [n for n in names if pattern.search((ROOT / n).read_text(errors="ignore"))]
+
+
+def test_a_rating_is_called_a_pilot_rating() -> None:
+    """Readers see "pilot rating". Only the API field is named `demonstration`."""
+    files = tracked(*READER_PLACES, "CLAUDE.md")
     assert "pages/index.md" in files
-    assert [n for n in files if OLD_WORDS.search((ROOT / n).read_text(errors="ignore"))] == []
+    assert holding(OLD_WORDS, files) == []
+
+
+# The status notice. overrides/main.html holds it, and shows it on every page.
+STATUS_NOTICE = (
+    "No official OPEN rating is live. "
+    "Pilot ratings are unofficial and can change. "
+    "Confirmed matches sent during the pilot carry over and count toward official ratings. "
+    "Sandbox matches never do."
+)
+
+# Every other place that repeats the notice, word for word. Add a new one here.
+NOTICE_COPIES = [
+    "CONTRIBUTING.md",
+    "README.md",
+    "collection/README.md",
+    "examples/league-python/README.md",
+    "examples/league-python/league_example/report.py",
+    "pages/guides/account-linking.md",
+    "pages/guides/agent-skill.md",
+    "pages/guides/client-libraries.md",
+    "pages/guides/integration.md",
+    "pages/guides/quick-start.md",
+    "pages/index.md",
+    "pages/match-results-csv.md",
+    "pages/scopes.md",
+    "pages/submitted-matches.md",
+    "skills/open-match-submission/SKILL.md",
+]
+
+
+def one_line(name: str) -> str:
+    """A file's text on one line, with the pieces of a split Python string joined."""
+    text = (ROOT / name).read_text()
+    if name.endswith(".py"):
+        text = re.sub(r'"\s*\n\s*"', "", text)
+    return " ".join(text.split())
+
+
+def test_the_banner_is_the_status_notice() -> None:
+    template = (ROOT / "overrides" / "main.html").read_text()
+    block = re.search(r"{% block announce %}(.*?){% endblock %}", template, re.DOTALL)
+    assert block is not None
+    assert " ".join(block[1].split()) == STATUS_NOTICE
+
+
+@pytest.mark.parametrize("name", NOTICE_COPIES)
+def test_every_place_repeats_the_banner(name: str) -> None:
+    assert STATUS_NOTICE in one_line(name)
+
+
+def test_the_old_pilot_wording_does_not_come_back() -> None:
+    """Pilot matches count, so no place says that a rating is only a test.
+
+    CLAUDE.md is left out: its hard rule 5 still has the old words, and only the
+    maintainer changes the file that directs agents.
+    """
+    assert holding(re.compile(r"for\s+testing", re.IGNORECASE), tracked(*READER_PLACES)) == []
+
+
+def test_the_pilot_month_is_in_one_place() -> None:
+    """Home names the month, so a new date is one edit. Plans are records, not pages."""
+    files = [name for name in tracked() if not name.startswith("docs/plans/")]
+    assert holding(re.compile(r"January\s+2027"), files) == ["pages/index.md"]
