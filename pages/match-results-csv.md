@@ -34,6 +34,7 @@ Do these steps once, in this order. After that, you only create [Events](glossar
     - your word on three things: every result is real, no player in your events is under 13, and OPEN may void your results and take away verification if these are not true.
 
     You cannot send the form without a link. If no public page lists your events, put one up first, or email `info@openpb.org` and ask what you can use.
+
 6. **Create the Event.** Once OPEN has verified your organizer, open [Organize](https://app.openpb.org/organizer) and choose **New Event**. Enter its name, kind, start date, and end date, and choose **Create Event**. Every match in your file must fall within those dates.
 
 A newly verified organizer starts in a [new organizer review period](glossary.md#review-period), which the API calls a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.

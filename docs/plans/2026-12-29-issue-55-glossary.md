@@ -37,7 +37,7 @@ Domain skills:
 - `pages/index.md`, `pages/start-here.md`, `pages/getting-approved.md`, `pages/match-results-csv.md`, `pages/submitted-matches.md`, `pages/guides/integration.md`
 - `mkdocs.yml` (navigation)
 - `tests/test_pages.py`
-- `tests/test_build.py` (two Home tests, see "Tests")
+- `tests/test_build.py` (two Home tests, see "Tests", and one for the CSV page's steps)
 - `CONTRIBUTING.md` (one short section)
 
 Not `CLAUDE.md`: its list of pages is the owner's to change, and the run's report proposes the wording.
@@ -110,7 +110,7 @@ A link below is written `[text](glossary.md#anchor)`. An edit adds the link to t
 1. First uses: `[Organizers](#organizer) can send`, `no [API key](#api-key)`, `through the [API](#api)`, `create [Events](#event)` ("After that, you only create Events and upload files"), `**Turn on [two-factor sign-in](#two-factor-sign-in).**`, `**Have a [club](#club) allow your organizer.**`, `A [moderator](#moderator) reads it`, `counted in [UTC](#utc)` (Dates), `The people behind both matches [vouch](#vouch) for them` (`possible_duplicate`), `can [void](#void) all the matches` ("Void a file").
 2. Step 2, after "An organizer is the league, club, or group that runs the events.", add: "It is separate from a club on OPEN, so if you run both a club and a league, you create a club and an organizer."
 3. Step 4, "That can be you." becomes "That can be you: if you run the club too, create it and allow your own organizer."
-4. Step 5, the item "links to public pages that list your events, at least one," becomes "links to public pages that list your past or upcoming events, at least one, each starting with `https://`,". After the list, as a paragraph in step 5: "You cannot send the form without a link. If no public page lists your events, put one up first, or email `info@openpb.org` and ask what you can use."
+4. Step 5, the item "links to public pages that list your events, at least one," becomes "links to public pages that list your past or upcoming events, at least one, each starting with `https://`,". After the list, as a paragraph in step 5: "You cannot send the form without a link. If no public page lists your events, put one up first, or email `info@openpb.org` and ask what you can use." Leave a blank line after it, or Markdown puts step 6 inside step 5. `test_the_csv_page_shows_each_setup_step_in_its_own_item` in `tests/test_build.py` checks this.
 5. "A newly verified organizer starts in a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them." becomes "A newly verified organizer starts in a [new organizer review period](glossary.md#review-period), which the API calls a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them." Then a new paragraph: "OPEN normally emails each player a link to the match, where they confirm or dispute the score. The email can take an hour or more, and players cannot turn it off. The match is also in their matches in the OPEN app, marked **Needs your confirmation**, until somebody on their team confirms it."
 6. Your players: "This page says "OPEN player ID". The app calls it the player's **OPEN Code**." becomes "An OPEN player ID is the player's **[OPEN Code](glossary.md#open-code)**. This page and the file use the first name, and the app uses the second."
 7. Quick start, step 1: "Get the OPEN player ID of every player in your results." becomes "Get the OPEN player ID of every player in your results. That is their OPEN Code."
