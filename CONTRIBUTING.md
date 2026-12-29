@@ -55,7 +55,7 @@ The build always removes the markers. When the guides are held, it removes the t
 
 ## The Start here page
 
-`pages/start-here.md` is for readers with no coding background. Explain each term the first time, or leave it out. Keep its headings: other pages link them. It repeats facts from Home, Getting approved, and the match results CSV page in short form, so when one of those changes, check this page too. Link a guide from it only inside a guide block.
+`pages/start-here.md` is for readers with no coding background. Explain each term the first time, or leave it out. Keep its headings: other pages link them. It repeats facts from other pages and from the pilot notice in short form, so when a fact changes, check this page too. A short form must keep the condition that applies to a newcomer, or link the full rule instead of repeating it. Link a guide from it only inside a guide block.
 
 ## The submission format
 
