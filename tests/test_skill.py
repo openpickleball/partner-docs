@@ -327,7 +327,10 @@ def test_the_committed_skill_links_real_pages_and_headings_of_this_site() -> Non
         parts = urlsplit(link)
         if parts.path == "/llms.txt":  # the build writes it
             continue
-        page = ROOT / "pages" / f"{parts.path.strip('/') or 'index'}.md"
+        target = parts.path.strip("/")
+        page = ROOT / "pages" / f"{target or 'index'}.md"
+        if not page.is_file():
+            page = ROOT / "pages" / target / "index.md"
         if not page.is_file():
             wrong.append(f"{name}: {link} names no page")
         elif parts.fragment and parts.fragment not in heading_ids(page):

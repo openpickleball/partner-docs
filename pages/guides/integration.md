@@ -375,7 +375,7 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 - Each match is checked and recorded on its own. One failure never stops the others.
 - A match in `failed` is not stored by OPEN. Fix it and send it again.
-- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Keep each match's `external_id` as it was, so that no match is recorded twice.
+- If the answer is lost (a timeout or a server error), send the same batch again, within 30 days of the dates played. Every match already saved comes back in `failed` as [`duplicate_match`](../error-codes.md#409-conflict), with its OPEN Code in `existing_code`, and the rest are recorded. Read their `status` too, as below: one may have been voided since. Keep each match's `external_id` as it was, so that no match is recorded twice.
 - A player's report of the same match that the other team has not confirmed normally does not stop yours: it is recorded beside the report and counts. The answer to a bulk request has no `status` or `held`, so list the matches afterwards, as below. [Two matches on one day](../submission-format.md#two-matches-on-one-day) has the full rules.
 
 ### Read the statuses again
@@ -493,7 +493,7 @@ OPEN has no idempotency header. Your `external_id` does the job:
 - It is unique per application. A match sent again with the same `external_id`, alone or in a bulk request, is never recorded twice: it gets [`duplicate_match`](../error-codes.md#409-conflict) with the earlier match's OPEN Code in `existing_code`.
 - So after a timeout or a server error, send the same request again, within 30 days of the date played. An `errors` item with the field code [`duplicate_external_id`](../error-codes.md#field-codes) then means OPEN already has a match with that ID, normally from your first request. It can be voided, so read its `status` before you count on it. After the 30 days, the answer is [`too_old`](../error-codes.md#field-codes), recorded or not: list your matches by `external_id` to see whether OPEN has it.
 - **A retry must use the same `external_id`.** OPEN reads a new one as another match, and normally counts both, even with the same teams, date, and scores (see [Two matches on one day](../submission-format.md#two-matches-on-one-day)). To fix a score, send a correction, never a new match.
-- Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction. A voided match does not count. If it was voided by mistake, its organizer can decide to send the result as a new match with a new `external_id`, within the same 30 days. Your code must never do this on its own.
+- Never reuse an `external_id` for a different match. A voided match keeps its `external_id`, and so does its correction. A voided match does not count. If your own application voided it by mistake, and no player had disputed it, the organizer can decide to have the result sent as a new match with a new `external_id`, once, within the same 30 days. Your code must never do this on its own. When anybody else voided the match, do not send it again.
 - A correction or a void is not repeatable: the match is voided by the first one, so a retry gets 409 [`conflict`](../error-codes.md#409-conflict). Read the match to see its status, and its `correction`.
 
 ## Showing OPEN ratings

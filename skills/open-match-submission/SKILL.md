@@ -41,7 +41,7 @@ The [example league integration](https://github.com/openpickleball/partner-docs/
 
 ## Client libraries
 
-OPEN publishes a client for Python, `openpickleball-client`, and one for TypeScript, `@openpickleball/client`. Version 0.3.0 of each is built from API release v0.3.0. Each gets and renews the token, waits `Retry-After` once after a 429, and raises one error type with OPEN's `code`. Your code still keeps the other rules above. [Client libraries](https://partner.openpb.org/guides/client-libraries/) says how to install and use them. You do not need one: every request in this skill works with any HTTP library.
+OPEN publishes a client for Python, `openpickleball-client`, and one for TypeScript, `@openpickleball/client`. Version 0.3.0 of each is built from API release v0.3.0. Each gets and renews the token, waits `Retry-After` once after a 429 when it is at most 60 seconds, the default limit, and raises one error type with OPEN's `code`. Your code still keeps the other rules above. [Client libraries](https://partner.openpb.org/guides/client-libraries/) says how to install and use them. You do not need one: every request in this skill works with any HTTP library.
 
 ## 1. Register and get approved
 
@@ -54,7 +54,7 @@ Production needs an approved Partner Application: an OAuth2 confidential client 
 - **Matches for an Event.** The application submits only for the Events of a verified Organizer that owns it or granted it access. To ask for a grant, give the Organizer's admin your `client_id`: the admin adds it in the OPEN app. `GET /api/v1/partner/organizers` lists these Organizers, with `relation` and `verified`.
 - **Matches with no Event.** The application may send these only after a second approval, which comes after the production approval. To ask for it, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues), or email `info@openpb.org` if you have no GitHub account. Give the `client_id`, what the application does, and which kinds of matches it would send. Never put a client secret or a player's data in either. Without this approval, a match with no Event gets 403 `forbidden`. [Matches with no Event](https://partner.openpb.org/submission-format/#matches-with-no-event) has the rules.
 
-**The trial period.** Every newly verified Organizer starts in a trial period. So does every application newly approved to send matches with no Event, for those matches only. A match recorded during it has the status `pending`, and does not count until a player on each team confirms it or an OPEN moderator releases it. The trial period ends on its own, so there is nothing to ask for, but a match recorded during it stays `pending` until then. No API read shows the trial period. The `status` of a new match does: `pending` during it, and normally `confirmed` after it. [Who confirms a match](https://partner.openpb.org/submitted-matches/#who-confirms-a-match) says more.
+**The trial period.** Every newly verified Organizer starts in a trial period. So does every application newly approved to send matches with no Event, for those matches only. A match recorded during it has the status `pending`, and does not count until a player on each team confirms it in OPEN or an OPEN moderator releases it. The end of the trial period does not confirm it, and OPEN voids a match that stays `pending` for 30 days. So tell the organizer that the players must confirm or, for a match with no Event, tell the players in your own app. The trial period ends without a request from you, but only once enough of its matches are confirmed and enough days have passed. No partner API read shows it. The `status` of a new match does: `pending` during it, and normally `confirmed` after it. [The trial period](https://partner.openpb.org/submission-format/#the-trial-period) has the rules for an application, and [Who confirms a match](https://partner.openpb.org/submitted-matches/#who-confirms-a-match) covers an Organizer.
 
 These account steps are for a person, not for your platform's code. The sandbox's application is already approved with every scope.
 
@@ -238,14 +238,18 @@ Content-Type: application/json
 
 ### An `external_id` OPEN already has
 
-OPEN refuses an `external_id` your application already used, whatever the earlier match's status, voided included. One match answers 409 `duplicate_match`. A bulk request or a check lists it in `failed` with code `duplicate_match`. The item in `errors` has the field code `duplicate_external_id`, and the earlier match's OPEN Code in `existing_code`. (A check leaves `existing_code` out when the ID repeats inside the same request.)
+OPEN refuses an `external_id` your application already used, whatever the earlier match's status, voided included. One match answers 409 `duplicate_match`. A bulk request or a check lists it in `failed` with code `duplicate_match`. The item in `errors` has the field code `duplicate_external_id`, and the earlier match's OPEN Code in `existing_code`. A check leaves `existing_code` out when the ID repeats inside the same request: then your own batch holds the ID twice, so fix the batch.
 
-This says that OPEN has a match with this ID. It does not say that the match counts. Store the code, read the match with `GET /api/v1/partner/matches/{code}`, and act on its `status`:
+This says that OPEN has a match with this ID. It does not say that the match counts. List the refused matches by `external_id`, up to 100 in one request (section 6). For each one, take the row whose `code` is the `existing_code`, store that code, and look at its `status`. If no row has it, keep the match as failed and show it to the organizer.
 
 - `confirmed`: recorded. It counts, unless `held` is true.
-- `pending`: recorded, but it does not count until its players confirm it or an OPEN moderator releases it.
-- `disputed`: recorded, but it does not count now. Do not send it again. Section 7 says how to settle it.
-- `voided`: it does not count, and no other match with this ID does: when there is a correction that is not voided, `existing_code` names the correction. Show the organizer that the match is voided, and never send it again automatically. If the void was a mistake, the organizer can decide to send the result as a new match, with a new `external_id`, within 30 days of the day it was played. Only a voided match allows this, because it does not count. A match voided after a player disputed it is not a mistake just because the organizer disagrees, so do not send that one again, even though OPEN may accept it. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
+- `pending`: recorded, but it does not count until a player on each team confirms it. An OPEN moderator can release only a match recorded during a trial period.
+- `disputed`: recorded, but it does not count now. Show it to the organizer, and do not send it again. Your code must never settle a dispute on its own: a person decides, and writes the `reason`, unless the trial period leaves it to the players (section 7).
+- `voided`: it does not count, and no match with this ID does. When there is a correction that is not voided, `existing_code` names the correction instead. Show the organizer that the match is voided, and never send it again automatically.
+
+There is one exception for a voided match, and a person must decide it. If your own application voided the match by mistake, and no player had disputed it, the organizer can have you send the result as a new match with a new `external_id`, within 30 days of the day it was played. Do this once: before you send it, make the new ID the match's current ID in your records, keep the old one beside it, and use the new one for every retry and read. Read `status` and `held` in the answer: a new match with no Event can be `pending` when it repeats an earlier one, also a voided one.
+
+When anybody else voided the match, or a player had disputed it, do not send it again, even though OPEN may accept it. The API does not say who voided a match, or why, so your own record of the void decides.
 
 ## 6. Read the statuses again
 
@@ -299,7 +303,7 @@ The answer is the new match, not the old one. It has a new `code` and keeps the 
 To void a match without a correction:
 
 ```http
-DELETE /api/v1/partner/matches/M-4F7K-9QX2-HB3D HTTP/1.1
+DELETE /api/v1/partner/matches/M-6J9P-2RV4-XE7G HTTP/1.1
 Authorization: Bearer <access token>
 ```
 
@@ -310,7 +314,7 @@ HTTP/1.1 204 No Content
 A disputed match needs a `reason` in the body, to be voided as here or to be corrected:
 
 ```http
-DELETE /api/v1/partner/matches/M-8T5C-3WZ6-NK1R HTTP/1.1
+DELETE /api/v1/partner/matches/M-3N7D-QG5X-8VJ2 HTTP/1.1
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -321,10 +325,10 @@ Content-Type: application/json
 HTTP/1.1 204 No Content
 ```
 
-- Send a `reason` only for a disputed match. Without one, a disputed match fails with the field code `reason_required`. With one, any other match fails with the field code `reason_refused`. Never name a player in it: it is kept in an audit log that cannot be erased.
+- Send a `reason` only for a disputed match. Without one, a disputed match fails with the field code `reason_required`. With one, a `pending` or `confirmed` match fails with the field code `reason_refused`. A voided match gets 409 `conflict` either way. Never name a player in it: it is kept in an audit log that cannot be erased.
 - The trial period (section 1) limits changes. While the Event's Organizer is in it, or for a match recorded during it, a disputed match gets 409 `conflict`: its players settle it. While your application is in its own, every correction or void of a match with no Event gets 409 `conflict`.
 - A correction or a void is not repeatable. A retry gets 409 `conflict`: read the match to see its `status` and `correction`.
-- To move a match to another Event, void it and submit a new match with a new `external_id`. The new one is refused when the match was played more than 30 days ago.
+- To move a match to another Event, void it and submit a new match with a new `external_id`. The new one is refused when the match was played more than 30 days ago. Make the new ID the match's current ID in your records, and keep the old one beside it.
 
 ## 8. Build against the sandbox
 
