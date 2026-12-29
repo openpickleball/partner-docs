@@ -74,6 +74,7 @@ What the drive changed in this plan:
 - Only the member who uploaded a file sees why its rows failed. The page says so. A second member opened the upload in the second drive. That member was added in the shell, not by an invite.
 - The app shows reasons in words, never the codes, and has no "Record" button when no row is ready. The page says both.
 - The setup section says that a new organizer starts in a trial period, and links what the report says about it.
+- Review changed how the page explains a duplicate. "What the report says" is the one definition, and "Check a file first" links it. Read in the backend, not followed.
 - The check happens on the upload form, so the quick start has one more step: check, review and record, then the report.
 
 ### 2. Tests first
