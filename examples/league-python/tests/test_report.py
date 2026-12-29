@@ -17,13 +17,16 @@ def line(**changes: Any) -> str:
 
 
 def test_a_rating_line_holds_its_reliability() -> None:
-    text = line(established=True)
-    assert text.startswith("doubles 3.569, reliability 13.8 (new)")
-    assert "provisional" not in text
+    assert line().startswith("doubles 3.569, reliability 13.8 (new)")
 
 
-def test_a_rating_not_established_is_labeled_provisional() -> None:
-    assert "doubles 3.569 (provisional), reliability 13.8 (new)" in line()
+def test_a_rating_not_established_gets_no_label_of_its_own() -> None:
+    assert line(established=False) == line(established=True)
+
+
+@pytest.mark.parametrize("provisional", [True, False])
+def test_a_rating_line_never_says_provisional(provisional: bool) -> None:
+    assert "provisional" not in line(provisional=provisional).lower()
 
 
 def test_a_provisional_update_says_it_may_change() -> None:
@@ -32,8 +35,8 @@ def test_a_provisional_update_says_it_may_change() -> None:
 
 
 def test_a_pilot_rating_says_so() -> None:
-    assert line(demonstration=True).endswith("[pilot rating]")
-    assert "pilot" not in line(demonstration=False)
+    assert line(demonstration=True).endswith("[Pilot rating]")
+    assert "pilot" not in line(demonstration=False).lower()
 
 
 def test_a_rating_without_reliability_is_refused() -> None:
@@ -58,8 +61,8 @@ def test_a_found_player_prints_each_format() -> None:
     }
     lines = player_lines(result)
     assert lines[0] == "sandbox-player-1 (P-TEST-0001):"
-    assert lines[1].strip().startswith("singles 3.1 (provisional), reliability 5.0")
-    assert lines[2].strip().startswith("doubles 3.569 (provisional), reliability 13.8")
+    assert lines[1].strip().startswith("singles 3.1, reliability 5.0")
+    assert lines[2].strip().startswith("doubles 3.569, reliability 13.8")
 
 
 def test_the_report_lists_matches_and_attention() -> None:
