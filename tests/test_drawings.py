@@ -23,6 +23,14 @@ ELEMENTS = {
     *("svg", "title", "desc", "style", "defs", "marker", "g", "rect", "path", "line"),
     *("polygon", "circle", "text", "tspan"),
 }
+ATTRIBUTES = {
+    *("class", "d", "height", "id", "marker-end", "markerHeight", "markerUnits", "markerWidth"),
+    *("orient", "refX", "refY", "rx", "viewBox", "width", "x", "x1", "x2", "y", "y1", "y2"),
+}
+# What can load something. A backslash can hide any of the others in CSS.
+LOADS = re.compile(
+    r"\\|//|@import|@font-face|image-set|image\(|src\(|url\((?!#[\w-]+\))", re.IGNORECASE
+)
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+\.svg)\)(?:\{([^}]*)\})?")
 # What would go stale, or what a partner should not show players.
 STALE = re.compile(
@@ -67,12 +75,16 @@ def test_a_drawing_loads_nothing(drawing: Path) -> None:
     text = drawing.read_text()
     root = ElementTree.fromstring(text)
     assert {element.tag.removeprefix(SVG) for element in root.iter()} <= ELEMENTS
+    styles = list(root.iter(f"{SVG}style"))
+    assert len(styles) == 1
+    assert not LOADS.search("".join(styles[0].itertext()))
+    # The parsed values, so that a character reference cannot hide anything.
     for element in root.iter():
-        for name in element.attrib:
-            assert not name.lower().startswith("on"), name
-            assert not name.lower().endswith("href"), name
-    assert not re.search(r"@import|@font-face|<!DOCTYPE|<\?xml-stylesheet", text, re.IGNORECASE)
-    assert not re.search(r"url\((?!#[\w-]+\))", text, re.IGNORECASE)
+        assert set(element.attrib) <= ATTRIBUTES
+        for value in element.attrib.values():
+            assert not LOADS.search(value), value
+    # The parser drops these, so read the file's own text.
+    assert not re.search(r"<!DOCTYPE|<\?xml-stylesheet", text, re.IGNORECASE)
     assert "<!-- SPDX-License-Identifier: CC-BY-4.0 -->" in text
 
 
