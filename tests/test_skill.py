@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 import markdown
 import pytest
+from card_words import CARDS_OFF
 
 from collection_check import config, skill, skill_flows
 from collection_check.__main__ import skill_problems
@@ -249,14 +250,6 @@ def test_every_code_block_of_a_committed_skill_is_checked(folder: Path) -> None:
     assert all(skill_flows.check_card(block) == [] for block in cards)
 
 
-CARDS_OFF = re.compile(
-    r"\bcards?\b[^.]*\b(?:is|are)\b[^.]*\b(?:off|not (?:yet )?on)\b"
-    r"|\b(?:before|until|not)\b[^.]*\bcards (?:are )?on\b"
-    r"|production[^.]*Rating not available|Rating not available[^.]*production",
-    re.IGNORECASE,
-)
-
-
 @pytest.mark.parametrize(
     ("line", "says_so"),
     [
@@ -265,7 +258,11 @@ CARDS_OFF = re.compile(
         ("Before cards are on, read the ratings.", True),
         ("OPEN has not turned cards on.", True),
         ('In production, every card says "Rating not available".', True),
+        ("Rating cards are not live in production.", True),
+        ("Cards aren't on yet.", True),
+        ("OPEN has not turned on rating cards.", True),
         ("Cards are on. `sandbox-player-1` starts connected.", False),
+        ("Do not put cards on a page that anyone can cache.", False),
         ("Stop asking for the card, and take it off your pages.", False),
     ],
 )
