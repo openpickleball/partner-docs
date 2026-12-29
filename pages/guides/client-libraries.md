@@ -18,7 +18,7 @@ You do not need a client to use OPEN. Every step of the [integration guide](inte
 
 ## Before you start
 
-- Any app that shows an OPEN rating must show its reliability next to it, and label a rating that is not `established` as provisional. See [Showing OPEN ratings](integration.md#showing-open-ratings).
+- Any app that shows an OPEN rating must show its reliability next to it, and the label "Pilot rating" while ratings are pilot ratings. See [Showing OPEN ratings](integration.md#showing-open-ratings).
 - The clients send your client secret, so use them on your server only. Never put the secret in a browser or a mobile app.
 - Start the [partner sandbox](sandbox.md) and keep the values it prints in your shell, as the [quick start](quick-start.md#before-step-1-start-the-sandbox-and-get-a-token) shows: `OPEN_BASE_URL`, `CLIENT_ID`, `CLIENT_SECRET`, and `PLAYER`.
 

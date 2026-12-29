@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
   api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.5.0, checked against OPEN API release v0.3.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.6.0, checked against OPEN API release v0.3.0.
 
 No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Never present one to players as an official OPEN rating. [The pilot](https://partner.openpb.org/#the-pilot) says more.
 
@@ -123,8 +123,8 @@ The results keep the request order. An ID that resolves comes back `found: true`
 The same lookup gives each player's ratings, and their peak ratings when the body sets `include_peaks` to true (else `peak_ratings` is null). Show each one with its reliability (rule 1):
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
-- `established`: false means show the rating labeled as provisional, next to its reliability.
-- `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. Say so in other words than "provisional", such as "may change", so the two labels stay apart.
+- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The reliability you show already says this, so add no other label.
+- `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. This is a field for your code. Do not show players the word "provisional": the label "Pilot rating" already says that the rating can change.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live.
 - `demonstration`: true for a pilot rating, which is unofficial and can change. Every rating is one today. Show the label "Pilot rating" next to it, and never present it as an official OPEN rating. OPEN recommends its own rating card, on a player's profile, once the player has connected their account: see [What you may show players](https://partner.openpb.org/#what-you-may-show-players).

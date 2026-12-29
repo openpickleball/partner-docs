@@ -18,8 +18,8 @@ OPEN's card does this for you. In your own screens, use what comes with every ra
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. Show it next to the rating, every time.
 - `reliability_level`: the same in words, `new`, `building`, or `reliable`, if you want words instead of a number.
-- `established`: false means show the rating labeled as provisional, next to its reliability.
-- `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
+- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The reliability you show already says this, so add no other label.
+- `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. This is a field for your code. Do not show players the word "provisional": the label "Pilot rating" already says that the rating can change.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. It is optional to show. If you show it, say that it is an estimate, never a promise.
 
 ## The steps
@@ -147,7 +147,7 @@ The answer has the player's OPEN Code, a link to their OPEN profile, and one rat
 }
 ```
 
-Show `rating` with `reliability` (or `reliability_level`) next to it. This player is not `established`, so label the rating as provisional.
+Show `rating` with the label "Pilot rating" and its `reliability` (or `reliability_level`) next to it. This player is not `established`. The level `new` already says so, so add no other label.
 
 When a request fails, branch on the error's `code`, never on its `message`:
 
