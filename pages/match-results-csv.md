@@ -173,7 +173,7 @@ The app always checks a file before it records anything:
 
 1. On [Organize](https://app.openpb.org/organizer), choose **Upload results** on the Event.
 2. Choose the file and the options, then choose **Check the file**.
-3. Read the review. **Ready** lists the rows that would be recorded, **Duplicates** the matches OPEN already has, and **Can't record** the rows that failed, each with the reason.
+3. Read the review. **Ready** lists the rows that would be recorded, **Duplicates** the rows whose match is already in OPEN or in an earlier row of the file, and **Can't record** the rows that failed, each with the reason.
 4. To record the rows under **Ready**, choose the button that starts with **Record**. To record nothing, choose **Cancel**, fix the file, and check it again. When no row is ready, there is no **Record** button, and the app says that the file has nothing to record.
 
 The review shows what the report would say now, with the same results, reasons, and warnings. OPEN does not keep a file that you only check.
