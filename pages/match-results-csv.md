@@ -25,7 +25,7 @@ Do these steps once, in this order. After that, you only create [Events](glossar
     - Give the club your organizer's [OPEN Code](glossary.md#open-code). It starts with `G`, and is on [Organize](https://app.openpb.org/organizer) under **Your organizers**.
     - An admin of the club opens the club from **Organize**, chooses **Manage organizers**, enters your code, and chooses **Allow organizer**. The admin needs two-factor sign-in too.
     - If the club is not on OPEN yet, somebody who runs it [creates it](https://app.openpb.org/clubs/new). That can be you: if you run the club too, create it and allow your own organizer.
-    - Ask for the club's OPEN Code, which starts with `C`. You need it in the next step.
+    - Ask for the club's OPEN Code, which starts with `C`. You need it in the next step. Somebody who runs the club finds it on the club's page: open the club from **Organize**.
 5. **Apply for verification.** On [Organize](https://app.openpb.org/organizer), choose **Apply** next to your organizer's name. Fill in the form and choose **Send for review**. A [moderator](glossary.md#moderator) reads it and may ask you a question. There is no set time for a decision. The form asks for:
     - links to public pages that list your past or upcoming events, at least one, each starting with `https://`,
     - about how many events and matches you have in a month,
@@ -37,7 +37,7 @@ Do these steps once, in this order. After that, you only create [Events](glossar
 
 6. **Create the Event.** Once OPEN has verified your organizer, open [Organize](https://app.openpb.org/organizer) and choose **New Event**. Enter its name, kind, start date, and end date, and choose **Create Event**. Every match in your file must fall within those dates.
 
-A newly verified organizer starts in a [new organizer review period](glossary.md#review-period), which the OPEN app and the API call a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
+A newly verified organizer starts in a [new organizer review period](glossary.md#review-period), which the OPEN app and the API call a trial period. Its matches do not count until a player on each team confirms them or a moderator [releases](glossary.md#release-a-match) them. [What the report says](#what-the-report-says) has more.
 
 OPEN normally emails each player a link to the match, where they confirm or [dispute](glossary.md#dispute) the score. The email can take an hour or more, and players cannot turn it off. The match is also in their matches in the OPEN app, marked **Needs your confirmation**, until somebody on their team confirms it.
 
