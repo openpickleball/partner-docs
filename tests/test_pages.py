@@ -266,9 +266,9 @@ def test_the_old_words_are_told_from_the_api_field(text: str, old: bool) -> None
     assert bool(OLD_WORDS.search(text)) is old
 
 
-# Where a reader meets OPEN's words about ratings.
+# Where a reader or an agent meets OPEN's words about ratings.
 READER_PLACES = ("pages", "overrides", "skills", "collection", "examples/league-python")
-READER_PLACES += ("README.md", "CONTRIBUTING.md")
+READER_PLACES += ("README.md", "CONTRIBUTING.md", "CLAUDE.md")
 
 
 def tracked(*places: str) -> list[str]:
@@ -286,7 +286,7 @@ def holding(pattern: re.Pattern[str], names: list[str]) -> list[str]:
 
 def test_a_rating_is_called_a_pilot_rating() -> None:
     """Readers see "pilot rating". Only the API field is named `demonstration`."""
-    files = tracked(*READER_PLACES, "CLAUDE.md")
+    files = tracked(*READER_PLACES)
     assert "pages/index.md" in files
     assert holding(OLD_WORDS, files) == []
 
@@ -301,6 +301,7 @@ STATUS_NOTICE = (
 
 # Every other place that repeats the notice, word for word. Add a new one here.
 NOTICE_COPIES = [
+    "CLAUDE.md",
     "CONTRIBUTING.md",
     "README.md",
     "collection/README.md",
@@ -340,11 +341,7 @@ def test_every_place_repeats_the_banner(name: str) -> None:
 
 
 def test_the_old_pilot_wording_does_not_come_back() -> None:
-    """Pilot matches count, so no place says that a rating is only a test.
-
-    CLAUDE.md is left out: its hard rule 5 still has the old words, and only the
-    maintainer changes the file that directs agents.
-    """
+    """Pilot matches count, so no place says that a rating is only a test."""
     assert holding(re.compile(r"for\s+testing", re.IGNORECASE), tracked(*READER_PLACES)) == []
 
 
