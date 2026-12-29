@@ -31,7 +31,7 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
 ## Files that change
 
 - `pages/guides/quick-start.md`, "Show reliability next to every rating":
-  - > - `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The reliability you show already says this, so add no other label.
+  - > - `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The level already says this, so add no other label. (review change)
   - > - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. This is a field for your code. Do not show players the word "provisional": the label "Pilot rating" already says that the rating can change.
   - After the sample answer: > Show `rating` with the label "Pilot rating" and its `reliability` (or `reliability_level`) next to it. This player is not `established`. The level `new` already says so, so add no other label.
 - `pages/guides/integration.md`, "Showing OPEN ratings": the same two bullets as the quick start.
@@ -45,7 +45,8 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
 - `collection_check/example.py`: `WITH_RELIABILITY` loses the optional label. `check_runs` reports `Run N printed the word "provisional", which players should not see.` when a run's output holds it, in any case.
 - `tests/test_collection_check.py`: the sample runs in the new format, and a new test for that problem.
 - `tests/test_pages.py`: the wording test. (review change) Also a test that a printed label reads "Pilot rating".
-- `CONTRIBUTING.md`, "Writing pages": > - Do not tell partners to show players the word "provisional". The label "Pilot rating" and the reliability already say it. Keep the API's `provisional` and `established` fields where a page describes an answer.
+- `CONTRIBUTING.md`, "Writing pages": > - Do not tell partners to show players the word "provisional". The label "Pilot rating" and the reliability level already say it. Keep the API's `provisional` and `established` fields where a page describes an answer. (review change)
+- `CONTRIBUTING.md`, "The example league integration": (review change) the list of what `collection_check example` checks also says that neither run prints the word "provisional".
 
 ## Order of work
 
@@ -57,7 +58,7 @@ Domain skills: test-driven-development: invoke, for the example, its check, and 
 ## Risks
 
 - **Losing a true signal.** A partner may think `established` is now useless. The bullets still say what it means.
-- **A reliability number without its level.** An old stored rating can hold a reliability of 60 or more and not be established. The number alone would not show that. The issue allows the number or the level, and the bullet says what the level is, so a partner can tell.
+- **A reliability number without its level.** An old stored rating can hold a reliability of 60 or more and not be established. The number alone would not show that. The issue allows the number or the level, and the bullet says what the level is, so a partner can tell. (review change) The bullet says that the level, not the reliability, already says it.
 - **The check's regular expression.** Too loose, it would accept a rating without its reliability. The existing test for that stays.
 - **The skill's strict text rules.** `collection_check skill` reads the new sentences.
 - **#58, #55 and #53 edit nearby lines later.** They come after this one.

@@ -123,7 +123,7 @@ The results keep the request order. An ID that resolves comes back `found: true`
 The same lookup gives each player's ratings, and their peak ratings when the body sets `include_peaks` to true (else `peak_ratings` is null). Show each one with its reliability (rule 1):
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. `reliability_level` is a label for it: `new`, `building`, or `reliable`.
-- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The reliability you show already says this, so add no other label.
+- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The level already says this, so add no other label.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. This is a field for your code. Do not show players the word "provisional": the label "Pilot rating" already says that the rating can change.
 - `reliability_path`: an estimate of what would raise the reliability to the level of an established rating. Null for a rating stored before OPEN kept it. It is never a promise: say what `assumed_match` it assumes, or leave it out.
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live.

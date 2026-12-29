@@ -502,7 +502,7 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 
 - `reliability`: the OPEN-earned reliability, 0 to 100. Show it next to the rating, every time you show the rating.
 - `reliability_level`: a plain label for it, `new`, `building`, or `reliable`, if you want words instead of a number.
-- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The reliability you show already says this, so add no other label.
+- `established`: false means OPEN cannot call the rating reliable yet, so its `reliability_level` is `new` or `building`. The level already says this, so add no other label.
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change. This is a field for your code. Do not show players the word "provisional": the label "Pilot rating" already says that the rating can change.
 - `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live. Partner reads return only these two.
