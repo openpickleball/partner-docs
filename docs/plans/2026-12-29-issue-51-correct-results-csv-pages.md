@@ -29,6 +29,7 @@ A copy of both trees is in `/tmp/claude-1000/s/766423134795/scratchpad/i51/` (`f
 - `pages/submission-format.md`: the "Win by" and "Score cap" items in "Values set once per upload" only
 - `collection_check/results_csv.py`: `CODES_BACKEND_TABLE_OMITS` and its comment
 - `tests/test_results_csv.py`
+- `CONTRIBUTING.md`, "The match results CSV": added after review, so that a later change of the app's screens updates the page
 - This plan, when the work departs from it
 
 ## Order of work
@@ -126,7 +127,7 @@ Do not copy how long a trial or a new member's wait lasts, or how many matches e
 
 ## Risks
 
-- **The page describes a screen that has moved on.** The app deploys on its own schedule. The page uses the labels at `aaa22880` and links by address. Nothing checks them later. The PR says so.
+- **The page describes a screen that has moved on.** The app deploys on its own schedule. The page uses the labels at `aaa22880` and links by address. No check reads them later. The PR and `CONTRIBUTING.md` say so.
 - **Unreleased behavior.** Frontend `main` is ahead of production. Only `aaa22880` counts.
 - **The local sandbox differs from production.** Emails print to a log, and a moderator step is stood in for. The PR says which steps.
 - **Two pages in work elsewhere.** #52 changes `pages/getting-approved.md`, which this plan only links. #49 changes the status banner, not these pages. #55 rewords "trial period" here later, and #53 links this page.
