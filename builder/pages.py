@@ -2,10 +2,13 @@
 """Stage the pages to publish, write the generated config, and the llms files.
 
 The build copies the published pages into one folder, adds the API
-reference pages, and runs Zensical on that folder. /llms.txt and
-/llms-full.txt are written from the same folder, in navigation order, so
-text held out of the site (the guides, and the guide blocks in other
-pages, while site.toml holds them) is held out of them too.
+reference pages, and runs Zensical on that folder. The pages in /llms.txt
+and /llms-full.txt come from the same folder, in navigation order, so text
+held out of the site (the guides, and the guide blocks in other pages,
+while site.toml holds them) is held out of them too. The status notice,
+the skills, TOOLS, and the API reference section do not pass through that
+filter, so they must link no guide. The one exception is the text of the
+signed API document, which links guides and is published as it is.
 """
 
 from __future__ import annotations
@@ -51,8 +54,8 @@ class Link:
     description: str
 
 
-# What /llms.txt lists besides the pages and the skills. Link no guide here:
-# the list stays the same while the guides are held. Name no version.
+# What /llms.txt lists besides the pages, the API reference, and the skills.
+# Link no guide here: the list stays the same while the guides are held. Name no version.
 TOOLS = (
     Link(
         "Example league integration",

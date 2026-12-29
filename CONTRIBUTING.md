@@ -28,7 +28,7 @@ The last command builds the site into `site/`. The host runs the same command wi
 6. Puts `<!--email_off-->` and `<!--/email_off-->` around each email address in the built pages, or around the whole link that holds it. Without them, the host's Cloudflare edge hides the address from a reader with no JavaScript. The build finds the addresses itself: a new address needs no markup.
 7. Writes `site/llms.txt` and `site/llms-full.txt`. Both open with the status notice from `overrides/main.html`. A held page is never in them.
     - `llms.txt` is an index. It links each page in navigation order, each release's reference and `openapi.json`, each skill in `skills/`, and the tools in `TOOLS` in `builder/pages.py`. A new skill is listed with no edit, by the `name` and `description` in its `SKILL.md`.
-    - `llms-full.txt` holds the full text of each page, except the per-release reference pages. Instead of those, it has one section with the operations a partner uses in the latest release, and the schemas they use. Those are the operations that accept a partner token, and those under the tags in `SETUP_TAGS` in `builder/openapi_markdown.py`. The build fails when a release has no operation for one of these rules. A test fails when the file is over 500,000 bytes.
+    - `llms-full.txt` holds the full text of each page, except the per-release reference pages. Instead of those, it has one section with the operations a partner uses in the latest release, and the schemas they use. Those are the operations that accept a partner token, and those under the tags in `SETUP_TAGS` in `builder/openapi_markdown.py`. The build fails when the latest release has no operation for one of these rules. A test fails when the file is over 500,000 bytes.
 
 ## Writing pages
 

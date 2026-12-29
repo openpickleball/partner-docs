@@ -168,6 +168,11 @@ def test_render_partner(full_document: dict[str, Any]) -> None:
     for tag in ("v9.9.9", "v9.9.8"):
         assert f"(https://x.test/api/{tag}/)" in section
         assert f"(https://x.test/api/{tag}/openapi.json)" in section
+    intro = section[: section.index("Made up for tests.")]
+    assert "`SessionTokenAuth` or `SessionAuth`" in intro
+    assert "signed in to an OPEN account, not a partner token" in intro
+    assert "(https://api.openpb.org/_allauth/openapi.html)" in intro
+    assert "guides/" not in intro
     assert "{#op-register_app}" in section
     assert "list_rankings" not in section
     links = set(re.findall(r"\]\(#([^)]+)\)", section))

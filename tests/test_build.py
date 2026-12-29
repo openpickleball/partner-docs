@@ -48,9 +48,11 @@ REPOSITORY_URL = re.compile(
 
 
 def test_the_llms_files_hold_what_a_partner_needs() -> None:
+    cfg = config.load(ROOT / "site.toml")
+    if not cfg.releases:
+        pytest.skip("There is no partner operations section with no release listed.")
     subprocess.run([sys.executable, "-m", "builder"], cwd=ROOT, check=True)
     site = ROOT / "site"
-    cfg = config.load(ROOT / "site.toml")
     index = (site / "llms.txt").read_text()
     full = (site / "llms-full.txt").read_text()
     assert len(full.encode()) <= LLMS_FULL_MAX_BYTES

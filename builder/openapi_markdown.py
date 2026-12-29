@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Render an OpenAPI 3 document as one Markdown page.
+"""Render an OpenAPI 3 document as Markdown.
 
-The page is plain Markdown, so the site and /llms-full.txt read the same
-text, and the reference needs no script from another host. Text from the
-document is escaped so it cannot add raw HTML to the page.
+render() writes a release's full reference page for the site.
+render_partner() writes the section for /llms-full.txt, with only the
+latest release's partner operations. Both are plain Markdown, so the
+reference needs no script from another host. Text from the document is
+escaped so it cannot add raw HTML to the page.
 """
 
 from __future__ import annotations
@@ -335,8 +337,8 @@ def refs_in(node: object) -> set[str]:
 def partner_document(document: dict[str, Any]) -> dict[str, Any]:
     """The document with only the operations a partner uses, and what they reach.
 
-    It fails when a rule selects no operation, such as after a tag is
-    renamed, so that the build never drops operations without a word.
+    It fails when a rule selects no operation at all, such as after a tag is
+    renamed. It does not notice when only some of a tag's operations move.
     """
     paths: dict[str, dict[str, Any]] = {}
     schemes: set[str] = set()
@@ -386,7 +388,12 @@ def render_partner(document: dict[str, Any], tags: tuple[str, ...], api_url: str
         f"This section is from backend release [{tag}]"
         f"(https://github.com/openpickleball/backend/releases/tag/{tag}). It holds only the "
         f"operations that accept {code(PARTNER_AUTH)} or are tagged {setup}, and the schemas "
-        "they use. Every other operation is left out. The full reference of each listed "
+        "they use. The operations that list `SessionTokenAuth` or `SessionAuth` take the "
+        "session of a person signed in to an OPEN account, not a partner token. The "
+        "[account API reference](https://api.openpb.org/_allauth/openapi.html) says how to "
+        "sign in.",
+        "",
+        "Every other operation is left out. The full reference of each listed "
         "release has all of that release's operations:",
         "",
     ]
