@@ -21,7 +21,7 @@ Each run:
 - **One token.** A token is reused until it is close to expiry: a minute before, or a quarter of its lifetime for a short token. After a 401, it gets one new token and sends the request once more. A second 401 stops the run.
 - **429.** It waits the `Retry-After` seconds, then sends the same request once more. One wait per request, also across a resend after a 401: a second 429 stops the run. It does not loop. A missing `Retry-After`, or one over `--max-wait` (300 seconds by default), stops the run without waiting.
 - **Failures are kept.** A match OPEN refuses is kept in the state file with OPEN's reasons: the code, the message, and each field error. The next run does not send it again while its payload is unchanged, and says so, unless it failed only for a missing link that is now confirmed.
-- **Idempotent recovery.** A match whose `external_id` OPEN already recorded (field code `duplicate_external_id`) is marked recorded, with the earlier match's OPEN Code from `existing_code`.
+- **Idempotent recovery.** A match whose `external_id` OPEN already recorded (field code `duplicate_external_id`) is marked recorded, with the earlier match's OPEN Code from `existing_code`. The program then reads its status, because the earlier match may be voided.
 - **At most 100.** Bulk bodies, lookups, and status reads send at most 100 values a request.
 - **Reliability next to every rating.** A rating is printed with its `reliability` and `reliability_level`, with a note when it may change, and with the label "Pilot rating". A player OPEN does not find or share prints no rating.
 - **Credentials from the environment only.** Nothing is written to a file or a log except the outcome of each match.
