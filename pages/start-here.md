@@ -38,7 +38,7 @@ In other words:
 | **Read ratings** | You want the rating numbers inside your own screens. | A developer |
 | **Send matches from your software** | Your software already holds the results, and you want it to send them to OPEN by itself. | A developer. This is the most work. |
 
-You can use more than one. If you have no developer, upload a CSV file.
+You can use more than one. If you have no developer, upload a CSV file. Home [compares how much work each option is](index.md#compare-the-options).
 
 ## What you need first
 
