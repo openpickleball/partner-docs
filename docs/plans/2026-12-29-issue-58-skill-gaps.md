@@ -131,11 +131,11 @@ New bullet: "The application may also [send a match with no Event](https://partn
 
 ### `skills/open-match-submission/references/error-codes.md`
 
-- 409 `duplicate_match`: "OPEN already has a match with this `external_id`, or this result. Look at the field code: the `duplicate_external_id` and `duplicate_match` rows below say what to do. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send the match again as it is, and never retry it under a new `external_id`."
+- 409 `duplicate_match`: "OPEN already has a match with this `external_id`, or this result. Look at the field code: the `duplicate_external_id` row below says to act on the earlier match's `status`, and the `duplicate_match` row says when to send a match once more. Use `existing_code` when the item has it: OPEN names the earlier match only when your application may know it. Do not send the match again as it is, and never retry it under a new `external_id`."
 - field `duplicate_external_id`: "Your application already used this `external_id`, for example in a request whose answer you lost. The earlier match can have any status, voided included. Read it with `existing_code`, and act on its `status`, as section 5 of the skill says."
 - field `too_old`: "an earlier request may have recorded it" gains ", so read its `status`".
 
-`Retry?` stays as on the error codes page.
+(The first row's second sentence changed while building: test 1 needs `status` or `voided` on every line that names `duplicate_external_id`.) `Retry?` stays as on the error codes page.
 
 ### `skills/open-match-submission/references/field-mapping.md`
 

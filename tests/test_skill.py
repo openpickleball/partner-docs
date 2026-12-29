@@ -6,7 +6,9 @@ import re
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+import markdown
 import pytest
 
 from collection_check import config, skill
@@ -269,6 +271,38 @@ def test_the_committed_skill_shows_a_void_with_a_reason() -> None:
         if item.start.startswith("DELETE ") and item.body
     ]
     assert [body for body in bodies if body.get("reason")], "no DELETE has a reason"
+
+
+def heading_ids(page: Path) -> set[str]:
+    """The anchors of a page's headings, made with the site's Markdown extensions."""
+    reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
+    reader.convert(re.sub(r"\A---\n.*?\n---\n", "", page.read_text(), flags=re.DOTALL))
+    waiting, ids = list(reader.toc_tokens), set()
+    while waiting:
+        token = waiting.pop()
+        ids.add(token["id"])
+        waiting += token["children"]
+    return ids
+
+
+def test_the_committed_skill_links_real_pages_and_headings_of_this_site() -> None:
+    links = {
+        (path.name, link.rstrip(".,;:"))
+        for path in skill.markdown_files(SKILL)
+        for link in re.findall(r"https://partner\.openpb\.org[^\s)>\]`]*", path.read_text())
+    }
+    assert links
+    wrong = []
+    for name, link in sorted(links):
+        parts = urlsplit(link)
+        if parts.path == "/llms.txt":  # the build writes it
+            continue
+        page = ROOT / "pages" / f"{parts.path.strip('/') or 'index'}.md"
+        if not page.is_file():
+            wrong.append(f"{name}: {link} names no page")
+        elif parts.fragment and parts.fragment not in heading_ids(page):
+            wrong.append(f"{name}: {link} names no heading of {page.name}")
+    assert wrong == []
 
 
 @pytest.mark.parametrize(
