@@ -65,7 +65,7 @@ Between "Current status" and "The pilot", add:
 
 - **To show ratings, we recommend OPEN's rating card,** on a player's profile, once the player has signed in with OPEN and connected their account to your app. [What you may show players](#what-you-may-show-players) has the rules.
 - **To show ratings before cards are on, read them.** That needs production access only. Show each number with the label "Pilot rating" and its reliability. Until OPEN turns cards on, every card in production says "Rating not available".
-- **In a phone app, read ratings too.** The card is made for web pages, on https websites that you register. OPEN has no card for native phone apps.
+- **In a phone app, read ratings too, through your server.** The card is made for web pages, on https websites that you register. OPEN has no card for native phone apps.
 - **To send match results, wait for [the pilot](#the-pilot) to open.** This goes for a CSV file and for your software.
 
 ### What a developer builds
@@ -74,7 +74,7 @@ Use this to ask for an estimate. The time depends on your software, so the table
 
 - **Show a rating card:** a way for players to sign in with OPEN, which is most of the work. Then a request from your server each time it builds the page, and two lines of HTML.
 - **Read ratings:** two requests from your server, one for an access token and one for the ratings, and a place to show them.
-- **Webhooks:** a public https address on your server that checks each event and answers quickly. Events about a rating come only for players who are linked to your app.
+- **Webhooks:** a public https address on your server that checks each event and answers quickly. Events about a rating come only for players who are linked to your app, usually through Log in with OPEN.
 - **Link accounts:** the same sign-in that a rating card needs, and a safe place for each player's tokens. An access token lasts one hour, so your server renews it.
 - **Send matches:** a link between your player IDs and OPEN's players, the requests that send matches, and a job that reads them again and handles refusals, corrections, and voids.
 
