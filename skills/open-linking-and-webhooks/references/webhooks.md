@@ -7,6 +7,8 @@ This page is part of the skill, and its rules hold here too. Production's base U
 | `rating.updated` | A player's singles or doubles rating changed. | `ratings:read`, and a confirmed link to the player: their own, recorded with `PUT /api/v1/me/platform-link` (the skill's section 2), or an Organizer's |
 | `match.confirmed`, `match.updated`, `match.deleted` | A match you submitted was confirmed, corrected, or voided. | `matches:read` |
 
+A rating event comes only when a rating changes. So read the player's current ratings once after they link, with `GET /api/v1/partner/players/{code}/ratings`. That read needs a client token with `ratings:read`, and reading a match needs one with `matches:read`: ask for these scopes too, next to `webhooks:manage`.
+
 ## Register the URL
 
 This takes a client credentials token. A player's token never works here.
@@ -42,7 +44,7 @@ Content-Type: application/json
  "created_at": "2026-01-15T17:00:00Z", "disabled_at": null, "disabled_by_open": false, "previous_secret_expires_at": null, "secret": "whsec_<signing secret>"}
 ```
 
-Store the whole `secret` at once: OPEN shows it only here. If you lose the answer, do not register again. Find the endpoint with `GET /api/v1/partner/webhooks`, and get a new secret with `POST /api/v1/partner/webhooks/{code}/rotate-secret`. The URL must use port 443 and a host name that resolves only to public addresses. A public IP address is accepted too, but a host name is recommended.
+Store the whole `secret` at once: OPEN shows it only here. If you lose the answer, do not register again. Find the endpoint with `GET /api/v1/partner/webhooks`, which answers a plain list of your endpoints with no secret in it, and get a new secret with `POST /api/v1/partner/webhooks/{code}/rotate-secret`. The URL must use port 443 and a host name that resolves only to public addresses. A public IP address is accepted too, but a host name is recommended.
 
 ## Check the signature
 

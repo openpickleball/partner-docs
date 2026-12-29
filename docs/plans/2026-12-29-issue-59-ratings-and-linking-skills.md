@@ -125,7 +125,7 @@ The tests of the new blocks are in their own file, since `tests/test_skill.py` i
 - **Two skills that repeat the match skill.** Each repeats only what it needs to stand alone: the token, the error rules, and the sandbox start.
 - **Size.** The pages have about 17 KB left in `llms-full.txt`. The skill files are not in it.
 
-Not here: the match submission skill's text, a skill for the CSV path, a sample program for each skill (the quick start has a receiver to copy), and rating history.
+Not here: the match submission skill's text (except one clause, as 0.7.1), a skill for the CSV path, a sample program for each skill (the quick start has a receiver to copy), and rating history.
 
 ## Proof
 

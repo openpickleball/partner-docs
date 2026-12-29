@@ -57,7 +57,8 @@ EXAMPLE_KEY = b"made-up-secret-for-this-example!"
 WHOLE_SECRET = re.compile(r"whsec_[A-Za-z0-9+/=]{8,}")
 SIGNED_FORM = "{webhook-id}.{webhook-timestamp}.{body}"
 DELIVERY_HEADERS = ("webhook-id", "webhook-timestamp", "webhook-signature")
-# The data fields the backend's page says can be null, by event type.
+# The data fields the backend's page says can be null, for the one event with
+# such fields that the page has an example of. It has none of match.updated.
 NULLABLE = {
     "rating.updated": {
         "old_rating",
