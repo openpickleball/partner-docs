@@ -35,7 +35,8 @@ The last command builds the site into `site/`. The host runs the same command wi
 - Plain, short sentences. No emojis and no em dashes. Prefer "player", "match", and "organizer" over generic words like "user".
 - Load nothing from another host: no web fonts, CDN scripts, or remote images. The site must load while every OPEN service is down.
 - Describe the pinned release: the backend release in `api.releases` and `collection.toml`. Never describe unreleased backend `main`. Check a rule against the code at that tag.
-- Keep the status notice: no OPEN rating is live, and any rating the API serves is a pilot rating: it is for testing and can change.
+- Keep the status notice, word for word: "No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do." `overrides/main.html` holds it, and a test in `tests/test_pages.py` compares every copy with it. When a new page repeats the notice, add the page to the list in that test.
+- A page that mentions the pilot links [The pilot](https://partner.openpb.org/#the-pilot) on Home, which explains it. Say together that matches carry over and that ratings can change. Say "confirmed" matches, because no other match counts. Name the pilot's month on Home only.
 
 ## Integration guides
 

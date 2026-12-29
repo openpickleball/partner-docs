@@ -8,7 +8,7 @@ This guide takes your platform from its first token to production. Follow the st
 
 !!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a pilot rating (`demonstration: true`): it is for testing and can change. Do not show it to players as an OPEN rating.
+    No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Read [what you may show players](../index.md#what-you-may-show-players).
 
 ## How an integration works
 
@@ -243,7 +243,7 @@ When a player has no peak in singles or doubles, `replay` is null and `peaks` is
 }
 ```
 
-No OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
+No official OPEN rating is live, so do not decide who may enter an event with a peak yet. The backend's [guidance on peak ratings](https://github.com/openpickleball/backend/blob/v0.3.0/docs/peak-ratings.md) says more.
 
 ## 5. Submit one match
 
@@ -442,6 +442,8 @@ The [sandbox check](sandbox.md#check-your-integration) report is advisory. You m
 
 ## 11. Get access to Organizers and their players
 
+Wait for [the pilot](../index.md#the-pilot) to open before you send match results to production.
+
 Your application submits matches only for the Events of a verified Organizer that owns it or granted it access. To get a grant, give the Organizer's admin your `client_id`. The admin enters it in the OPEN app, on the Organizer's platforms page, and can remove the grant at any time. Only an approved production application can be granted.
 
 `GET /api/v1/partner/organizers` lists the Organizers your application acts for, by OPEN Code, with `relation` (`owner` or `grant`) and `verified`.
@@ -504,9 +506,9 @@ The OPEN standard requires any app that shows an OPEN rating to show its reliabi
 - `provisional`: true means the rating holds updates a full replay has not confirmed yet, and can change.
 - `reliability_path`: an estimate of what would raise the reliability to `target`, the level of an established rating. It is null for a rating stored before OPEN kept it. See [Showing the reliability path](#showing-the-reliability-path).
 - `official`: true for `singles` and `doubles`, the two formats that OPEN's official ratings will use. It does not make a rating live. Partner reads return only these two.
-- `demonstration`: true for a pilot rating, which is for testing and can change. Every rating is one today. Do not show a pilot rating to players as an OPEN rating.
+- `demonstration`: true for a pilot rating, which is unofficial and can change. Every rating is one today. Show the label "Pilot rating" next to it, and never present it as an official OPEN rating.
 
-OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) shows the reliability for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on.
+We recommend OPEN's own [rating card](quick-start.md#step-2-show-the-rating-card) on a player's profile, once the player has connected their account. The card shows the reliability and the label for you. It shows a rating only for players who linked your application, and it is off in production until OPEN turns it on. [What you may show players](../index.md#what-you-may-show-players) says more.
 
 A [peak rating](#peak-ratings) follows the same rule: show its own reliability next to it.
 
@@ -563,6 +565,7 @@ Before your first production match:
 1. Register, and get production access (steps 9 and 10).
 2. Get a grant from each Organizer you submit for, and its Events' OPEN Codes (step 11).
 3. Have each Organizer link and confirm your player IDs (step 11). Until a player is linked, matches naming them fail with [`unmapped_player`](../error-codes.md#field-codes).
+4. Check that [the pilot](../index.md#the-pilot) has opened.
 
 The submission format has no rating field: OPEN rates players from their matches.
 

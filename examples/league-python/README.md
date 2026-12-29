@@ -2,7 +2,7 @@
 
 A small Python program for a made-up league platform. It sends the league's results to OPEN and reads its players' ratings, against the [partner sandbox](../../pages/guides/sandbox.md) on your own machine. It follows the [integration guide](../../pages/guides/integration.md) step by step, with plain HTTP calls (httpx), so you can copy its parts into your own platform.
 
-> No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change. Do not show one to players as an OPEN rating.
+> No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating. Never present one to players as an official OPEN rating.
 
 ## What it does
 

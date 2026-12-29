@@ -12,6 +12,10 @@ You need no partner application, no API key, and no developer to do this. You do
 
 ## Before you start
 
+!!! warning "Set up now, and send results when the pilot opens"
+
+    You can do these steps now. Wait for [the pilot](index.md#the-pilot) to open before you send match results. No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do.
+
 Do these steps once, in this order. After that, you only create Events and upload files.
 
 1. **Create an account.** [Sign up](https://app.openpb.org/account/signup), open the link in the email OPEN sends you, and sign in.
@@ -50,7 +54,7 @@ Simple view does not show the code. A player who uses Simple view first chooses 
 2. Open the template. Keep the header row, and replace the made-up matches with yours, in the order they were played.
 3. Save the file as CSV, with UTF-8 encoding.
 4. In the app, open [Organize](https://app.openpb.org/organizer) and choose **Upload results** on the Event the matches belong to. Choose your file and [the options](#what-you-choose-when-you-upload), then choose **Check the file**.
-5. Read the review. Nothing is recorded yet. To record the matches under **Ready**, choose the button that starts with **Record**, such as **Record 12 matches**.
+5. Read the review. Nothing is recorded yet. To record the matches under **Ready**, choose the button that starts with **Record**, such as **Record 12 matches**. Do this only once [the pilot](index.md#the-pilot) has opened.
 6. Read the report. It lists every row and says what to fix.
 
 OPEN records the rows that pass, even when other rows fail. Fix the failed rows and upload the same file again: the rows already recorded show as duplicates and are not recorded twice. If you changed a match on OPEN since then, [change the file first](#before-you-upload-a-file-again).

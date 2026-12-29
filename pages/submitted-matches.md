@@ -10,7 +10,7 @@ The [submission format](submission-format.md) has the exact rules for each reque
 
 !!! warning "Pilot ratings only"
 
-    No OPEN rating is live. The ratings these matches produce today are pilot ratings: they are for testing and can change. Do not show them to players as OPEN ratings.
+    No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. The ratings these matches produce today are pilot ratings. Read [what the pilot means](index.md#the-pilot) and [what you may show players](index.md#what-you-may-show-players).
 
 ## Match statuses
 

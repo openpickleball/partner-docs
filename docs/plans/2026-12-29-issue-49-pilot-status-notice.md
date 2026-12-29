@@ -11,7 +11,7 @@ Domain skills: test-driven-development: invoke, for the notice tests. Django, AP
 - **`CLAUDE.md` is not changed here.** The issue lists its hard rule 5. That file directs agents, and the maintainer has not approved an edit to it in this run. The pull request gives the exact line to paste, and says "Part of #49" and not "Closes #49". Its old line is the one place left with "for testing", so the new test leaves that file out and says why.
 - The "provisional" label lines next to the changed ones stay as they are: #50 changes them.
 - `PILOT.md` in `openpickleball/.github` stays as it is. Its "for testing" is not repeated here.
-- **Text around the notice.** Before the notice test counts as done, read the text around every copy, and search every page for a sentence that contradicts the notice, such as one that says matches or ratings are only a test. Fix each one found and name it here.
+- **Text around the notice.** Before the notice test counts as done, read the text around every copy, and search every page for a sentence that contradicts the notice, such as one that says matches or ratings are only a test. Fix each one found and name it here. Found: besides the lines listed below, only the integration guide's list "Before your first production match", which did not say to wait for the pilot. It gets a fourth step.
 
 ## Acceptance criteria
 
@@ -83,7 +83,7 @@ NOTICE below means the four sentences of criterion 1, exactly.
 
 ## Proof
 
-- Criteria 1, 2, 9: `test_every_place_repeats_the_banner` reads the announce block, compares it with the literal sentences once, and looks for it in each listed file after joining Python string pieces and collapsing whitespace. `test_the_old_pilot_wording_does_not_come_back` finds no `for testing` in the tracked files of the places the "pilot rating" test uses, `CLAUDE.md` left out.
+- Criteria 1, 2, 9: `test_the_banner_is_the_status_notice` compares the announce block with the literal sentences. `test_every_place_repeats_the_banner` looks for them in each listed file, one test per file, after joining Python string pieces and collapsing whitespace. `test_the_old_pilot_wording_does_not_come_back` finds no `for testing` in the tracked files of the places the "pilot rating" test uses, `CLAUDE.md` left out.
 - Criterion 7: `test_the_pilot_month_is_in_one_place` finds "January 2027" in `pages/index.md` only.
 - Criterion 8: `uv run python -m collection_check skill`.
 - Criterion 10: `tests/test_build.py` builds both ways.

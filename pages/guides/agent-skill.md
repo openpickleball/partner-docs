@@ -8,7 +8,7 @@ Many platforms build their integration with an AI coding assistant. The OPEN mat
 
 !!! warning "Pilot ratings only"
 
-    No OPEN rating is live. Every rating the API serves is a pilot rating: it is for testing and can change. The skill tells the assistant never to show one to players as an OPEN rating.
+    No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. The skill tells the assistant never to present a pilot rating as an official OPEN rating.
 
 ## What it covers
 
