@@ -33,6 +33,7 @@ theme:
 # while site.toml holds the guides.
 nav:
   - Home: index.md
+  - Start here: start-here.md
   - Submission format: submission-format.md
   - Match results CSV: match-results-csv.md
   - Error codes: error-codes.md

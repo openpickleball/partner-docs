@@ -347,6 +347,7 @@ NOTICE_COPIES = [
     "pages/index.md",
     "pages/match-results-csv.md",
     "pages/scopes.md",
+    "pages/start-here.md",
     "pages/submitted-matches.md",
     "skills/open-match-submission/SKILL.md",
 ]
