@@ -45,7 +45,7 @@ Commit the first three together, with sign-off. The changes marked "review chang
 
 ## Risks
 
-- **The address must work.** `openpb.org` has mail routing (MX records), but whether `info@openpb.org` reaches someone cannot be checked from here. The pull request asks the owner to confirm it.
+- **The address must work.** It cannot be checked from here. The maintainer confirmed on 2026-12-29 that `info@openpb.org` reaches them.
 - **The address is hidden from readers without JavaScript until #60 is fixed.** The merge was held for this. The build now marks every address so that Cloudflare should leave it readable (pull request #63, merged on 2026-12-29), so the hold ended. #60 stays open until the live site is deployed and checked.
 - **Overpromising.** The estimate is the issue's wording, limited to the pilot, and says it is not a promise.
 - **Other branches.** #49 later edits line 13 of the account linking guide, and #51 edits the CSV page and lines near 515 of the submission format page (review change). Neither touches these lines.
