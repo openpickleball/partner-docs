@@ -1,6 +1,8 @@
 # Plan: Stop telling partners to label ratings "provisional" (issue #50)
 
-Risk tier: Medium. Starts at Low: prose, a console line in an example, and the check that reads it. Raised once: it reverses published guidance on how to show a rating, in about ten files, and no unit test can show that the new text is clear. The file count and the reversed behavior are one small rule repeated, so they raise it once, not twice. Nothing here runs in production.
+Risk tier: High. Starts at Low: prose, a console line in an example, and the check that reads it. Raised twice: it reverses published guidance on how to show a rating, and it touches more than a few files. Nothing here runs in production.
+
+Approval: Brad approved this plan as written on 2026-12-29, as a High risk plan, with the four additions to the issue's list: "[Pilot rating]", dropping `Rating.established`, the wording test, and the `CONTRIBUTING.md` line.
 
 Domain skills: test-driven-development: invoke, for the example, its check, and the wording test. Django, API, authentication, payments, email, and UI skills: not applicable because no such code changes.
 
