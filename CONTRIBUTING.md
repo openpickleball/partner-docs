@@ -53,6 +53,10 @@ Read the [integration guide](guides/integration.md).
 
 The build always removes the markers. When the guides are held, it removes the text between them too. A page can have more than one block. A start with no end, an end with no start, or a block inside a block fails the build. So does a comment that mentions "guide" and is not an exact marker alone on its line. The check reads one line at a time, and does not catch a comment that misspells "guide" itself.
 
+## The Start here page
+
+`pages/start-here.md` is for readers with no coding background. Explain each term the first time, or leave it out. Keep its headings: other pages link them. It repeats facts from Home, Getting approved, and the match results CSV page in short form, so when one of those changes, check this page too. Link a guide from it only inside a guide block.
+
 ## The submission format
 
 `pages/submission-format.md` is an API specification, not a guide. It lives outside `pages/guides/`, and the build publishes it whatever `guides.publish` says. It must not link to a page under `guides/`: the page must stand on its own when the guides are held.
