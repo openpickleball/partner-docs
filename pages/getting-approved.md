@@ -6,6 +6,10 @@ description: How an application goes from the local sandbox to production, what 
 
 OPEN's moderators approve every application by hand before it can use the production API. Approval is free. This page says what they check and what happens after. For what you, your players, and your organizers get, read [Why partner with OPEN](index.md#why-partner-with-open).
 
+This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no application.
+
+If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list.
+
 Build and test first. You do not need approval, or an OPEN account, to run the sandbox on your own machine.
 
 ## The steps
@@ -60,7 +64,7 @@ Reviewers grant the Scope Set you asked for, or a narrower one. Ask only for wha
 
 A moderator cannot review an application they own, or one owned by an Organizer they are a member of.
 
-OPEN does not promise how long a review takes. The reviewers are volunteers.
+The reviewers are volunteers. During the pilot we expect to review a request within a few days. That is an estimate, not a promise.
 
 ## Approvals you ask for separately
 
@@ -69,15 +73,17 @@ Production approval does not include these. Each needs production approval first
 - **Log in with OPEN**, so players can link their account. OPEN's rating card needs it too, because a card shows a rating only for a player who linked your application. One moderator approves it for an application an Organizer owns, and two for a platform.
 - **Submitting matches with no Event.** Two different moderators approve it for every application. Your application then starts in a trial period, when its matches wait for the players. The [submission format](submission-format.md#matches-with-no-event) says what it allows and how the trial ends.
 
-The API has no operation to ask for either one yet. Give your `client_id` when you ask, and never post your client secret:
+The API has no operation to ask for either one yet. Give your `client_id` when you ask, and never post or email your client secret:
 
 - For Log in with OPEN, ask in [GitHub Discussions](https://github.com/openpickleball/.github/discussions).
 - To submit matches with no Event, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues). Say what your application does and which kinds of matches it would send.
 
+If you have no GitHub account, email `info@openpb.org` for either one.
+
 ## After the decision
 
 - **Approved.** You get an email, and your application can get tokens at once.
-- **Not approved.** The moderator records a reason. OPEN does not email you about it yet, and the API does not show the reason. Read your application with `GET /api/v1/me/partner-applications/{client_id}`: if `approved` is false and `production_requested_at` is null again, the request was closed. Ask about the reason in GitHub Discussions. You can fix the problem and ask for production access again.
+- **Not approved.** The moderator records a reason. OPEN does not email you about it yet, and the API does not show the reason. Read your application with `GET /api/v1/me/partner-applications/{client_id}`: if `approved` is false and `production_requested_at` is null again, the request was closed. Ask about the reason in GitHub Discussions, or email `info@openpb.org`. You can fix the problem and ask for production access again.
 - **A wider Scope Set later.** Moving from `read_only` or `results_only` to `submitter` goes back to review. You cannot move between `read_only` and `results_only` directly: ask for `submitter`, and moderators can narrow it after they approve it. Your application keeps its current Scope Set while you wait.
 
 ## Suspension and revocation
