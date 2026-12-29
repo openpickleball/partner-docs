@@ -7,7 +7,7 @@ This page is part of the skill, and its rules hold here too. Production's base U
 | `rating.updated` | A player's singles or doubles rating changed. | `ratings:read`, and a confirmed link to the player: their own, recorded with `PUT /api/v1/me/platform-link` (the skill's section 2), or an Organizer's |
 | `match.confirmed`, `match.updated`, `match.deleted` | A match you submitted was confirmed, corrected, or voided. | `matches:read` |
 
-A rating event comes only when a rating changes. So read the player's current ratings once after they link, with `GET /api/v1/partner/players/{code}/ratings`. That read needs a client token with `ratings:read`, and reading a match needs one with `matches:read`: ask for these scopes too, next to `webhooks:manage`.
+A rating event comes only when a rating changes. So read the player's current ratings once after they link, with `GET /api/v1/partner/players/{code}/ratings`. That read needs a client token with `ratings:read`. Reading a match needs `matches:read`: ask for it only if you receive match events. A `read_only` application does not hold it, and one scope that you do not hold gets the whole token request a 400 `invalid_scope`.
 
 ## Register the URL
 

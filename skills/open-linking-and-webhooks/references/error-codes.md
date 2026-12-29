@@ -12,7 +12,7 @@ Every API error has one body, an `ErrorResponse`: `code`, `message`, and `errors
 | 403 | `insufficient_scope` | Yes, with a new access token. | The token lacks the scope. A refresh never adds one: send the player through Log in with OPEN again, or ask for a client token with the scope the operation needs. |
 | 403 | `player_token_required` | No. | You used the client's token where a player's token is needed, or OPEN no longer shares this player. It never says which. |
 | 404 | `not_found` | No. | No endpoint of yours has this code. A test event gets it for every code outside the sandbox. |
-| 409 | `platform_link_taken` | No. | This player already has another ID with you, or this ID belongs to another player. Nothing changed. Check which player the ID belongs to on your platform. |
+| 409 | `platform_link_taken` | No. | This player already has another ID with you, or this ID belongs to another player. Nothing changed. End this sign-in and leave the player's record as it was (section 2 of the skill). Check which player the ID belongs to on your platform. |
 | 409 | `webhook_endpoint_limit` | Only after something changes in OPEN. | You have as many endpoints as you may keep, 5 by default. Change one, or delete one you no longer use. |
 | 409 | `webhook_endpoint_off` | Only after something changes in OPEN. | Turn the endpoint on, then ask for the test event again. |
 | 409 | `webhook_event_not_chosen` | Only after something changes in OPEN. | Add the event to the endpoint's `events`. |

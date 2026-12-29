@@ -19,7 +19,7 @@ No official OPEN rating is live. Pilot ratings are unofficial and can change. Co
 2. **Never present a rating as an official OPEN rating,** and never show players the word "provisional".
 3. **Show no card before a player connects** their OPEN account to your platform with Log in with OPEN. Offer them a way to connect.
 4. **Keep the client secret and every token on your server.** Read the secret from the environment or a secret store, and never log it or a token. Never put either in a page or an app. Only the `card` value is made to be seen in a page.
-5. **Never retry in a loop.** On a 429, wait the seconds in `Retry-After`, then send the request once more. When a visitor is waiting for the page, show "ratings not available", and send nothing until the wait is over. After a 401, get one new token and send the request once more. If that fails too, stop and report it.
+5. **Never retry in a loop.** On a 429, wait the seconds in `Retry-After`, then send the request once more. When a visitor is waiting for the page, show "ratings not available", and send nothing until the wait is over. After a 401 to an API request, get one new token and send the request once more. If that fails too, or the token request itself is refused, stop and report it.
 
 Branch on an error's `code`, never on its `message`. [Error codes](references/error-codes.md) lists the ones you meet. Use only made-up players in tests and examples.
 

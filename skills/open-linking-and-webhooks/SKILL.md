@@ -20,7 +20,7 @@ Linking (sections 2 to 4) and webhooks (section 5) are two jobs. Do the ones you
 1. **Keep secrets on your server.** The client secret, the code verifier, every token, and each webhook signing secret never go to a browser, an app, a repository, or a log.
 2. **Make a new code verifier and a new `state` for each sign-in,** and keep both with that player's session on your platform. When the player comes back, check `state` and `iss` before you do anything else. If either is wrong, stop: do not exchange the code.
 3. **Never match players by name or email.** `GET /api/v1/me` says who linked. Record your own player ID from your server after the exchange, for the player whose session it is. Never put it in the authorize request.
-4. **Store the new refresh token before you use the new access token, and never send an old one.** OPEN reads an old one as stolen, and ends every token of that sign-in. Refresh one player from one place at a time.
+4. **After a refresh, store the new refresh token before you use the new access token, and never send an old one.** OPEN reads an old one as stolen, and ends every token of that sign-in. Refresh one player from one place at a time.
 5. **Check a webhook's signature over the raw bytes, before you read the event.** Then check the timestamp and the event's ID.
 6. **Show the label "Pilot rating" and the reliability next to every rating,** also one a webhook gave you, the old one included. Never present it as an official OPEN rating, and never show players the word "provisional".
 7. **Never retry in a loop.** On a 429, wait the seconds in `Retry-After`, then send the request once more.
@@ -39,7 +39,7 @@ A person does these account steps, not your platform's code: [register](https://
 
 ### Send the player to OPEN
 
-On your server, make two random values with a cryptographic random generator:
+On your server, make two values with a cryptographic random generator:
 
 - **The code verifier:** 43 to 128 characters from letters, digits, and `-`, `.`, `_`, `~`. The code challenge is its SHA-256, as base64url with no `=` at the end.
 - **The `state`:** at most 500 characters.
@@ -51,11 +51,9 @@ GET /oauth/authorize/?response_type=code&client_id=<client_id>&redirect_uri=http
 Host: app.openpb.org
 ```
 
-The challenge here and the verifier below are the published test pair of RFC 7636. Test your own code with them, and never use them for a real sign-in.
+The challenge here and the verifier below are the test pair of RFC 7636: never use them for a real sign-in. Ask only for the scopes you need: `profile:read` to learn who linked and to record your player ID, `ratings:read` for the player's rating card, and `eligibility:read` for age and gender division, only to check who may enter an event. No other scope is allowed.
 
-Ask only for the scopes you need: `profile:read` to learn who linked and to record your player ID, `ratings:read` to show the player's rating card, and `eligibility:read` for age and gender division, only when you check who may enter an event. No other scope is allowed.
-
-The player signs in and allows or denies. OPEN remembers what a player allowed, so the next request for the same scopes comes straight back with no question.
+OPEN remembers what a player allowed, so the next request for the same scopes comes straight back with no question.
 
 ### Handle the way back
 
@@ -68,13 +66,12 @@ Host: league.example
 
 1. Check that `state` equals the one in this browser's session, and that `iss` is exactly `https://app.openpb.org`.
 2. If there is an `error` in place of `code`, nothing is linked. `access_denied` means that the player said no. `invalid_request` and `invalid_scope` mean that your authorize request is wrong.
-3. Else exchange the code at once. It lasts 60 seconds and works once.
-
-When the `client_id` or the redirect URI is wrong, or the approval is missing, OPEN shows the player its own error page, and nothing comes back to you.
+3. Else exchange the code at once: it works once, for 60 seconds.
+4. Nothing comes back when the `client_id` or the redirect URI is wrong, or the approval is missing: OPEN shows the player its own error page.
 
 ### Exchange the code
 
-Every request from here on goes from your server to `https://api.openpb.org`. Send the same redirect URI and the verifier:
+**A new sign-in is separate until the link request below succeeds.** Until then, keep its tokens and OPEN Code apart, and change nothing in the player's record. Every request from here on goes from your server to `https://api.openpb.org`. Send the same redirect URI and the verifier:
 
 ```http
 POST /oauth/token/ HTTP/1.1
@@ -91,7 +88,7 @@ Content-Type: application/json
 {"access_token": "<player access token>", "expires_in": 3600, "token_type": "Bearer", "scope": "profile:read ratings:read", "refresh_token": "<refresh token>"}
 ```
 
-Under the player's lock (section 3), store both tokens with the player's record. If the player linked before, keep the earlier refresh token too, until the link step below says which one to revoke. A 400 `invalid_grant` means that the code is used, too old, or does not fit the verifier: start again with a new verifier and state.
+A 400 `invalid_grant` means that the code is used, too old, or does not fit the verifier: start again.
 
 ### Confirm the player and record your ID
 
@@ -107,7 +104,7 @@ Content-Type: application/json
 {"player": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H"}
 ```
 
-Keep the OPEN Code with the player's record. Then tell OPEN your own ID for this player, 1 to 128 characters:
+`player` is the OPEN Code of who signed in. Tell OPEN your own ID for this player, 1 to 128 characters:
 
 ```http
 PUT /api/v1/me/platform-link HTTP/1.1
@@ -124,9 +121,11 @@ Content-Type: application/json
 {"player": "P-7K3M-QX9H", "platform_player_id": "league-player-1042"}
 ```
 
-It answers 201 for a new link and 200 when this player already has this ID. Rating lookups and matches can now name the player by `platform_player_id`, and `rating.updated` events come for this player. Without this step they do so only through a link that an Organizer confirmed. A lookup by `platform_player_id` also needs `organizer`, an Organizer that owns or granted your application. With none, look the player up by OPEN Code. If you kept an earlier refresh token, revoke it now as in section 4, and keep the new tokens: each sign-in's tokens end on their own.
+- **201, or 200 when this player already has this ID:** linked. Take the player's lock (section 3). Inside it, read the record's refresh token, if any, put this sign-in's tokens and OPEN Code in the record, and revoke the one you read (section 4). The new tokens keep working.
+- **A refusal, also of `GET /api/v1/me`:** revoke this sign-in's refresh token, delete its tokens and OPEN Code, and leave the record as it was. Do not retry. A 409 `platform_link_taken` means that this player has another ID with you, or that another player has this ID.
+- **No answer or a 5xx:** send the same request once more. If that fails too, end the sign-in as after a refusal. The link may exist at OPEN, so tell the player only that you could not confirm it, and to sign in again later. That gets 200 if it was made.
 
-A 409 `platform_link_taken` means that this OPEN player already has another ID with you, or that this ID belongs to another OPEN player. Nothing changed: do not retry, and do not count this sign-in as a link. Revoke its new refresh token, delete its tokens, and check which player the ID belongs to on your platform.
+Once linked, `rating.updated` events come for this player, and matches and rating lookups can name them by `platform_player_id`. A lookup by it also needs `organizer`, an Organizer that owns or granted your application. With none, use the OPEN Code.
 
 ## 3. Keep the tokens
 
@@ -157,7 +156,7 @@ Content-Type: application/json
 
 ## 4. Unlink
 
-**When a player unlinks on your platform,** take that player's lock from section 3. Read the newest stored refresh token, revoke it, and after the 200 delete the stored tokens, before you let go of the lock. That ends the access token too. Revoking an older refresh token also answers 200, but ends nothing.
+**When a player unlinks on your platform,** take that player's lock from section 3. Read the newest stored refresh token, revoke it, and delete the stored tokens before you let go of the lock. That ends the access token too. Revoking an older refresh token also answers 200, but ends nothing. If a revoke gets no 200, here or in section 2, keep that refresh token apart from the record, and send the revoke again later.
 
 ```http
 POST /oauth/revoke_token/ HTTP/1.1

@@ -158,7 +158,7 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
 {"access_token": "<access token>", "expires_in": 3600, "token_type": "Bearer", "scope": "profile:read ratings:read", "refresh_token": "<refresh token>"}
 ```
 
-Store both tokens on your server with the player's record. They are the player's credentials for your application: never send them to a browser or an app.
+Keep both tokens on your server. They are the player's credentials for your application: never send them to a browser or an app. A new sign-in is separate until step 6 succeeds: until then, change nothing in the player's record.
 
 The [token endpoint errors](../error-codes.md#token-endpoint-errors) you can get here:
 
@@ -180,7 +180,7 @@ curl -s -H "Authorization: Bearer <player access token>" "$OPEN_BASE_URL/api/v1/
 {"player": "P-7K3M-QX9H", "profile_url": "https://app.openpb.org/players/P-7K3M-QX9H"}
 ```
 
-It needs `profile:read`. Keep the OPEN Code with the player's record on your platform.
+It needs `profile:read`. `player` is the OPEN Code of who signed in.
 
 - 403 [`insufficient_scope`](../error-codes.md#403-forbidden): the token does not hold `profile:read`, or your application no longer holds it, such as a player token from a sign-in that asked only for `ratings:read`, or a client credentials token of a `read_only` application.
 - 403 [`player_token_required`](../error-codes.md#403-forbidden): the token has no player (a client credentials token that holds `profile:read`), or OPEN no longer shares this player with partners. It never says which.
@@ -204,7 +204,9 @@ curl -s -X PUT -H "Authorization: Bearer <player access token>" \
 {"player": "P-7K3M-QX9H", "platform_player_id": "league-player-1042"}
 ```
 
-- 201 when the link is made, 200 when this player already has this ID.
+- 201 when the link is made, 200 when this player already has this ID. Now put the sign-in's tokens and OPEN Code in the player's record, under the same lock as a refresh (step 7). If the record held an earlier refresh token, [revoke](#8-revoke-the-tokens) that one: the new tokens keep working.
+- After any refusal, revoke the new refresh token, delete the sign-in's tokens and OPEN Code, and leave the record as it was.
+- After no answer or a server error, send the same request once more. If that fails too, end the sign-in as after a refusal, but the link may exist at OPEN. Tell the player only that you could not confirm it, and ask them to sign in again later.
 - `platform_player_id` follows the [submission format's](../submission-format.md) rules: 1 to 128 characters, with no control character and no space at either end.
 - A player has one ID per application, and an ID names one player. Another ID for this player, or an ID another player already linked, is 409 [`platform_link_taken`](../error-codes.md#409-conflict), and nothing changes. Do not retry: check which player the ID belongs to on your platform.
 - 403 [`player_token_required`](../error-codes.md#403-forbidden): the token has no player, OPEN does not share this player with partners, or the player removed your application while the request ran. Nothing was written.
