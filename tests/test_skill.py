@@ -249,6 +249,30 @@ def test_every_code_block_of_a_committed_skill_is_checked(folder: Path) -> None:
     assert all(skill_flows.check_card(block) == [] for block in cards)
 
 
+CARDS_OFF = re.compile(
+    r"\bcards?\b[^.]*\b(?:is|are)\b[^.]*\b(?:off|not (?:yet )?on)\b"
+    r"|\b(?:before|until|not)\b[^.]*\bcards (?:are )?on\b"
+    r"|production[^.]*Rating not available|Rating not available[^.]*production",
+    re.IGNORECASE,
+)
+
+
+@pytest.mark.parametrize(
+    ("line", "says_so"),
+    [
+        ("Rating cards are off in production.", True),
+        ("Cards are not on yet.", True),
+        ("Before cards are on, read the ratings.", True),
+        ("OPEN has not turned cards on.", True),
+        ('In production, every card says "Rating not available".', True),
+        ("Cards are on. `sandbox-player-1` starts connected.", False),
+        ("Stop asking for the card, and take it off your pages.", False),
+    ],
+)
+def test_a_line_that_says_cards_are_off_is_found(line: str, says_so: bool) -> None:
+    assert (CARDS_OFF.search(line) is not None) == says_so
+
+
 @EVERY_SKILL
 def test_a_committed_skill_says_when_cards_are_off_in_the_same_words(folder: Path) -> None:
     """One search for these words finds every line to change when OPEN turns cards on."""
@@ -256,9 +280,7 @@ def test_a_committed_skill_says_when_cards_are_off_in_the_same_words(folder: Pat
         f"{path.name}:{number}"
         for path in skill.markdown_files(folder)
         for number, line in enumerate(path.read_text().splitlines(), 1)
-        if re.search(r"Rating not available", line)
-        and re.search(r"production", line, re.IGNORECASE)
-        and "until OPEN turns rating cards on" not in line
+        if CARDS_OFF.search(line) and "until OPEN turns rating cards on" not in line
     ]
     assert wrong == []
 

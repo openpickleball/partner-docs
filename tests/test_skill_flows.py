@@ -337,7 +337,12 @@ BASIC_LINE = "Authorization: Basic <base64 of client_id:client_secret>\n"
             "```js",
             "a code block is an http block",
         ),
+        # A blank first copy of a field, and a URL that no parser takes.
+        (REFRESH, "&refresh_token=", "&refresh_token=&refresh_token=", "each field once"),
+        (REVOKE, "\ntoken=", "\ntoken=&token=", "each field once"),
+        (AUTHORIZE, "%2Fleague.example", "%2F%5Bleague", "SKILL.md:34: the redirect_uri is an"),
         # The delivery.
+        (delivery(), "timestamp: 1768500000", "timestamp: \u0661768500000", "whole seconds"),
         (delivery(), "webhook-id: 0b", "webhook-id: 1b", "webhook-id is the body's id"),
         (delivery(), "timestamp: 1768500000", "timestamp: 1768500000.5", "whole seconds"),
         (delivery(), "timestamp: 1768500000", "timestamp: 1768500001", "the signature is not"),
@@ -384,6 +389,54 @@ def test_a_signed_event_unlike_the_backends_example_fails(
 ) -> None:
     body = ALL.replace(delivery(), delivery(event))
     found = problems_of(make(tmp_path, body), flow_document)
+    assert any(problem in p for p in found), found
+
+
+RATING_PAGE = WEBHOOKS_PAGE.replace(
+    '"rating": 3.5}', '"rating": 3.5, "provisional": true, "old_rating": 3, "match": null}'
+)
+RATING_EVENT = EVENT.replace(
+    '"rating": 3.56}', '"rating": 3.56, "provisional": true, "old_rating": 3.5, "match": null}'
+)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ('"rating": 3.56', '"rating": 4'),
+        ('"rating": 3.56', '"rating": null'),
+        ('"provisional": true', '"provisional": null'),
+        ('"old_rating": 3.5', '"old_rating": null'),
+        ('"match": null', '"match": "M-7XK2-M9D3-T6QZ"'),
+    ],
+)
+def test_an_event_may_have_any_value_of_the_right_type(
+    tmp_path: Path, flow_document: dict[str, Any], old: str, new: str
+) -> None:
+    assert old in RATING_EVENT
+    body = ALL.replace(delivery(), delivery(RATING_EVENT.replace(old, new)))
+    assert problems_of(make(tmp_path, body), flow_document, RATING_PAGE) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ('"rating": 3.56', '"rating": "3.56"', "rating is a number"),
+        ('"rating": 3.56', '"rating": true', "rating is a number"),
+        ('"provisional": true', '"provisional": 1', "provisional is a boolean"),
+        ('"player": "P-7K3M-QX9H"', '"player": null', "player is a string"),
+        ('"match": null', '"match": 7', "match is a string"),
+        ('"created_at": "2026-01-15T18:00:00Z"', '"created_at": 1768500000', "created_at is a"),
+        ('"version": 2', '"version": 1, "version": 2', "version is there twice"),
+        ('"rating": 3.56', '"rating": 1, "rating": 3.56', "rating is there twice"),
+    ],
+)
+def test_an_event_with_a_wrong_type_or_a_repeated_key_fails(
+    tmp_path: Path, flow_document: dict[str, Any], old: str, new: str, problem: str
+) -> None:
+    assert old in RATING_EVENT
+    body = ALL.replace(delivery(), delivery(RATING_EVENT.replace(old, new)))
+    found = problems_of(make(tmp_path, body), flow_document, RATING_PAGE)
     assert any(problem in p for p in found), found
 
 
