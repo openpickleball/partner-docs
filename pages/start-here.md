@@ -31,10 +31,6 @@ In other words:
 
 ## Choose an option
 
-Two of these options send match results to OPEN, and two show ratings. The drawing helps you choose, and the table below says more about each one.
-
-![Choosing an option. To send match results, upload a CSV file or send matches from your software. To show ratings, show a rating card or read ratings. The table below has the details.](images/choose-an-option.svg){ width="440" height="1099" }
-
 | Option | Choose it if | Who does the work |
 | --- | --- | --- |
 | **Upload a CSV file** | You run a club or a league, and you have your results in a spreadsheet. A CSV file is a spreadsheet saved as plain text. | You. No developer needed. |
@@ -44,13 +40,17 @@ Two of these options send match results to OPEN, and two show ratings. The drawi
 
 You can use more than one. If you have no developer, upload a CSV file. Home [compares how much work each option is](index.md#compare-the-options).
 
+The drawing shows the choice in the table. Two options send match results to OPEN, and two show ratings.
+
+![Choosing an option. To send match results, upload a CSV file or send matches from your software. To show ratings, show a rating card or read ratings. The table above has the details.](images/choose-an-option.svg){ width="440" height="1099" }
+
 ## What you need first
 
 **For every option, each player needs their own OPEN account.** OPEN cannot take a match when one of its players has none, and it has no rating for somebody without an account. Players [sign up](https://app.openpb.org/account/signup) for free and must be 13 or older. Each player then has an OPEN Code, such as `P-7K3M-QX9H`, which tells OPEN who played.
 
 **To upload a CSV file,** you also need an organizer that OPEN has verified. An organizer is the league, club, or group that runs the events. A club on OPEN must also allow your organizer. If you run the club too, you create both and allow it yourself. You create your organizer in the OPEN app, and [Before you start](match-results-csv.md#before-you-start) has each step. One rule to know early: no player in your events may be under 13.
 
-The steps go in this order: you create your organizer, a club allows it, you ask OPEN to verify it, and a moderator reviews your request. Once OPEN has verified it, you can upload results when [the pilot](index.md#the-pilot) opens. These are only the main steps: [Before you start](match-results-csv.md#before-you-start) has the full list.
+The steps go in this order: you create your organizer, a club allows it, you ask OPEN to verify it, and a moderator reviews your request. Moderators are the volunteers who look after the network. Once OPEN has verified it, you can upload results when [the pilot](index.md#the-pilot) opens. These are only the main steps: [Before you start](match-results-csv.md#before-you-start) has the full list.
 
 ![The main steps to verify an organizer: you create it, a club on OPEN allows it, you ask OPEN to verify it, and a moderator reviews your request. Once OPEN has verified it, you can upload results when the pilot opens.](images/verify-an-organizer.svg){ width="440" height="627" }
 

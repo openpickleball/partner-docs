@@ -83,7 +83,7 @@
   <text x="103" y="668"><tspan x="103">OPEN updates the</tspan><tspan x="103" y="687">players' ratings</tspan></text>
 
   <line class="life" x1="16" y1="726" x2="344" y2="726"/>
-  <text class="title" x="180" y="754">Later, a match can change</text>
+  <text class="title" x="180" y="754">Later, a match that counts can change</text>
   <rect class="case" x="16" y="771" width="156" height="77" rx="14"/>
   <text x="94" y="795"><tspan x="94">Disputed, held,</tspan><tspan x="94" y="814">or voided:</tspan><tspan x="94" y="833">it stops counting.</tspan></text>
   <rect class="case" x="188" y="771" width="156" height="77" rx="14"/>

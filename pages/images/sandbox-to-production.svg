@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 1042" width="360" height="1042">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 1080" width="360" height="1080">
   <!-- SPDX-License-Identifier: CC-BY-4.0 -->
   <title>From sandbox to production</title>
   <style>
@@ -37,7 +37,7 @@
       <path class="head" d="M0 0 L8 4 L0 8 Z"/>
     </marker>
   </defs>
-  <rect class="page" x="0.5" y="0.5" width="359" height="1041" rx="10"/>
+  <rect class="page" x="0.5" y="0.5" width="359" height="1079" rx="10"/>
 
   <rect class="group" x="16" y="16" width="300" height="110" rx="8"/>
   <text class="title" x="166" y="40">On your own machine</text>
@@ -77,11 +77,12 @@
   <path class="line" d="M304 719 H334 V434 H304" marker-end="url(#arrow)"/>
   <path class="line" d="M94 777 V815" marker-end="url(#arrow)"/>
 
-  <rect class="group" x="16" y="815" width="300" height="211" rx="8"/>
+  <rect class="group" x="16" y="815" width="300" height="249" rx="8"/>
   <text class="title" x="166" y="839">In production</text>
-  <rect class="box" x="28" y="853" width="276" height="77" rx="6"/>
-  <text class="name" x="166" y="877"><tspan x="166">7. If you submit matches, each</tspan><tspan x="166" y="896">Organizer's admin grants your</tspan><tspan x="166" y="915">application access</tspan></text>
-  <path class="line" d="M166 930 V954" marker-end="url(#arrow)"/>
-  <rect class="result" x="28" y="954" width="276" height="58" rx="6"/>
-  <text x="166" y="978"><tspan x="166">Send match results</tspan><tspan x="166" y="997">once the pilot is open</tspan></text>
+  <rect class="box" x="28" y="853" width="276" height="115" rx="6"/>
+  <text class="name" x="166" y="877">7. Get access to Organizers</text>
+  <text class="note" x="166" y="896"><tspan x="166">If you submit matches: each</tspan><tspan x="166" y="915">Organizer's admin grants your</tspan><tspan x="166" y="934">application, unless that</tspan><tspan x="166" y="953">Organizer owns it</tspan></text>
+  <path class="line" d="M166 968 V992" marker-end="url(#arrow)"/>
+  <rect class="result" x="28" y="992" width="276" height="58" rx="6"/>
+  <text x="166" y="1016"><tspan x="166">Send match results</tspan><tspan x="166" y="1035">once the pilot is open</tspan></text>
 </svg>

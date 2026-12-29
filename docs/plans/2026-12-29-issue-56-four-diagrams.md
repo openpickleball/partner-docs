@@ -78,22 +78,22 @@ Then the result, drawn differently: "Once OPEN has verified it, you can upload r
     - Left, "Established Organizer": straight to `confirmed`.
     - Right, "Newly verified Organizer": to `pending`, "Waits for the players". From there, "A player on each team confirms it, or a moderator releases it" leads to `confirmed`, and "Nobody confirms it within 30 days" leads to `voided`, "Does not count".
 - `confirmed` leads to "It counts, unless it is held", then "OPEN updates the players' ratings".
-- Below, a separate step, "Later, a match can change", with two lines: "Disputed, held, or voided: it stops counting." and "Corrected: a new match takes its place." Both lead to "OPEN calculates the ratings again". It does not say that the new match counts at once, and the text beside it links who may correct a match, because a newly verified Organizer cannot.
+- Below, a separate step, "Later, a match that counts can change", with two lines: "Disputed, held, or voided: it stops counting." and "Corrected: a new match takes its place." Both lead to "OPEN calculates the ratings again". It does not say that the new match counts at once, and the text beside it gives the rule for a match recorded while its Organizer was newly verified: an application can correct it while it is not disputed, and the correction waits for the players, but a member of the Organizer cannot correct it.
 
 **4. `sandbox-to-production.svg`.** The numbers are the page's step numbers. Four bands, each with a label:
 
 - "On your own machine": 1 "Build against the sandbox", "No approval or account needed"
 - "With your OPEN account": 2 "Create an account and verify its email address", 3 "Turn on two-factor authentication", 4 "Register your application", 5 "Ask for production access"
 - "OPEN reviews": 6 "Moderators review your request", "One if a verified Organizer owns the application, two for a platform". It leads to "Not approved: fix the problem and ask again", with an arrow back to 5, and to "Approved: OPEN emails you, and your application can get tokens".
-- "In production": 7 "If you submit matches, each Organizer's admin grants your application access", then "Send match results once the pilot is open".
+- "In production": 7 "Get access to Organizers", "If you submit matches: each Organizer's admin grants your application, unless that Organizer owns it", then "Send match results once the pilot is open".
 
 **5. `log-in-with-open.svg`.** A sequence drawing with three columns, in this order: "Your server", "Player's browser", "OPEN". The numbers are the guide's step numbers.
 
 - 1, at your server: "Make a PKCE pair and a state"
 - 2, your server to the browser to OPEN: "Send the player to OPEN"
 - At OPEN: "The player signs in and allows"
-- 3, OPEN to the browser to your server: "Back with a code and the state". At your server: "Check the state and iss"
-- 4, your server to OPEN: "Code and code verifier". Back: "Access and refresh tokens"
+- 3, OPEN to the browser to your server: "Back with a code, the state, and iss". At your server: "Check the state and iss"
+- 4, your server to OPEN: "Code, verifier, and client secret". Back: "Access and refresh tokens"
 - 5, your server to OPEN: "GET /api/v1/me". Back: "The player's OPEN Code"
 - 6, your server to OPEN: "PUT /api/v1/me/platform-link", "Your own player ID"
 - After a divider, "Later": 7, your server to OPEN: "Refresh the access token before it ends". 8, your server to OPEN: "Revoke the tokens when the player unlinks"
@@ -104,27 +104,29 @@ Each image line has this shape, with `width` and `height` in the ratio of the `v
 
 `![<alt>](images/<file>.svg){ width="440" height="<440 * H / 360, rounded>" }`
 
-**`pages/start-here.md`, "Choose an option"**, between the heading and the table:
+**`pages/start-here.md`, "Choose an option"**, after the table and the paragraph "You can use more than one", because the table explains the terms first:
 
-> Two of these options send match results to OPEN, and two show ratings. The drawing helps you choose, and the table below says more about each one.
+> The drawing shows the choice in the table. Two options send match results to OPEN, and two show ratings.
 
-Alt: "Choosing an option. To send match results, upload a CSV file or send matches from your software. To show ratings, show a rating card or read ratings. The table below has the details."
+Alt: "Choosing an option. To send match results, upload a CSV file or send matches from your software. To show ratings, show a rating card or read ratings. The table above has the details."
 
 **`pages/start-here.md`, "What you need first"**, after the paragraph "To upload a CSV file", as its own paragraph and image:
 
-> The steps go in this order: you create your organizer, a club allows it, you ask OPEN to verify it, and a moderator reviews your request. Once OPEN has verified it, you can upload results when [the pilot](index.md#the-pilot) opens. These are only the main steps: [Before you start](match-results-csv.md#before-you-start) has the full list.
+> The steps go in this order: you create your organizer, a club allows it, you ask OPEN to verify it, and a moderator reviews your request. Moderators are the volunteers who look after the network. Once OPEN has verified it, you can upload results when [the pilot](index.md#the-pilot) opens. These are only the main steps: [Before you start](match-results-csv.md#before-you-start) has the full list.
 
 Alt: "The main steps to verify an organizer: you create it, a club on OPEN allows it, you ask OPEN to verify it, and a moderator reviews your request. Once OPEN has verified it, you can upload results when the pilot opens."
 
 **`pages/submitted-matches.md`, end of "Match statuses"**, after "Voided is final.":
 
-> The drawing shows the usual path of a match for an Organizer's Event. An established Organizer's match is confirmed when OPEN records it. A newly verified Organizer's match waits for the players first. [Who confirms a match](#who-confirms-a-match) and [What happens to ratings](#what-happens-to-ratings) say the rest in words, and [Corrections and voids](#corrections-and-voids) says what you may change later.
+> The drawing shows the usual path of a match for an Organizer's Event. An established Organizer's match is confirmed when OPEN records it. A newly verified Organizer's match waits for the players first, and OPEN voids it if it is not confirmed within 30 days. Later, a match that counts can stop counting, or a correction can take its place.
+>
+> For a match recorded while its Organizer was newly verified, your application's correction waits for the players, even if they had confirmed the match. The Organizer cannot correct such a match in the OPEN app, and while it is disputed, neither can you. [Who confirms a match](#who-confirms-a-match), [Disputes](#disputes), [Corrections and voids](#corrections-and-voids), and [What happens to ratings](#what-happens-to-ratings) say more.
 
-Alt: "How a match becomes a rating. OPEN records the match. It is confirmed at once, or it waits as pending until players confirm it or a moderator releases it. A confirmed match counts, unless it is held, and OPEN updates the ratings."
+Alt: "How a match becomes a rating. OPEN records the match. It is confirmed at once, or it waits as pending until a player on each team confirms it or a moderator releases it. A confirmed match counts, unless it is held, and OPEN updates the ratings."
 
-**`pages/getting-approved.md`, "The steps"**, after the numbered list and before "The OPEN app has no screen":
+**`pages/getting-approved.md`, "The steps"**. Step 7 gains one sentence at its end: "An Organizer that owns your application does not need to grant it." Then, after the numbered list and before "The OPEN app has no screen":
 
-> The drawing shows the same steps. If your application is not approved, you can fix the problem and ask again. Once it is approved, wait for [the pilot](index.md#the-pilot) to open before you send match results.
+> The drawing shows the same steps. If your application is not approved, OPEN does not email you yet: [After the decision](#after-the-decision) says how to find out, and how to ask again. Once it is approved, wait for [the pilot](index.md#the-pilot) to open before you send match results.
 
 Alt: "From sandbox to production, in seven steps: build in the sandbox, create an account, turn on two-factor authentication, register, ask for production access, wait for the review, and get access to Organizers."
 
