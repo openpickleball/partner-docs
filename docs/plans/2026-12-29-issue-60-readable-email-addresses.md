@@ -40,6 +40,7 @@ Two fixes can work:
    - any other tag, allowing `>` inside quoted attribute values: returned as is;
    - an address in text: wrapped.
    Address pattern: `[\w.%+-]+@[\w-]+(?:\.[\w-]+)+`. It is loose on purpose. A match that is not an address, such as `package@1.2.3`, gets a harmless comment, and the edge can rewrite those too.
+   For an address in text, a lookbehind stops the match from starting inside a run of address characters, so a long run is read once and not once per character.
 3. `keep_site_readable`: for each `*.html` under the site, read UTF-8, and write only when the text changed.
 4. Wire it into the build. Update `CONTRIBUTING.md`.
 
