@@ -6,7 +6,7 @@ description: How an organizer fills in and uploads a CSV file of match results, 
 
 Organizers can send match results to OPEN in one CSV file, with one row for each match. You can make the file in any spreadsheet program.
 
-You need no partner application, no API key, and no developer to do this. You upload the file on a screen in the OPEN app. A [partner application](getting-approved.md) is only for software that sends matches or reads ratings through the API.
+You need no partner application, no API key, and no developer to do this. You do need an organizer that OPEN has verified: [Before you start](#before-you-start) has the steps. You upload the file on a screen in the OPEN app. A [partner application](getting-approved.md) is only for software that sends matches or reads ratings through the API.
 
 [Download the template](match-results-template.csv){ download="match-results-template.csv" }. It has the header row and four made-up matches.
 
@@ -33,6 +33,8 @@ Do these steps once, in this order. After that, you only create Events and uploa
 A newly verified organizer starts in a trial period. Its matches do not count until a player on each team confirms them or a moderator releases them. [What the report says](#what-the-report-says) has more.
 
 If you join an organizer that is already on OPEN, one of its admins invites you. Turn on two-factor sign-in. You may also have to wait before you can upload.
+
+If you are stuck, email `info@openpb.org`, and never put a player's details or a password in the email.
 
 ### Your players
 

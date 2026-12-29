@@ -75,6 +75,7 @@ What the drive changed in this plan:
 - The app shows reasons in words, never the codes, and has no "Record" button when no row is ready. The page says both.
 - The setup section says that a new organizer starts in a trial period, and links what the report says about it.
 - Review changed how the page explains a duplicate. "What the report says" is the one definition, and "Check a file first" links it. Read in the backend, not followed.
+- After #52 merged, the intro also says that the organizer must be verified, as `pages/getting-approved.md` does, and the setup section gives `info@openpb.org` for help.
 - The check happens on the upload form, so the quick start has one more step: check, review and record, then the report.
 
 ### 2. Tests first
