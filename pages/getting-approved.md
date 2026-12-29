@@ -6,9 +6,9 @@ description: How an application goes from the local sandbox to production, what 
 
 OPEN's moderators approve every application by hand before it can use the production API. Approval is free. This page says what they check and what happens after. For what you, your players, and your organizers get, read [Why partner with OPEN](index.md#why-partner-with-open).
 
-This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no application.
+This page is for apps and platforms that connect to OPEN's API. If you are an organizer and only [upload a CSV file of results](match-results-csv.md), you can skip it: you need no partner application, only an Organizer that OPEN has verified.
 
-If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list.
+If you want help with registering, or have no developer yet, email `info@openpb.org`. Never email a client secret, an access token, or a real player's details. [Support and status](support.md#what-to-put-in-a-report) has the full list. Report a security problem to `security@openpb.org` only, as [Security and data handling](security.md#report-a-vulnerability) says.
 
 Build and test first. You do not need approval, or an OPEN account, to run the sandbox on your own machine.
 
@@ -78,7 +78,7 @@ The API has no operation to ask for either one yet. Give your `client_id` when y
 - For Log in with OPEN, ask in [GitHub Discussions](https://github.com/openpickleball/.github/discussions).
 - To submit matches with no Event, open an issue in the [partner docs repository](https://github.com/openpickleball/partner-docs/issues). Say what your application does and which kinds of matches it would send.
 
-If you have no GitHub account, email `info@openpb.org` for either one.
+If you have no GitHub account, email `info@openpb.org` for either one, with the same details.
 
 ## After the decision
 
