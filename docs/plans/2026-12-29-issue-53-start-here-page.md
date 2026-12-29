@@ -82,7 +82,7 @@ In other words:
 | Option | Choose it if | Who does the work |
 | --- | --- | --- |
 | **Upload a CSV file** | You run a club or a league, and you have your results in a spreadsheet. A CSV file is a spreadsheet saved as plain text. | You. No developer needed. |
-| **Show a rating card** | You have an app or a website where players have a profile, and you want to show their rating there. | A web developer |
+| **Show a rating card** | You have an app or a website where players have a profile, and you want to show their rating there. A rating card is a small panel that OPEN provides for web pages. | A web developer |
 | **Read ratings** | You want the rating numbers inside your own screens. | A developer |
 | **Send matches from your software** | Your software already holds the results, and you want it to send them to OPEN by itself. | A developer. This is the most work. |
 
@@ -100,7 +100,7 @@ You can use more than one. If you have no developer, upload a CSV file.
 
 ## Show ratings in your app
 
-We recommend OPEN's rating card, on a player's profile in your app. The card is a small panel that OPEN provides for web pages. It shows the player's current rating, with the label "Pilot rating" and the reliability.
+We recommend OPEN's rating card, on a player's profile in your app. It shows the player's current rating, with the label "Pilot rating" and the reliability.
 
 A player's card appears once the player has signed in with OPEN from your app and connected their OPEN account to it. This is Log in with OPEN. Until then, show no card, and offer the player a way to connect.
 
@@ -193,13 +193,16 @@ Made after the approval. The approval of 2026-12-29 covered the first text of th
 - **What OPEN is:** it says that results from every sender count toward the same ratings, and that players can already record matches in the OPEN app.
 - **What the pilot means:** a new sender's matches wait for the players first. A wrong match "can stop counting", because a new organizer cannot correct one.
 - **What you need first, and the app steps:** a rating card needs a second approval, for Log in with OPEN. An approved app can read ratings before the pilot opens.
-- **Show ratings in your app:** the card is for web pages, and "always" is gone, because cards are off for now.
+- **Choose an option:** the table is the first place that names the rating card, so the explanation moved there from "Show ratings in your app". It says that the card is for web pages.
+- **Show ratings in your app:** "always" is gone, because cards are off for now.
 - **What you need first, for a CSV file:** a club must allow the organizer, and no player may be under 13.
 - **The app steps:** the OPEN account that registers the app always owns it (`apps/partners/registration.py` at v0.3.0) and gets OPEN's emails, so the team decides first who registers it. The page also says never to share an account's password.
 - **The club steps:** they link the pilot notice's sign-up note, say that the email does not replace asking for verification, and say that an unconfirmed match stops waiting after 30 days and does not count.
 - **What if a result is wrong?:** it gives the limits of the trial period. A new organizer cannot correct a match or void a single one. It can only void a whole upload, which takes back the matches that still wait for their players (backend ADR 0154 at v0.3.0). The fixed file works only for matches still within 30 days. The first review text wrongly said that it could withdraw a single waiting match.
 - **What does OPEN tell apps about our players?:** it says what an approved app can read, players aged 13 to 17 included, before what it never gets.
 - **`CONTRIBUTING.md`:** it names the pilot notice as a source, and says that a short form keeps a newcomer's condition or links the full rule.
+
+On 2026-12-29 the orchestrator read the page at 0e9c0e8, accepted the changes since the approval, and approved the next round of fixes.
 
 From here the page does not grow. When a summary cannot be short and true, shorten it and link the full rule.
 

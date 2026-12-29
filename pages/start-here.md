@@ -34,7 +34,7 @@ In other words:
 | Option | Choose it if | Who does the work |
 | --- | --- | --- |
 | **Upload a CSV file** | You run a club or a league, and you have your results in a spreadsheet. A CSV file is a spreadsheet saved as plain text. | You. No developer needed. |
-| **Show a rating card** | You have an app or a website where players have a profile, and you want to show their rating there. | A web developer |
+| **Show a rating card** | You have an app or a website where players have a profile, and you want to show their rating there. A rating card is a small panel that OPEN provides for web pages. | A web developer |
 | **Read ratings** | You want the rating numbers inside your own screens. | A developer |
 | **Send matches from your software** | Your software already holds the results, and you want it to send them to OPEN by itself. | A developer. This is the most work. |
 
@@ -52,7 +52,7 @@ You can use more than one. If you have no developer, upload a CSV file.
 
 ## Show ratings in your app
 
-We recommend OPEN's rating card, on a player's profile in your app. The card is a small panel that OPEN provides for web pages. It shows the player's current rating, with the label "Pilot rating" and the reliability.
+We recommend OPEN's rating card, on a player's profile in your app. It shows the player's current rating, with the label "Pilot rating" and the reliability.
 
 A player's card appears once the player has signed in with OPEN from your app and connected their OPEN account to it. This is Log in with OPEN. Until then, show no card, and offer the player a way to connect.
 
