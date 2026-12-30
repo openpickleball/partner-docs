@@ -34,7 +34,7 @@ The [API reference](../api/index.md) lists every operation and schema. The [erro
 11. [Get access to Organizers and their players](#11-get-access-to-organizers-and-their-players)
 12. [Rotate your client secret](#12-rotate-your-client-secret)
 
-After the steps, the guide covers [errors, throttling, and idempotency](#errors-throttling-and-idempotency), [showing OPEN ratings](#showing-open-ratings), the [read-only integration](#read-only-integration), [adding OPEN to an existing integration](#adding-open-to-an-existing-integration), [sending each match to both systems](#sending-each-match-to-both-systems), and [webhooks](#webhooks).
+Between steps 7 and 8, the guide recommends [a screen where organizers manage their matches](#give-organizers-a-screen-to-manage-their-matches). After the steps, the guide covers [errors, throttling, and idempotency](#errors-throttling-and-idempotency), [showing OPEN ratings](#showing-open-ratings), the [read-only integration](#read-only-integration), [adding OPEN to an existing integration](#adding-open-to-an-existing-integration), [sending each match to both systems](#sending-each-match-to-both-systems), and [webhooks](#webhooks).
 
 ## 1. Start the sandbox
 
@@ -388,6 +388,30 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 ```
 
 Only `guide-bulk-1` is listed: the failed match was never stored. The filter takes up to 100 IDs. A voided match and its correction share an `external_id`, so follow the next page until there is none.
+
+## Give organizers a screen to manage their matches
+
+We strongly recommend a screen in your app where the person who submitted the matches can manage them. Without one, an organizer may not learn that a match failed, is disputed, or does not count, and cannot fix it in the app they used. The design is yours. The screen is not a condition of production approval.
+
+On it, let them:
+
+| Action | How |
+| --- | --- |
+| See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
+| Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
+| See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
+| See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read it, and show it with its `status` beside yours. If the players, date, or score differ, a person decides what to do. [Idempotency](#idempotency) has the rules. |
+| Correct a match | `PATCH /api/v1/partner/matches/{code}` |
+| Void a match | `DELETE /api/v1/partner/matches/{code}` |
+| Leave a match out | In your app only: do not send it |
+
+- **Do not show only "Success".** Show whether each match is `pending`, `confirmed`, `disputed`, or `voided`, and whether it is `held`. It counts now only when it is `confirmed` and not `held`. Read the matches again after submitting, because this can change.
+- **Say what each button does.** A correction voids the old match and records a new one with a new OPEN Code. A void keeps the match on record. Neither edits or deletes it.
+- **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
+- **Ask for a `reason` when the match is disputed,** and only then. A person writes it, and it must not name a player: OPEN keeps it in a log that cannot be erased.
+- **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players. Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match. [Reasons](../submission-format.md#reasons) has the rules.
+- **Explain a 404 too.** Your application may no longer change the match, such as after its Organizer removed the grant or lost its verification. [Who may change a match](../submission-format.md#who-may-change-a-match) has the rules.
+- **Decide who may do this.** OPEN authorizes your application, not the person using it. The list mixes the matches of every Organizer your application acts for. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 ## 8. Revoke a token
 

@@ -40,10 +40,10 @@ Use this to ask for an estimate. The time depends on your software, so the table
 - **Read ratings:** two requests from your server, one for an access token and one for the ratings, and a place to show them.
 - **Webhooks:** a public https address on your server that checks each event and answers quickly. Events about a rating come only for players who are linked to your app, usually through Log in with OPEN.
 - **Link accounts:** the same sign-in that a rating card needs, and a safe place for each player's tokens. An access token lasts one hour, so your server renews it.
-- **Send matches:** a link between your player IDs and OPEN's players, the requests that send matches, and a job that reads them again and handles refusals, corrections, and [voids](glossary.md#void).
+- **Send matches:** a link between your player IDs and OPEN's players, the requests that send matches, and a job that reads them again and handles refusals, corrections, and [voids](glossary.md#void). We strongly recommend a screen too, where organizers see, correct, and void the matches they sent.
 
 <!-- guides:start -->
-The guides have the steps for each one: [the rating card](guides/quick-start.md#step-2-show-the-rating-card), [reading ratings](guides/integration.md#3-read-one-players-ratings), [webhooks](guides/quick-start.md#step-4-receive-a-webhook), [linking accounts](guides/account-linking.md), and [sending matches](guides/integration.md#5-submit-one-match).
+The guides have the steps for each one: [the rating card](guides/quick-start.md#step-2-show-the-rating-card), [reading ratings](guides/integration.md#3-read-one-players-ratings), [webhooks](guides/quick-start.md#step-4-receive-a-webhook), [linking accounts](guides/account-linking.md), and [sending matches](guides/integration.md#5-submit-one-match). For sending matches, the integration guide also says what to put on [a screen for organizers](guides/integration.md#give-organizers-a-screen-to-manage-their-matches).
 <!-- guides:end -->
 
 ## Resources

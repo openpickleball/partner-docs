@@ -360,6 +360,91 @@ def test_a_page_that_explains_a_used_external_id_names_the_status(page: str) -> 
     assert [line for line in lines if not re.search(r"\bstatus\b", line)] == []
 
 
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_a_screen_for_organizers_is_recommended_with_its_actions(page: str) -> None:
+    """The section names each operation and status, and is advice, not a condition."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    needed = [
+        "`POST /api/v1/partner/matches/bulk/check`",
+        "`POST /api/v1/partner/matches`",
+        "`GET /api/v1/partner/matches`",
+        "`PATCH /api/v1/partner/matches/{code}`",
+        "`DELETE /api/v1/partner/matches/{code}`",
+        "`pending`",
+        "`confirmed`",
+        "`disputed`",
+        "`voided`",
+        "`held`",
+        "strongly recommend",
+        "not a condition of production approval",
+    ]
+    assert [words for words in needed if words not in section] == []
+
+
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_keeps_the_conditions_of_its_rules(page: str) -> None:
+    """A used ID is a match OPEN has, a grant can end, and a trial period needs no dispute."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    needed = ["`duplicate_external_id`", "acts for", "can dispute"]
+    assert [words for words in needed if words not in section] == []
+
+
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_says_when_a_change_or_a_resend_is_refused(page: str) -> None:
+    """A lost grant answers 404, and a fixed match can be too old to send again."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    [row] = [line for line in section.splitlines() if line.startswith("| See failed matches")]
+    missing = []
+    if not re.search(r"\b404\b", section):
+        missing.append("the 404")
+    if "within 30 days of the date played" not in row:
+        missing.append("the 30 days in the failed matches row")
+    assert missing == []
+
+
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_compares_a_match_open_already_has(page: str) -> None:
+    """After a lost answer, OPEN can hold the match as it was before a fix."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    [line] = [line for line in section.splitlines() if "`duplicate_external_id`" in line]
+    advice = line.split("`duplicate_external_id`", 1)[1]
+    needed = ["players", "date", "score"]
+    assert [word for word in needed if not re.search(rf"\b{word}\b", advice)] == []
+
+
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_leaves_a_used_external_id_to_a_person(page: str) -> None:
+    """The match OPEN has can be another match, and a correction would void it."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    [line] = [line for line in section.splitlines() if "`duplicate_external_id`" in line]
+    assert "a person decides" in line.split("`duplicate_external_id`", 1)[1]
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
