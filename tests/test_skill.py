@@ -360,6 +360,32 @@ def test_a_page_that_explains_a_used_external_id_names_the_status(page: str) -> 
     assert [line for line in lines if not re.search(r"\bstatus\b", line)] == []
 
 
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_a_screen_for_organizers_is_recommended_with_its_actions(page: str) -> None:
+    """The section names each operation and status, and is advice, not a condition."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    needed = [
+        "`POST /api/v1/partner/matches/bulk/check`",
+        "`POST /api/v1/partner/matches`",
+        "`GET /api/v1/partner/matches`",
+        "`PATCH /api/v1/partner/matches/{code}`",
+        "`DELETE /api/v1/partner/matches/{code}`",
+        "`pending`",
+        "`confirmed`",
+        "`disputed`",
+        "`voided`",
+        "`held`",
+        "strongly recommend",
+        "not a condition of production approval",
+    ]
+    assert [words for words in needed if words not in section] == []
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])

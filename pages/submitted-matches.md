@@ -76,6 +76,12 @@ OPEN never edits or deletes a match.
 
 You can correct or void only matches your application submitted, and only while it may still [act for that match](submission-format.md#who-may-change-a-match). During your application's review period, you cannot correct or void a match with no Event.
 
+If your app sends matches, we strongly recommend a screen where the person who submitted them can see whether each match counts, correct it, or void it. OPEN checks your application, not the person using it, so your app must decide who may do this.
+
+<!-- guides:start -->
+The integration guide says [what the screen needs](guides/integration.md#give-organizers-a-screen-to-manage-their-matches).
+<!-- guides:end -->
+
 ## What happens to ratings
 
 A confirmed match updates its players' ratings soon after it is recorded. When a match that counted is corrected, voided, disputed, or held, OPEN calculates the ratings again from the full record of matches that count. This is a [replay](glossary.md#replay).

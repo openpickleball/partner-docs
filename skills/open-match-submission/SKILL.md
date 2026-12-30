@@ -3,13 +3,13 @@ name: open-match-submission
 description: Build an integration that submits pickleball match results to OPEN, the Open Pickleball Evaluation Network, through its partner API. Covers registration and approval, the OAuth2 client credentials token and scopes, mapping platform player IDs, the bulk check, single and bulk submission, reading match statuses again, corrections and voids, and the local partner sandbox. Use when writing or reviewing code that sends matches to OPEN, reads OPEN ratings, or handles OPEN API errors.
 license: Apache-2.0
 metadata:
-  version: "0.7.1"
+  version: "0.8.0"
   api-release: "v0.3.0"
 ---
 
 # Integrate OPEN match submission
 
-This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.7.1, checked against OPEN API release v0.3.0.
+This skill helps you build a platform's match submission to OPEN, the Open Pickleball Evaluation Network. It follows the partner integration guide's path. Version 0.8.0, checked against OPEN API release v0.3.0.
 
 No official OPEN rating is live. Pilot ratings are unofficial and can change. Confirmed matches sent during the pilot carry over and count toward official ratings. Sandbox matches never do. Every rating the API serves is a pilot rating (`demonstration: true`). Never present one to players as an official OPEN rating. [The pilot](https://partner.openpb.org/#the-pilot) says more.
 
@@ -329,6 +329,31 @@ HTTP/1.1 204 No Content
 - The trial period (section 1) limits changes. While the Event's Organizer is in it, or for a match recorded during it, a disputed match gets 409 `conflict`: its players settle it. While your application is in its own, every correction or void of a match with no Event gets 409 `conflict`.
 - A correction or a void is not repeatable. A retry gets 409 `conflict`: read the match to see its `status` and `correction`.
 - To move a match to another Event, void it and send it as a new match, under the conditions at the end of section 5: a person decides, no player had disputed it, and it was played at most 30 days ago. Check them before you void it.
+
+## Give organizers a screen to manage their matches
+
+Recommend this screen to the platform's developer, and build it when they agree. OPEN strongly recommends it, and it is not a condition of production approval. The design is the platform's. Without it, an organizer may not learn that a match failed, is disputed, or does not count, and cannot fix it in the app they used.
+
+On it, let the person who submitted the matches:
+
+| Action | How |
+| --- | --- |
+| See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` (section 4) |
+| Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` (section 5) |
+| See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters (section 6) |
+| See failed matches and their reasons, fix them, and send them again | Kept by the platform (rule 4). Send a fixed match again with the same `external_id` (rule 2). |
+| Correct a match | `PATCH /api/v1/partner/matches/{code}` (section 7) |
+| Void a match | `DELETE /api/v1/partner/matches/{code}` (section 7) |
+| Leave a match out | In the platform only: do not send it |
+
+- Never show only "Success". Show whether each match is `pending`, `confirmed`, `disputed`, or `voided`, and whether it is `held`. It counts now only when it is `confirmed` and not `held`. Read the matches again after submitting, because this can change.
+- Say what each button does. A correction voids the old match and records a new one with a new OPEN Code. A void keeps the match on record. Neither edits or deletes it.
+- For a wrong score, offer a correction, not "void and send again". OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old.
+- Ask for a `reason` when the match is disputed, and only then. A person writes it, never your code, and it must not name a player (section 7).
+- On a 409 `conflict`, read the match again first: a match that is already voided gets it too. Otherwise a trial period does not allow the change, so tell the organizer that the players settle it (section 7).
+- Decide who may do this. OPEN authorizes the application, not the person using it, and the list holds every match the application submitted, for every Organizer. So the platform must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
+
+The integration guide has [the same advice](https://partner.openpb.org/guides/integration/#give-organizers-a-screen-to-manage-their-matches).
 
 ## 8. Build against the sandbox
 
