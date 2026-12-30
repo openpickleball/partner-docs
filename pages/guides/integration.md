@@ -410,7 +410,7 @@ On it, let them:
 - **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
 - **Ask for a `reason` when the match is disputed,** and only then. A person writes it, and it must not name a player: OPEN keeps it in a log that cannot be erased.
 - **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players. Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match. [Reasons](../submission-format.md#reasons) has the rules.
-- **Explain a 404 too.** Your application may no longer change the match, such as after its Organizer removed the grant or lost its verification. The Organizer has to fix that first. [Who may change a match](../submission-format.md#who-may-change-a-match) has the rules.
+- **Explain a 404 too.** Your application may no longer change the match, such as after its Organizer removed the grant or lost its verification. Only the Organizer can fix those two. [Who may change a match](../submission-format.md#who-may-change-a-match) has the rules.
 - **Decide who may do this.** OPEN authorizes your application, not the person using it. The list mixes the matches of every Organizer your application acts for. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 ## 8. Revoke a token
