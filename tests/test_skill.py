@@ -399,6 +399,24 @@ def test_the_screen_for_organizers_keeps_the_conditions_of_its_rules(page: str) 
     assert [words for words in needed if words not in section] == []
 
 
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_says_when_a_change_or_a_resend_is_refused(page: str) -> None:
+    """A lost grant answers 404, and a fixed match can be too old to send again."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    [row] = [line for line in section.splitlines() if line.startswith("| See failed matches")]
+    missing = []
+    if not re.search(r"\b404\b", section):
+        missing.append("the 404")
+    if "within 30 days of the date played" not in row:
+        missing.append("the 30 days in the failed matches row")
+    assert missing == []
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
