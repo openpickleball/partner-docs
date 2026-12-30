@@ -400,7 +400,7 @@ On it, let them:
 | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
 | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
 | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
-| See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read it, and show it with its `status` among the submitted ones. If its players, date, or score differ from yours, let the organizer correct it. |
+| See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read it, and show it with its `status` beside yours. If the players, date, or score differ, a person decides what to do. [Idempotency](#idempotency) has the rules. |
 | Correct a match | `PATCH /api/v1/partner/matches/{code}` |
 | Void a match | `DELETE /api/v1/partner/matches/{code}` |
 | Leave a match out | In your app only: do not send it |
