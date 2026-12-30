@@ -386,6 +386,19 @@ def test_a_screen_for_organizers_is_recommended_with_its_actions(page: str) -> N
     assert [words for words in needed if words not in section] == []
 
 
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_keeps_the_conditions_of_its_rules(page: str) -> None:
+    """A used ID is a match OPEN has, a grant can end, and a trial period needs no dispute."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    needed = ["`duplicate_external_id`", "acts for", "can dispute"]
+    assert [words for words in needed if words not in section] == []
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
