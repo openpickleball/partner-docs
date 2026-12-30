@@ -5,5 +5,11 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "@usebruno/cli": "4.4.0"
+  },
+  "overrides": {
+    "axios": "1.22.0",
+    "csv-parse": "7.0.2",
+    "uuid": "11.1.1",
+    "ws": "8.23.0"
   }
 }
