@@ -20,7 +20,7 @@ Domain skills: superpowers:test-driven-development: invoke, for the test. superp
 - **An unnumbered section between steps 7 and 8.** A numbered step would renumber steps 8 to 12, which other pages link by anchor and name by number. The skill's section is unnumbered too, because its text names sections 5 to 8 by number.
 - **One addition to the issue's list:** `GET /api/v1/partner/matches` lists the matches the application submitted for every Organizer it still acts for, and those with no Event. An app that shows the whole list would show one organizer another's matches. The section on who may act says so.
 - **A 409 `conflict` also means the match is already voided** (`submission-format.md` "Reasons"). So the text says to read the match first. In the application's own trial period the match need not be disputed, so the text says both that the players settle a dispute and that a player can dispute a wrong match.
-- **A match that fails with `duplicate_external_id` is one OPEN already has,** such as when a batch is sent again after a lost answer. The row on failed matches says to read its `status` instead of sending it again.
+- **A match that fails with `duplicate_external_id` is one OPEN already has,** such as when a batch is sent again after a lost answer. The row on failed matches says to read its `status` and score instead of sending it again, because OPEN can hold it with the old score.
 - **A change can also get a 404,** when the application may no longer act for the match. The reads can still list a match whose Organizer lost its verification, so an organizer can meet this on the screen. The text explains it next to the 409.
 - **A `reason` is refused on a match that is not disputed.** The text says to ask for one only then.
 - **`submitted-matches.md` says "review period", not "trial period".** A test holds that page to one use. The new text there names neither.
@@ -43,7 +43,7 @@ Between step 7 ("Read the statuses again") and "## 8. Revoke a token":
 > | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
 > | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
 > | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
-> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has the match: read its `status`, and show it with the submitted ones. |
+> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read its `status` and score, and show it with the submitted ones. If the score is wrong, correct it. |
 > | Correct a match | `PATCH /api/v1/partner/matches/{code}` |
 > | Void a match | `DELETE /api/v1/partner/matches/{code}` |
 > | Leave a match out | In your app only: do not send it |
@@ -53,7 +53,7 @@ Between step 7 ("Read the statuses again") and "## 8. Revoke a token":
 > - **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
 > - **Ask for a `reason` when the match is disputed,** and only then. A person writes it, and it must not name a player: OPEN keeps it in a log that cannot be erased.
 > - **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players. Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match. [Reasons](../submission-format.md#reasons) has the rules.
-> - **Explain a 404 too.** Your application may no longer change the match, such as after its Organizer removed the grant or lost its verification. Only the Organizer can fix those two. [Who may change a match](../submission-format.md#who-may-change-a-match) has the rules.
+> - **Explain a 404 too.** Your application may no longer change the match, such as after its Organizer removed the grant or lost its verification. [Who may change a match](../submission-format.md#who-may-change-a-match) has the rules.
 > - **Decide who may do this.** OPEN authorizes your application, not the person using it. The list mixes the matches of every Organizer your application acts for. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 In "The steps", the sentence after the list starts: "Between steps 7 and 8, the guide recommends [a screen where organizers manage their matches](#give-organizers-a-screen-to-manage-their-matches)." Then "After the steps, ..." as today.

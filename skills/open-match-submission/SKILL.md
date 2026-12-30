@@ -341,7 +341,7 @@ On it, let the person who submitted the matches:
 | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` (section 4) |
 | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` (section 5) |
 | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters (section 6) |
-| See failed matches and their reasons, fix them, and send them again | Kept by the platform (rule 4). Send a fixed match again with the same `external_id`, within 30 days of the date played (rule 2). When a submission fails with the field code `duplicate_external_id`, OPEN already has the match: read its `status`, and show it with the submitted ones (section 5). |
+| See failed matches and their reasons, fix them, and send them again | Kept by the platform (rule 4). Send a fixed match again with the same `external_id` (rule 2), within 30 days of the date played. When a submission fails with the field code `duplicate_external_id`, OPEN already has a match with that ID: read its `status` and score, and show it with the submitted ones (section 5). If the score is wrong, correct it (section 7). |
 | Correct a match | `PATCH /api/v1/partner/matches/{code}` (section 7) |
 | Void a match | `DELETE /api/v1/partner/matches/{code}` (section 7) |
 | Leave a match out | In the platform only: do not send it |
@@ -351,7 +351,7 @@ On it, let the person who submitted the matches:
 - For a wrong score, offer a correction, not "void and send again". OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
 - Ask for a `reason` when the match is disputed, and only then. A person writes it, never your code, and it must not name a player (sections 5 and 7).
 - On a 409 `conflict`, read the match again first: a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players (section 7). Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match.
-- On a 404 to a correction or a void, tell the organizer that the application may no longer change the match, such as after its Organizer removed the grant or lost its verification. Those two are for the Organizer to fix. Whatever the cause, do not retry until it is fixed. [Who may change a match](https://partner.openpb.org/submission-format/#who-may-change-a-match) has the rules.
+- On a 404 to a correction or a void, tell the organizer that the application may no longer change the match, such as after its Organizer removed the grant or lost its verification. Do not retry until the cause is fixed. [Who may change a match](https://partner.openpb.org/submission-format/#who-may-change-a-match) has the rules.
 - Decide who may do this. OPEN authorizes the application, not the person using it, and the list mixes the matches of every Organizer the application acts for. So the platform must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 The integration guide has [the same advice](https://partner.openpb.org/guides/integration/#give-organizers-a-screen-to-manage-their-matches).
