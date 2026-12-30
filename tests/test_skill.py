@@ -432,6 +432,19 @@ def test_the_screen_for_organizers_compares_a_match_open_already_has(page: str) 
     assert [word for word in needed if not re.search(rf"\b{word}\b", advice)] == []
 
 
+@pytest.mark.parametrize(
+    "page", ["pages/guides/integration.md", "skills/open-match-submission/SKILL.md"]
+)
+def test_the_screen_for_organizers_leaves_a_used_external_id_to_a_person(page: str) -> None:
+    """The match OPEN has can be another match, and a correction would void it."""
+    heading = "## Give organizers a screen to manage their matches\n"
+    _, found, rest = (ROOT / page).read_text().partition(heading)
+    assert found, f"{page} has no section about the screen"
+    section = rest.split("\n## ", 1)[0]
+    [line] = [line for line in section.splitlines() if "`duplicate_external_id`" in line]
+    assert "a person decides" in line.split("`duplicate_external_id`", 1)[1]
+
+
 def heading_ids(page: Path) -> set[str]:
     """The anchors of a page's headings, made with the site's Markdown extensions."""
     reader = markdown.Markdown(extensions=["attr_list", "pymdownx.superfences", "toc"])
