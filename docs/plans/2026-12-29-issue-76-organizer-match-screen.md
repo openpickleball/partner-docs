@@ -18,8 +18,9 @@ Domain skills: superpowers:test-driven-development: invoke, for the test. superp
 ## Decisions
 
 - **An unnumbered section between steps 7 and 8.** A numbered step would renumber steps 8 to 12, which other pages link by anchor and name by number. The skill's section is unnumbered too, because its text names sections 5 to 8 by number.
-- **One addition to the issue's list:** `GET /api/v1/partner/matches` lists every match the application submitted, for every Organizer it acts for. An app that shows the whole list would show one organizer another's matches. The section on who may act says so.
-- **A 409 `conflict` also means the match is already voided** (`submission-format.md` "Reasons"). So the text says to read the match before telling the organizer that the players settle it.
+- **One addition to the issue's list:** `GET /api/v1/partner/matches` lists the matches the application submitted for every Organizer it still acts for, and those with no Event. An app that shows the whole list would show one organizer another's matches. The section on who may act says so.
+- **A 409 `conflict` also means the match is already voided** (`submission-format.md` "Reasons"). So the text says to read the match first. In the application's own trial period the match need not be disputed, so the text says both that the players settle a dispute and that a player can dispute a wrong match.
+- **A match that fails with `duplicate_external_id` is one OPEN already has,** such as when a batch is sent again after a lost answer. The row on failed matches says to read its `status` instead of sending it again.
 - **A `reason` is refused on a match that is not disputed.** The text says to ask for one only then.
 - **`submitted-matches.md` says "review period", not "trial period".** A test holds that page to one use. The new text there names neither.
 - **Not here:** `pages/guides/agent-skill.md` lists the skills' rules, and this is a recommendation, so it does not change. `examples/league-python/` is a command line program with no screen. No API change, no component, no design.
@@ -41,17 +42,17 @@ Between step 7 ("Read the statuses again") and "## 8. Revoke a token":
 > | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
 > | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
 > | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
-> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send it again with the same `external_id`. |
+> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`. When a submission fails with `duplicate_external_id`, OPEN already has the match: read its `status`, and show it with the submitted ones. |
 > | Correct a match | `PATCH /api/v1/partner/matches/{code}` |
 > | Void a match | `DELETE /api/v1/partner/matches/{code}` |
 > | Leave a match out | In your app only: do not send it |
 >
 > - **Do not show only "Success".** Show whether each match is `pending`, `confirmed`, `disputed`, or `voided`, and whether it is `held`. It counts now only when it is `confirmed` and not `held`. Read the matches again after submitting, because this can change.
 > - **Say what each button does.** A correction voids the old match and records a new one with a new OPEN Code. A void keeps the match on record. Neither edits or deletes it.
-> - **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old.
+> - **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
 > - **Ask for a `reason` when the match is disputed,** and only then. A person writes it, and it must not name a player: OPEN keeps it in a log that cannot be erased.
-> - **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change: tell the organizer that the players settle it. [Reasons](../submission-format.md#reasons) has the rules.
-> - **Decide who may do this.** OPEN authorizes your application, not the person using it. The list holds every match your application submitted, for every Organizer. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
+> - **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players. Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match. [Reasons](../submission-format.md#reasons) has the rules.
+> - **Decide who may do this.** OPEN authorizes your application, not the person using it. The list mixes the matches of every Organizer your application acts for. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 In "The steps", the sentence after the list starts: "Between steps 7 and 8, the guide recommends [a screen where organizers manage their matches](#give-organizers-a-screen-to-manage-their-matches)." Then "After the steps, ..." as today.
 
@@ -75,7 +76,7 @@ Version 0.8.0 in both places. A new section between sections 7 and 8, "## Give o
 
 ### `tests/test_skill.py`
 
-One test, over the guide and the skill: the section exists, names the five match operations (check, submit, list, correct, void), the four statuses and `held`, and says "strongly recommend" and "not a condition of production approval".
+Two tests, over the guide and the skill. The first: the section exists, names the five match operations (check, submit, list, correct, void), the four statuses and `held`, and says "strongly recommend" and "not a condition of production approval". The second, added after review, holds the conditions that the first text dropped: the section names `duplicate_external_id`, and says "acts for" and "can dispute".
 
 ## Order of work
 

@@ -400,17 +400,17 @@ On it, let them:
 | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
 | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
 | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
-| See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send it again with the same `external_id`. |
+| See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`. When a submission fails with `duplicate_external_id`, OPEN already has the match: read its `status`, and show it with the submitted ones. |
 | Correct a match | `PATCH /api/v1/partner/matches/{code}` |
 | Void a match | `DELETE /api/v1/partner/matches/{code}` |
 | Leave a match out | In your app only: do not send it |
 
 - **Do not show only "Success".** Show whether each match is `pending`, `confirmed`, `disputed`, or `voided`, and whether it is `held`. It counts now only when it is `confirmed` and not `held`. Read the matches again after submitting, because this can change.
 - **Say what each button does.** A correction voids the old match and records a new one with a new OPEN Code. A void keeps the match on record. Neither edits or deletes it.
-- **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old.
+- **Offer a correction for a wrong score, not "void and send again".** OPEN takes a new match only within 30 days of the date played, but a correction may keep the match's own date, however old. A voided match also keeps its `external_id`, so OPEN refuses a new match with that ID.
 - **Ask for a `reason` when the match is disputed,** and only then. A person writes it, and it must not name a player: OPEN keeps it in a log that cannot be erased.
-- **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change: tell the organizer that the players settle it. [Reasons](../submission-format.md#reasons) has the rules.
-- **Decide who may do this.** OPEN authorizes your application, not the person using it. The list holds every match your application submitted, for every Organizer. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
+- **Explain a 409 [`conflict`](../error-codes.md#409-conflict).** Read the match again first, because a match that is already voided gets it too. Otherwise a trial period does not allow the change, and it is up to the players. Tell the organizer that the players settle a dispute, and that a player can dispute a wrong match. [Reasons](../submission-format.md#reasons) has the rules.
+- **Decide who may do this.** OPEN authorizes your application, not the person using it. The list mixes the matches of every Organizer your application acts for. So your app must decide who may see, submit, correct, and void each match, such as the person who submitted it and the event's organizers.
 
 ## 8. Revoke a token
 
