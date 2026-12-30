@@ -161,6 +161,8 @@ uv run python -m collection_check sandbox
 
 The first checks every request against the release's OpenAPI document, verified with cosign like the build and also tied to the pinned commit. The second needs Docker: it starts a fresh sandbox from the release's public image, runs every request twice with the Bruno CLI pinned in `package-lock.json`, and removes the sandbox. CI runs both in `.github/workflows/collection.yml`. The environment file holds placeholders only: never commit a sandbox value printed by setup, and never a real credential.
 
+The `overrides` in `package.json` move some of the Bruno CLI's own dependencies to versions without known security problems. Review them whenever you update `@usebruno/cli`: an override also holds a package back, so remove each one that Bruno no longer needs. `domutils`, `css-what`, and `minimatch` have open alerts but are not overridden, because their fixed versions break the packages that use them. Bruno's script loader cannot read the fixed `domutils` and `css-what`, and with the fixed `minimatch`, `glob` finds no files and reports no error.
+
 ## The example league integration
 
 `examples/league-python/` is a small Python program for a made-up league that submits matches to the sandbox and reads ratings, in the integration guide's order. Its `README.md` says how to run it. It is its own uv project, with its own `pyproject.toml` and `uv.lock`, and every dependency pinned exactly. It names only the sandbox seed's made-up players and `not-linked-player`, and reads credentials from the environment only. Check it from its folder:
