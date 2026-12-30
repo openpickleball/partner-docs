@@ -341,7 +341,7 @@ On it, let the person who submitted the matches:
 | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` (section 4) |
 | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` (section 5) |
 | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters (section 6) |
-| See failed matches and their reasons, fix them, and send them again | Kept by the platform (rule 4). Send a fixed match again with the same `external_id` (rule 2), within 30 days of the date played. When a submission fails with the field code `duplicate_external_id`, OPEN already has a match with that ID: read its `status` and score, and show it with the submitted ones (section 5). If the score is wrong, correct it (section 7). |
+| See failed matches and their reasons, fix them, and send them again | Kept by the platform (rule 4). Send a fixed match again with the same `external_id` (rule 2), within 30 days of the date played. When a submission fails with the field code `duplicate_external_id`, OPEN already has a match with that ID: read it, and show it with its `status` among the submitted ones (section 5). If its players, date, or score differ from yours, let the organizer correct it (section 7). |
 | Correct a match | `PATCH /api/v1/partner/matches/{code}` (section 7) |
 | Void a match | `DELETE /api/v1/partner/matches/{code}` (section 7) |
 | Leave a match out | In the platform only: do not send it |

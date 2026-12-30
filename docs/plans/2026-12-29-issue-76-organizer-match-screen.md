@@ -20,7 +20,7 @@ Domain skills: superpowers:test-driven-development: invoke, for the test. superp
 - **An unnumbered section between steps 7 and 8.** A numbered step would renumber steps 8 to 12, which other pages link by anchor and name by number. The skill's section is unnumbered too, because its text names sections 5 to 8 by number.
 - **One addition to the issue's list:** `GET /api/v1/partner/matches` lists the matches the application submitted for every Organizer it still acts for, and those with no Event. An app that shows the whole list would show one organizer another's matches. The section on who may act says so.
 - **A 409 `conflict` also means the match is already voided** (`submission-format.md` "Reasons"). So the text says to read the match first. In the application's own trial period the match need not be disputed, so the text says both that the players settle a dispute and that a player can dispute a wrong match.
-- **A match that fails with `duplicate_external_id` is one OPEN already has,** such as when a batch is sent again after a lost answer. The row on failed matches says to read its `status` and score instead of sending it again, because OPEN can hold it with the old score.
+- **A match that fails with `duplicate_external_id` is one OPEN already has,** such as when a batch is sent again after a lost answer. The row on failed matches says to read it instead of sending it again, and to let the organizer correct it when its players, date, or score differ, because OPEN can hold it as it was before a fix.
 - **A change can also get a 404,** when the application may no longer act for the match. The reads can still list a match whose Organizer lost its verification, so an organizer can meet this on the screen. The text explains it next to the 409.
 - **A `reason` is refused on a match that is not disputed.** The text says to ask for one only then.
 - **`submitted-matches.md` says "review period", not "trial period".** A test holds that page to one use. The new text there names neither.
@@ -43,7 +43,7 @@ Between step 7 ("Read the statuses again") and "## 8. Revoke a token":
 > | See which matches can be sent, and why the others cannot | `POST /api/v1/partner/matches/bulk/check` ([Check the batch](#check-the-batch)) |
 > | Submit | `POST /api/v1/partner/matches` or `POST /api/v1/partner/matches/bulk` |
 > | See submitted matches, and whether each one counts now | `GET /api/v1/partner/matches`, with the `status` and `held` filters |
-> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read its `status` and score, and show it with the submitted ones. If the score is wrong, correct it. |
+> | See failed matches and their reasons, fix them, and send them again | Kept by your app, because OPEN does not store a failed match. Send a fixed match again with the same `external_id`, within 30 days of the date played. When a submission fails with `duplicate_external_id`, OPEN already has a match with that ID: read it, and show it with its `status` among the submitted ones. If its players, date, or score differ from yours, let the organizer correct it. |
 > | Correct a match | `PATCH /api/v1/partner/matches/{code}` |
 > | Void a match | `DELETE /api/v1/partner/matches/{code}` |
 > | Leave a match out | In your app only: do not send it |
@@ -78,7 +78,7 @@ Version 0.8.0 in both places. A new section between sections 7 and 8, "## Give o
 
 ### `tests/test_skill.py`
 
-Three tests, over the guide and the skill. The first: the section exists, names the five match operations (check, submit, list, correct, void), the four statuses and `held`, and says "strongly recommend" and "not a condition of production approval". The second, added after review, holds the conditions that the first text dropped: the section names `duplicate_external_id`, and says "acts for" and "can dispute". The third, also added after review: the section names the 404, and the failed matches row names the 30 days.
+Four tests, over the guide and the skill. The first: the section exists, names the five match operations (check, submit, list, correct, void), the four statuses and `held`, and says "strongly recommend" and "not a condition of production approval". The second, added after review, holds the conditions that the first text dropped: the section names `duplicate_external_id`, and says "acts for" and "can dispute". The third, also added after review: the section names the 404, and the failed matches row names the 30 days. The fourth, also added after review: the advice on `duplicate_external_id` names the players, the date, and the score.
 
 ## Order of work
 
